@@ -1,0 +1,10 @@
+### 새로운 대화 시작 시 프롬프트
+@docs/CURRENT.md @docs/FLOWS.md @cursorrules.md @docs/specs/SPEC.md @docs/design/DESIGN.md
+
+BD_design 저장소에서 이어서 작업해줘.
+
+- `.cursor/rules/bd-workflow.mdc` 절차를 그대로 따른다: 대상 화면은 FLOWS 표 기준, 해당 `wireframes/*.html`은 Read로 연 뒤 와이어·스펙·디자인 MD와 맞춘다.
+- 순서: 컴포넌트 갭 목록 → 부족한 원자 UI부터 → 화면 UI/UX. 디자인 확정 후에는 Figma 옆 기능 문구 + `SPEC.md`(본문 또는 하단 확정 로그) 반영.
+- `docs/CURRENT.md`는 단계마다 자주 갱신해줘.
+
+지금은 [여기에 한 줄: 예 — "원자 컴포넌트부터" / "FLOWS 1번 세션 탐색" 등]부터 진행하면 돼.

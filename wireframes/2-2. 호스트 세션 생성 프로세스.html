@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H-02 세션 만들기 — BuddyFlow WF</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f4f2; --surface: #fff; --border: #e8e8e4;
+    --text: #1a1a1a; --text-sub: #6b6b6b; --text-muted: #a0a0a0;
+    --accent: #1a1a1a; --radius: 14px;
+    --block-checkin: #a8d5b5; --block-focus: #7bb8e8;
+    --block-break: #f5c06e; --block-review: #c4a8e0;
+  }
+  body {
+    font-family: -apple-system,'Apple SD Gothic Neo','Pretendard',sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    min-height: 100dvh; display: flex; flex-direction: column;
+  }
+
+  /* NAV */
+  .topnav {
+    display: flex; align-items: center; gap: 12px; padding: 0 28px; height: 52px;
+    background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .back-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--text-sub); cursor: pointer;
+    background: none; border: none; padding: 6px 0;
+  }
+  .back-btn:hover { color: var(--text); }
+  .nav-title { font-size: 15px; font-weight: 600; }
+
+  /* STEP INDICATOR */
+  .step-indicator {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; padding: 20px 28px 0; flex-shrink: 0;
+  }
+  .step-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text-muted);
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--bg); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0;
+    transition: all .2s;
+  }
+  .step-item.active .step-num { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .step-item.done .step-num { background: #e8f5ee; color: #1a7a45; border-color: #a8d5b5; }
+  .step-item.done .step-num::after { content: '✓'; }
+  .step-item.done .step-label { color: var(--text-muted); }
+  .step-item.active .step-label { color: var(--text); font-weight: 600; }
+  .step-connector {
+    width: 32px; height: 1.5px; background: var(--border); margin: 0 4px; flex-shrink: 0;
+  }
+  .step-connector.done { background: #a8d5b5; }
+
+  /* PAGE */
+  .page {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 24px 28px 28px;
+  }
+
+  /* STEP CARD */
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; width: 100%; max-width: 480px;
+    padding: 32px; display: none; flex-direction: column; gap: 24px;
+    animation: step-in .3s cubic-bezier(.32,.72,0,1);
+  }
+  .step-card.active { display: flex; }
+  @keyframes step-in {
+    from { transform: translateX(20px); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes step-back {
+    from { transform: translateX(-20px); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+  }
+  .step-card.back { animation: step-back .3s cubic-bezier(.32,.72,0,1); }
+
+  .step-q { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .step-sub { font-size: 13px; color: var(--text-sub); margin-top: -16px; }
+
+  /* 선택 카드 (공개/비공개) */
+  .choice-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice-card {
+    border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 20px 16px; cursor: pointer; text-align: center;
+    transition: border-color .15s, background .15s;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .choice-card:hover { border-color: #bbb; }
+  .choice-card.selected { border-color: var(--accent); background: #f8f8f8; }
+  .choice-icon { font-size: 28px; }
+  .choice-title { font-size: 14px; font-weight: 600; }
+  .choice-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+
+  /* 여성전용 토글 */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; transition: border-color .15s;
+  }
+  .toggle-row:hover { border-color: #bbb; }
+  .toggle-row.on { border-color: #f5b8d4; background: #fff8fb; }
+  .toggle-left { display: flex; flex-direction: column; gap: 2px; }
+  .toggle-title { font-size: 13px; font-weight: 600; }
+  .toggle-desc { font-size: 12px; color: var(--text-muted); }
+  .toggle-pill {
+    width: 36px; height: 20px; border-radius: 10px;
+    background: #ddd; position: relative; flex-shrink: 0; transition: background .2s;
+  }
+  .toggle-pill::after {
+    content: ''; position: absolute; width: 14px; height: 14px;
+    border-radius: 50%; background: #fff; top: 3px; left: 3px;
+    transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle-pill.on { background: #e8629a; }
+  .toggle-pill.on::after { left: 19px; }
+
+  /* 칩 선택 */
+  .section-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+  .chip-group { display: flex; gap: 7px; flex-wrap: wrap; }
+  .chip {
+    padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: none; font-size: 13px; color: var(--text-sub); cursor: pointer;
+    transition: all .15s; white-space: nowrap;
+  }
+  .chip:hover { border-color: #bbb; color: var(--text); }
+  .chip.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  /* 자동 생성 제목 */
+  .auto-title-box {
+    padding: 14px 16px; border-radius: var(--radius);
+    background: #f8f8f8; border: 1.5px solid var(--border);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .auto-title-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .auto-title-val { font-size: 16px; font-weight: 700; min-height: 24px; }
+
+  /* 날짜/시간/인원 */
+  .date-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .input-group { display: flex; flex-direction: column; gap: 5px; }
+  .input-label { font-size: 12px; color: var(--text-sub); }
+  .text-input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: 10px; background: var(--bg); font-size: 14px;
+    color: var(--text); outline: none; transition: border-color .15s; font-family: inherit;
+  }
+  .text-input:focus { border-color: var(--accent); }
+
+  /* 반복 설정 */
+  .repeat-toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-sub); cursor: pointer;
+    padding: 12px 0; border-top: 1px solid var(--border);
+  }
+  .repeat-content { display: none; flex-direction: column; gap: 14px; padding-top: 14px; }
+  .repeat-content.open { display: flex; }
+  .repeat-preview {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px;
+  }
+  .date-pill {
+    padding: 5px 12px; border-radius: 20px; background: var(--bg);
+    border: 1px solid var(--border); font-size: 12px; color: var(--text-sub);
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* 추가 설정 (Step 4) */
+  .extra-section { border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .extra-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text-sub); cursor: pointer;
+  }
+  .extra-toggle:hover { color: var(--text); }
+  .memo-textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: 10px; background: var(--bg); font-size: 13px;
+    font-family: inherit; resize: none; outline: none; line-height: 1.5;
+    transition: border-color .15s;
+  }
+  .memo-textarea:focus { border-color: var(--accent); }
+
+  /* 음악 선택 */
+  .music-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .music-chip {
+    padding: 6px 12px; border-radius: 20px; border: 1.5px solid var(--border);
+    background: none; font-size: 12px; color: var(--text-sub); cursor: pointer;
+  }
+  .music-chip.selected { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+  /* 요약 카드 */
+  .summary-box {
+    padding: 16px; border-radius: var(--radius);
+    background: #f8f8f8; border: 1.5px solid var(--border);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .summary-title { font-size: 16px; font-weight: 700; }
+  .summary-meta { font-size: 13px; color: var(--text-sub); display: flex; flex-direction: column; gap: 4px; }
+  .tb-bar { height: 6px; border-radius: 3px; display: flex; overflow: hidden; gap: 2px; }
+  .tb-bar .s { border-radius: 3px; }
+
+  /* 템플릿 */
+  .template-row { display: flex; gap: 8px; }
+  .template-btn {
+    flex: 1; padding: 9px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: none; font-size: 12px; color: var(--text-sub); cursor: pointer;
+    transition: border-color .15s;
+  }
+  .template-btn:hover { border-color: #bbb; color: var(--text); }
+
+  /* 하단 버튼 */
+  .step-footer { display: flex; gap: 10px; margin-top: 4px; }
+  .btn-back-step {
+    padding: 13px 20px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: none; font-size: 14px; color: var(--text-sub); cursor: pointer;
+    transition: border-color .15s;
+  }
+  .btn-back-step:hover { border-color: #bbb; }
+  .btn-next {
+    flex: 1; padding: 13px; border-radius: 12px; border: none;
+    background: var(--accent); color: #fff; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity .15s;
+  }
+  .btn-next:hover { opacity: .85; }
+  .btn-next:disabled { background: #ddd; color: #aaa; cursor: default; opacity: 1; }
+
+  /* 중복 경고 */
+  .conflict-msg {
+    display: none; padding: 10px 12px; border-radius: 10px;
+    background: #fff0f0; border: 1px solid #fcc; font-size: 12px; color: #c00;
+  }
+  .conflict-msg.show { display: block; }
+
+  @media (max-width: 540px) {
+    .page { padding: 16px; align-items: flex-start; }
+    .step-card { padding: 24px 20px; border-radius: 16px; }
+    .date-row { grid-template-columns: 1fr 1fr; }
+    .choice-cards { grid-template-columns: 1fr 1fr; }
+    .step-indicator { padding: 16px 16px 0; }
+    .topnav { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <button class="back-btn" onclick="goBack()">← 내 세션 관리</button>
+  <span style="margin-left:auto;font-size:13px;color:var(--text-muted)" id="stepCounter">1 / 4</span>
+</nav>
+
+<!-- 스텝 인디케이터 -->
+<div class="step-indicator">
+  <div class="step-item active" id="si-1">
+    <div class="step-num">1</div>
+    <span class="step-label">공개 범위</span>
+  </div>
+  <div class="step-connector" id="sc-1"></div>
+  <div class="step-item" id="si-2">
+    <div class="step-num">2</div>
+    <span class="step-label">세션 구성</span>
+  </div>
+  <div class="step-connector" id="sc-2"></div>
+  <div class="step-item" id="si-3">
+    <div class="step-num">3</div>
+    <span class="step-label">일정</span>
+  </div>
+  <div class="step-connector" id="sc-3"></div>
+  <div class="step-item" id="si-4">
+    <div class="step-num">4</div>
+    <span class="step-label">마무리</span>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- STEP 1: 공개 범위 -->
+  <div class="step-card active" id="step-1">
+    <div class="step-q">이 세션을 누구에게 열까요?</div>
+
+    <div class="choice-cards">
+      <div class="choice-card selected" id="choice-public" onclick="selectVisibility('public')">
+        <span class="choice-icon">🌐</span>
+        <span class="choice-title">공개</span>
+        <span class="choice-desc">세션 목록에 노출돼요</span>
+      </div>
+      <div class="choice-card" id="choice-private" onclick="selectVisibility('private')">
+        <span class="choice-icon">🔒</span>
+        <span class="choice-title">비공개</span>
+        <span class="choice-desc">링크로만 접근 가능해요</span>
+      </div>
+    </div>
+
+    <div class="toggle-row" id="femaleToggleRow" onclick="toggleFemale()">
+      <div class="toggle-left">
+        <span class="toggle-title">여성 전용 세션</span>
+        <span class="toggle-desc">본인인증 여성 회원만 입장할 수 있어요</span>
+      </div>
+      <div class="toggle-pill" id="femalePill"></div>
+    </div>
+
+    <div class="step-footer">
+      <button class="btn-next" onclick="nextStep(1)">다음 →</button>
+    </div>
+    <div style="text-align:center;padding-top:4px">
+      <button onclick="openTemplateLoad()" style="background:none;border:none;font-size:13px;color:var(--text-muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px">
+        이전에 저장한 템플릿 불러오기
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2: 세션 구성 -->
+  <div class="step-card" id="step-2">
+    <div class="step-q">세션을 어떻게 구성할까요?</div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="section-label">테마</div>
+      <div class="chip-group" id="themeGroup">
+        <button class="chip" onclick="selectChip('theme','basic',this)">기본</button>
+        <button class="chip" onclick="selectChip('theme','morning_page',this)">📓 모닝페이지</button>
+        <button class="chip selected" onclick="selectChip('theme','morning_routine',this)">🌅 모닝루틴</button>
+        <button class="chip" onclick="selectChip('theme','home_workout',this)">🏋️ 홈트</button>
+        <button class="chip" onclick="selectChip('theme','daily_review',this)">🌙 하루 회고</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="section-label">세션 시간</div>
+      <div class="chip-group">
+        <button class="chip" onclick="selectChip('duration','30',this)">30분</button>
+        <button class="chip" onclick="selectChip('duration','60',this)">1시간</button>
+        <button class="chip" onclick="selectChip('duration','90',this)">90분</button>
+        <button class="chip selected" onclick="selectChip('duration','120',this)">2시간</button>
+        <button class="chip" onclick="selectChip('duration','180',this)">3시간</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="section-label">구조</div>
+      <div class="chip-group">
+        <button class="chip" onclick="selectChip('structure','classic',this)">일반</button>
+        <button class="chip selected" onclick="selectChip('structure','pomodoro',this)">🍅 뽀모도로</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="section-label">세션 모드</div>
+      <div class="chip-group">
+        <button class="chip selected" onclick="selectChip('mode','video',this)">💬 대화+채팅</button>
+        <button class="chip" onclick="selectChip('mode','chat',this)">✉️ 채팅 전용</button>
+      </div>
+    </div>
+
+    <div class="auto-title-box">
+      <div class="auto-title-val" id="autoTitle">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+    </div>
+
+    <div class="step-footer">
+      <button class="btn-back-step" onclick="prevStep(2)">←</button>
+      <button class="btn-next" onclick="nextStep(2)">다음 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: 일정 -->
+  <div class="step-card" id="step-3">
+    <div class="step-q">언제 진행할까요?</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="input-group">
+        <div class="input-label">날짜</div>
+        <input type="date" class="text-input" id="dateInput" value="2026-03-19" onchange="checkConflict();updateNextDates()">
+      </div>
+      <div class="input-group">
+        <div class="input-label">시작 시간</div>
+        <input type="time" class="text-input" id="timeInput" value="07:00" onchange="checkConflict();updateNextDates()">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">최대 인원</div>
+      <select class="text-input" id="maxInput">
+        <option value="1">1명</option>
+        <option value="2">2명</option>
+        <option value="3">3명</option>
+        <option value="4">4명</option>
+        <option value="5">5명</option>
+        <option value="6">6명</option>
+        <option value="7">7명</option>
+        <option value="8" selected>8명 (추천)</option>
+        <option value="9">9명</option>
+        <option value="10">10명</option>
+        <option value="11">11명</option>
+        <option value="12">12명</option>
+      </select>
+    </div>
+
+    <!-- 중복 경고 -->
+    <div class="conflict-msg" id="conflictMsg">
+      ⚠️ 해당 시간에 이미 진행 중인 세션이 있어요. 시간을 변경해주세요.
+    </div>
+
+    <!-- 반복 설정 -->
+    <div>
+      <div class="repeat-toggle-row" onclick="toggleRepeat()">
+        <span>🔁 반복 설정 <span style="font-size:11px;color:var(--text-muted)">(선택)</span></span>
+        <span id="repeatArrow" style="transition:transform .2s">▾</span>
+      </div>
+      <div class="repeat-content" id="repeatContent">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="section-label">반복 요일</div>
+          <div class="chip-group" id="repeatDayGroup">
+            <button class="chip selected" onclick="toggleDay('mon',this)">월</button>
+            <button class="chip" onclick="toggleDay('tue',this)">화</button>
+            <button class="chip" onclick="toggleDay('wed',this)">수</button>
+            <button class="chip" onclick="toggleDay('thu',this)">목</button>
+            <button class="chip" onclick="toggleDay('fri',this)">금</button>
+            <button class="chip" onclick="toggleDay('sat',this)">토</button>
+            <button class="chip" onclick="toggleDay('sun',this)">일</button>
+            <button class="chip" onclick="toggleDay('weekday',this)">평일</button>
+            <button class="chip" onclick="toggleDay('weekend',this)">주말</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="section-label">반복</div>
+          <div class="chip-group">
+            <button class="chip selected" onclick="selectChip('repeatWeek','1',this);updateNextDates()">1주</button>
+            <button class="chip" onclick="selectChip('repeatWeek','2',this);updateNextDates()">2주</button>
+            <button class="chip" onclick="selectChip('repeatWeek','3',this);updateNextDates()">3주</button>
+            <button class="chip" onclick="selectChip('repeatWeek','4',this);updateNextDates()">4주</button>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">다음 세션 예정일</div>
+        <div class="repeat-preview" id="nextDates"></div>
+      </div>
+    </div>
+
+    <div class="step-footer">
+      <button class="btn-back-step" onclick="prevStep(3)">←</button>
+      <button class="btn-next" id="step3Next" onclick="nextStep(3)">다음 →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: 마무리 -->
+  <div class="step-card" id="step-4">
+    <div class="step-q">거의 다 됐어요!</div>
+
+    <!-- 최종 요약 -->
+    <div class="summary-box">
+      <div class="summary-title" id="summaryTitle">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+      <div class="tb-bar">
+        <div class="s" style="background:var(--block-checkin);width:4%"></div>
+        <div class="s" style="background:var(--block-focus);width:29%"></div>
+        <div class="s" style="background:var(--block-break);width:6%"></div>
+        <div class="s" style="background:var(--block-focus);width:29%"></div>
+        <div class="s" style="background:var(--block-break);width:6%"></div>
+        <div class="s" style="background:var(--block-focus);width:22%"></div>
+        <div class="s" style="background:var(--block-review);width:4%"></div>
+      </div>
+      <div class="summary-meta" id="summaryMeta">
+        <span>📅 2026.03.19 오전 7:00</span>
+        <span>🌐 공개 · 최대 8명 · 대화+채팅</span>
+      </div>
+    </div>
+
+    <!-- 추가 설정 -->
+    <div class="extra-section">
+      <div class="extra-toggle" onclick="toggleExtra('desc')">
+        <span>📝 세션 설명 <span style="font-size:11px;color:var(--text-muted)">(선택)</span></span>
+        <span id="extraArrowDesc">▾</span>
+      </div>
+      <textarea class="memo-textarea" id="extraDesc" rows="3"
+        style="display:none" placeholder="참가자에게 세션에 대해 소개해주세요"></textarea>
+
+      <div class="extra-toggle" onclick="toggleExtra('music')">
+        <span>🎵 배경음악 <span style="font-size:11px;color:var(--text-muted)">(선택)</span></span>
+        <span id="extraArrowMusic">▾</span>
+      </div>
+      <div id="extraMusic" style="display:none">
+        <div class="music-chips">
+          <button class="music-chip selected" onclick="selectMusic(this)">없음</button>
+          <button class="music-chip" onclick="selectMusic(this)">☕ 카페</button>
+          <button class="music-chip" onclick="selectMusic(this)">🌧 빗소리</button>
+          <button class="music-chip" onclick="selectMusic(this)">🌊 파도</button>
+          <button class="music-chip" onclick="selectMusic(this)">🔥 모닥불</button>
+          <button class="music-chip" onclick="selectMusic(this)">⬜ 백색소음</button>
+        </div>
+      </div>
+
+      <div class="template-row">
+        <button class="template-btn" onclick="openTemplateSave()">💾 템플릿으로 저장</button>
+      </div>
+    </div>
+
+    <div class="step-footer">
+      <button class="btn-back-step" onclick="prevStep(4)">←</button>
+      <button class="btn-next" onclick="createSession()">세션 만들기 🎉</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentStep = 1;
+  const totalSteps = 4;
+
+  // 상태
+  const state = {
+    visibility: 'public',
+    femaleOnly: false,
+    theme: 'morning_routine',
+    duration: '120',
+    structure: 'pomodoro',
+    mode: 'video',
+  };
+
+  // 스텝 이동
+  function goToStep(n, dir='forward') {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep = n;
+    const card = document.getElementById('step-' + n);
+    card.classList.remove('back');
+    if(dir === 'back') card.classList.add('back');
+    card.classList.add('active');
+    document.getElementById('stepCounter').textContent = n + ' / ' + totalSteps;
+
+    // 스텝 인디케이터 업데이트
+    for(let i=1;i<=totalSteps;i++) {
+      const si = document.getElementById('si-'+i);
+      const sc = document.getElementById('sc-'+i);
+      si.className = 'step-item' + (i===n?' active':(i<n?' done':''));
+      if(sc) sc.className = 'step-connector' + (i<n?' done':'');
+    }
+
+    // Step 4 요약 업데이트
+    if(n===4) updateSummary();
+  }
+
+  function nextStep(from) {
+    if(from === 3 && document.getElementById('conflictMsg').classList.contains('show')) return;
+    goToStep(from+1, 'forward');
+  }
+
+  function prevStep(from) {
+    goToStep(from-1, 'back');
+  }
+
+  function goBack() {
+    if(currentStep > 1) prevStep(currentStep);
+    else window.location.href = '#dashboard';
+  }
+
+  // 공개/비공개
+  function selectVisibility(v) {
+    state.visibility = v;
+    document.getElementById('choice-public').classList.toggle('selected', v==='public');
+    document.getElementById('choice-private').classList.toggle('selected', v==='private');
+  }
+
+  // 여성전용 토글
+  function toggleFemale() {
+    state.femaleOnly = !state.femaleOnly;
+    document.getElementById('femalePill').classList.toggle('on', state.femaleOnly);
+    document.getElementById('femaleToggleRow').classList.toggle('on', state.femaleOnly);
+  }
+
+  // 칩 선택
+  function selectChip(group, val, btn) {
+    state[group] = val;
+    const groups = {
+      theme: '#themeGroup',
+      duration: null,
+      structure: null,
+      mode: null,
+      repeat: null,
+      freq: null,
+    };
+    // 같은 그룹 칩 찾아서 해제
+    const parent = btn.closest('.chip-group') || btn.closest('.step-card');
+    parent.querySelectorAll('.chip').forEach(c => {
+      if(c.getAttribute('onclick')?.includes("'"+group+"'")) c.classList.remove('selected');
+    });
+    btn.classList.add('selected');
+    updateAutoTitle();
+  }
+
+  // 자동 제목 생성
+  const themeMap = {
+    basic: '', morning_page: '📓 모닝페이지', morning_routine: '🌅 모닝루틴',
+    home_workout: '🏋️ 홈트', daily_review: '🌙 하루 회고'
+  };
+  const durMap = { '30':'30분', '60':'1시간', '90':'90분', '120':'2시간', '180':'3시간' };
+  function updateAutoTitle() {
+    const theme = themeMap[state.theme] || '';
+    const dur = durMap[state.duration] || '';
+    const pomo = state.structure==='pomodoro' ? ' 뽀모도로' : '';
+    const title = [dur, theme, pomo+'세션'].filter(Boolean).join(' ');
+    document.getElementById('autoTitle').textContent = title;
+    state._title = title;
+  }
+
+  // 중복 세션 체크 (시뮬레이션)
+  function checkConflict() {
+    const time = document.getElementById('timeInput').value;
+    // 07:00은 진행중 세션 있는 것처럼 시뮬레이션
+    const hasConflict = time === '07:00';
+    document.getElementById('conflictMsg').classList.toggle('show', hasConflict);
+    document.getElementById('step3Next').disabled = hasConflict;
+  }
+
+  // 반복 설정 토글
+  function toggleRepeat() {
+    const c = document.getElementById('repeatContent');
+    const a = document.getElementById('repeatArrow');
+    c.classList.toggle('open');
+    a.style.transform = c.classList.contains('open') ? 'rotate(180deg)' : '';
+  }
+
+  // 추가 설정 토글
+  function toggleExtra(key) {
+    const el = document.getElementById('extraMusic'.replace('Music', key==='music'?'Music':'Desc'));
+    const elMap = { desc: 'extraDesc', music: 'extraMusic' };
+    const arrowMap = { desc: 'extraArrowDesc', music: 'extraArrowMusic' };
+    const el2 = document.getElementById(elMap[key]);
+    const arrow = document.getElementById(arrowMap[key]);
+    const isOpen = el2.style.display !== 'none';
+    el2.style.display = isOpen ? 'none' : (key==='desc'?'block':'flex');
+    if(key==='music') el2.style.display = isOpen ? 'none' : 'flex';
+    arrow.style.transform = isOpen ? '' : 'rotate(180deg)';
+  }
+
+  // 음악 선택
+  function selectMusic(btn) {
+    btn.closest('.music-chips').querySelectorAll('.music-chip').forEach(c=>c.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  // 요약 업데이트
+  function updateSummary() {
+    const title = state._title || '🌅 2시간 모닝루틴 뽀모도로 세션';
+    const date = document.getElementById('dateInput').value.replace(/-/g,'.') + ' 오전 7:00';
+    const vis = state.visibility==='public' ? '🌐 공개' : '🔒 비공개';
+    const female = state.femaleOnly ? ' · 여성전용' : '';
+    const max = document.getElementById('maxInput').value;
+    const mode = state.mode==='video' ? '대화+채팅' : '채팅전용';
+    document.getElementById('summaryTitle').textContent = title;
+    document.getElementById('summaryMeta').innerHTML =
+      `<span>📅 ${date}</span><span>${vis}${female} · 최대 ${max}명 · ${mode}</span>`;
+  }
+
+  // 세션 생성
+  function createSession() {
+    alert('세션이 만들어졌어요! 🎉\n호스트 대시보드로 이동합니다.');
+  }
+
+  // 요일 토글 (다중 선택)
+  const selectedDays = new Set(['mon']);
+  const dayOffsets = { mon:0,tue:1,wed:2,thu:3,fri:4,sat:5,sun:6 };
+
+  function toggleDay(day, btn) {
+    // 평일/주말은 단독 선택
+    if(day === 'weekday') {
+      selectedDays.clear();
+      ['mon','tue','wed','thu','fri'].forEach(d => selectedDays.add(d));
+      document.querySelectorAll('#repeatDayGroup .chip').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+    } else if(day === 'weekend') {
+      selectedDays.clear();
+      ['sat','sun'].forEach(d => selectedDays.add(d));
+      document.querySelectorAll('#repeatDayGroup .chip').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+    } else {
+      // 평일/주말 칩 해제
+      document.querySelectorAll('#repeatDayGroup .chip').forEach(c => {
+        if(c.getAttribute('onclick')?.includes("'weekday'") || c.getAttribute('onclick')?.includes("'weekend'"))
+          c.classList.remove('selected');
+      });
+      selectedDays.delete('weekday'); selectedDays.delete('weekend');
+      if(selectedDays.has(day)) { selectedDays.delete(day); btn.classList.remove('selected'); }
+      else { selectedDays.add(day); btn.classList.add('selected'); }
+    }
+    updateNextDates();
+  }
+
+  // 다음 예정일 계산
+  function updateNextDates() {
+    const container = document.getElementById('nextDates');
+    if(!container) return;
+    const dateVal = document.getElementById('dateInput')?.value;
+    const timeVal = document.getElementById('timeInput')?.value || '07:00';
+    if(!dateVal) return;
+
+    const weekStr = document.querySelector('.chip-group .chip.selected[onclick*="repeatWeek"]')?.textContent || '1주';
+    const weekGap = parseInt(weekStr) || 1;
+
+    const base = new Date(dateVal);
+    const [h,m] = timeVal.split(':').map(Number);
+    const timeLabel = h < 12 ? `오전 ${h}:${String(m).padStart(2,'0')}` : `오후 ${h-12||12}:${String(m).padStart(2,'0')}`;
+
+    const dayMap = { mon:1,tue:2,wed:3,thu:4,fri:5,sat:6,sun:0 };
+    const activeDays = [...selectedDays].filter(d => d in dayMap).map(d => dayMap[d]);
+
+    const results = [];
+    const search = new Date(base);
+    search.setDate(search.getDate() + 1);
+
+    for(let i=0; i<60 && results.length < 4; i++) {
+      const dow = search.getDay();
+      if(activeDays.includes(dow)) {
+        const label = `${search.getFullYear()}.${String(search.getMonth()+1).padStart(2,'0')}.${String(search.getDate()).padStart(2,'0')} ${timeLabel}`;
+        results.push(label);
+        search.setDate(search.getDate() + weekGap * 7 - 1);
+      }
+      search.setDate(search.getDate() + 1);
+    }
+
+    container.innerHTML = results.slice(0,2).map(d =>
+      `<div class="date-pill">🕐 ${d}</div>`
+    ).join('');
+  }
+
+  // 초기화
+  updateAutoTitle();
+  updateNextDates();
+</script>
+
+<!-- 템플릿 저장 모달 -->
+<div class="modal-overlay" id="saveModalOverlay" onclick="closeModal('save')" style="display:none">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title">템플릿으로 저장</div>
+    <div class="modal-desc">현재 세션 설정을 템플릿으로 저장해요.<br>나중에 불러와서 빠르게 세션을 만들 수 있어요.</div>
+    <div class="input-group" style="margin-top:16px">
+      <div class="input-label">템플릿 이름</div>
+      <input type="text" class="text-input" id="templateNameInput" placeholder="템플릿 이름을 입력해주세요">
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('save')">취소</button>
+      <button class="modal-confirm" onclick="saveTemplate()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 템플릿 불러오기 모달 -->
+<div class="modal-overlay" id="loadModalOverlay" onclick="closeModal('load')" style="display:none">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-title">템플릿 불러오기</div>
+    <div class="modal-desc">저장된 템플릿을 선택하면 설정이 자동으로 채워져요.</div>
+    <div id="templateList" style="margin-top:16px;display:flex;flex-direction:column;gap:8px"></div>
+    <div id="templateEmpty" style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;display:none">
+      저장된 템플릿이 없어요
+    </div>
+    <div class="modal-footer" style="margin-top:8px">
+      <button class="modal-cancel" onclick="closeModal('load')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200; padding: 20px;
+    animation: fadein .2s;
+  }
+  @keyframes fadein { from{opacity:0} to{opacity:1} }
+  .modal-box {
+    background: var(--surface); border-radius: 20px;
+    padding: 28px; width: 100%; max-width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: modal-in .25s cubic-bezier(.32,.72,0,1);
+  }
+  @keyframes modal-in { from{transform:translateY(16px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+  .modal-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; }
+  .modal-footer { display: flex; gap: 8px; margin-top: 20px; }
+  .modal-cancel {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: none;
+    font-size: 14px; color: var(--text-sub); cursor: pointer;
+  }
+  .modal-confirm {
+    flex: 2; padding: 12px; border-radius: 10px;
+    border: none; background: var(--accent); color: #fff;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .modal-confirm:hover { opacity: .85; }
+
+  /* 템플릿 카드 */
+  .template-card {
+    padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius);
+    cursor: pointer; transition: border-color .15s, background .15s;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .template-card:hover { border-color: var(--accent); background: #fafafa; }
+  .tpl-info { flex: 1; min-width: 0; }
+  .tpl-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .tpl-meta { font-size: 12px; color: var(--text-muted); }
+  .tpl-del {
+    color: #ccc; font-size: 16px; cursor: pointer; flex-shrink: 0;
+    background: none; border: none; padding: 2px 4px;
+  }
+  .tpl-del:hover { color: #e53; }
+</style>
+
+<script>
+  // 템플릿 저장소 (persistent storage 사용)
+  async function getTemplates() {
+    try {
+      const r = await window.storage.get('bf_templates');
+      return r ? JSON.parse(r.value) : [];
+    } catch { return []; }
+  }
+  async function setTemplates(list) {
+    try { await window.storage.set('bf_templates', JSON.stringify(list)); } catch {}
+  }
+
+  // 저장 모달 열기
+  function openTemplateSave() {
+    const title = document.getElementById('autoTitle')?.textContent || '새 템플릿';
+    document.getElementById('templateNameInput').value = title;
+    document.getElementById('saveModalOverlay').style.display = 'flex';
+    setTimeout(() => document.getElementById('templateNameInput').focus(), 100);
+  }
+
+  // 불러오기 모달 열기
+  async function openTemplateLoad() {
+    const list = await getTemplates();
+    const container = document.getElementById('templateList');
+    const empty = document.getElementById('templateEmpty');
+    container.innerHTML = '';
+
+    if(list.length === 0) {
+      container.style.display = 'none';
+      empty.style.display = 'block';
+    } else {
+      container.style.display = 'flex';
+      empty.style.display = 'none';
+      list.forEach((tpl, i) => {
+        const card = document.createElement('div');
+        card.className = 'template-card';
+        card.innerHTML = `
+          <div class="tpl-info">
+            <div class="tpl-name">${tpl.name}</div>
+            <div class="tpl-meta">${tpl.meta}</div>
+          </div>
+          <button class="tpl-del" onclick="event.stopPropagation();deleteTemplate(${i})">×</button>
+        `;
+        card.onclick = () => applyTemplate(tpl);
+        container.appendChild(card);
+      });
+    }
+    document.getElementById('loadModalOverlay').style.display = 'flex';
+  }
+
+  // 템플릿 저장
+  async function saveTemplate() {
+    const name = document.getElementById('templateNameInput').value.trim();
+    if(!name) { document.getElementById('templateNameInput').focus(); return; }
+
+    const list = await getTemplates();
+    const durMap2 = {'30':'30분','60':'1시간','90':'90분','120':'2시간','180':'3시간'};
+    const meta = `${durMap2[state.duration]||''} · ${state.structure==='pomodoro'?'뽀모도로':'일반'} · ${state.mode==='video'?'대화+채팅':'채팅전용'}`;
+
+    list.unshift({ name, meta, state: {...state} });
+    await setTemplates(list);
+    closeModal('save');
+
+    // 성공 토스트
+    showToast('템플릿이 저장됐어요 💾');
+  }
+
+  // 템플릿 삭제
+  async function deleteTemplate(i) {
+    const list = await getTemplates();
+    list.splice(i, 1);
+    await setTemplates(list);
+    openTemplateLoad(); // 리렌더
+  }
+
+  // 템플릿 적용
+  function applyTemplate(tpl) {
+    // 상태 복원
+    Object.assign(state, tpl.state);
+
+    // Step 2 칩 UI 업데이트
+    const chipGroups = [
+      ['theme', tpl.state.theme],
+      ['structure', tpl.state.structure],
+      ['mode', tpl.state.mode],
+    ];
+    // duration은 버튼 텍스트로 찾기
+    const durTextMap = {'30':'30분','60':'1시간','90':'90분','120':'2시간','180':'3시간'};
+
+    document.querySelectorAll('#step-2 .chip').forEach(c => {
+      const oc = c.getAttribute('onclick') || '';
+      chipGroups.forEach(([group, val]) => {
+        if(oc.includes(`'${group}'`) && oc.includes(`'${val}'`)) {
+          c.classList.add('selected');
+        } else if(oc.includes(`'${group}'`)) {
+          c.classList.remove('selected');
+        }
+      });
+      // duration
+      if(oc.includes("'duration'")) {
+        c.classList.toggle('selected', oc.includes(`'${tpl.state.duration}'`));
+      }
+    });
+
+    updateAutoTitle();
+    closeModal('load');
+    goToStep(2, 'forward');
+    showToast('템플릿을 불러왔어요 📂');
+  }
+
+  // 모달 닫기
+  function closeModal(type) {
+    document.getElementById(type+'ModalOverlay').style.display = 'none';
+  }
+
+  // 토스트
+  function showToast(msg) {
+    const t = document.createElement('div');
+    t.style.cssText = `position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+      background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:20px;
+      font-size:13px;z-index:300;animation:fadein .2s;white-space:nowrap`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2000);
+  }
+
+  // ESC로 모달 닫기
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape') {
+      closeModal('save');
+      closeModal('load');
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,48 @@
+---
+description: BD_design — 와이어→컴포넌트→UI·스펙·Figma 명세·CURRENT 잦은 갱신
+alwaysApply: true
+---
+
+# BD_design 워크플로 (항상 적용)
+
+## 작업 시작 시 (화면·플로우 단위)
+
+1. **`docs/FLOWS.md`**로 대상 화면·순서를 확인한다.
+2. 해당 **`wireframes/*.html`을 Read 도구로 연다** (사용자가 에디터에서 연 상태와 동일하게 본다).
+3. **`docs/specs/SPEC.md`**, **`docs/design/DESIGN.md`**, **`cursorrules.md`**를 함께 참고한다.
+4. 순서: **와이어 구조·블록 나열 → (Figma 대비) 컴포넌트 갭 목록 → 그 화면에 필요한 것만 그때 제작/보완 → 화면 단위 UI/UX(조합)**. (`FLOWS.md` 순번을 따른다; 원자 일괄 선행은 필수 아님.)
+
+## Figma에서 컴포넌트·화면을 그릴 때 (필수)
+
+- **텍스트**: 파일에 **등록된 Local Text Style**만 사용한다. `fontSize`/`fontName`만 수동 지정하거나 Inter 등으로 대체하지 않는다. (예: PC 네비 → `PC/text-body-md/medium`·`semibold`, 모바일 탭 라벨 → `Mobile/text-label/*`.)
+- **컬러**: **Figma Variables**(Semantic/Component 컬렉션)에 **바인딩**한다. hex 직접 입력·임의 SOLID로 끝내지 않는다. (로컬 **Paint Style**이 없으면 Variable이 곧 컬러 규칙의 단일 출처다.)
+- **구조**: 인터랙션 단위(탭·네비 항목 등)는 **버튼(클릭 영역)** 으로 설계한다. **오토레이아웃**, **min 너비·높이(터치/포인터 히트)**, **상태 베리언트**(최소 `default` / `hover` / `active` / `disabled`)를 컴포넌트 세트에 두고, 상위 바는 **인스턴스 조합**으로 만든다.
+- `use_figma`로 생성·수정할 때도 위 규칙을 지킨다. 위반으로 만든 노드는 **다시 맞춘다**.
+
+## `use_figma`(에이전트) — Pretendard·폰트 로드
+
+- MCP `plugin-figma-figma`의 **`use_figma` 런타임**에서는 **Pretendard Variable** 등 파일 Text Style에 묶인 폰트를 **`loadFontAsync`로 가져오지 못하는 경우가 일반적**이다. **이 이유로 작업을 멈추거나**, Inter 등 **다른 폰트로 스타일을 바꿔 끼우지 말 것**.
+- **에이전트 기본 동작**: 컬러는 **Figma Variables에 바인딩**하고, 타이포는 등록된 **Local Text Style을 `textStyleId`로만 연결**하면 된다. **최종 시각은 사용자가 데스크톱 Figma에서 파일을 열 때** 프리텐다드·스타일이 맞게 보인다.
+- `characters`를 바꾸려면 해당 노드 폰트 로드가 필요할 수 있으므로, 막히면 **문구는 비우거나 플레이스홀더만 두기**·**기존 인스턴스/컴포넌트 복제로 문구 반영**을 우선한다. **Variable + Text Style 연결이 폰트 선로드보다 우선**이다.
+
+## 디자인(Figma) 이후
+
+- 화면·컴포넌트 디자인이 확정되면 **Figma 해당 프레임 옆에 기능 명세 문구**를 적는다 (`use_figma` 등, figma-use 스킬 준수).
+- 같은 내용을 **`docs/specs/SPEC.md`에 반영**한다: 본문 해당 절을 수정하거나, 하단 **「기획·디자인 확정 로그」**에 날짜·요약 bullet을 추가한다. 기획/디자인 중 합의·변경이 나올 때마다 **즉시** 스펙을 고친다 (사용자가 “스펙 남기지 마”라고 하면 생략).
+
+## `docs/CURRENT.md` 갱신 빈도
+
+- **큰 작업 끝뿐 아니라**, 다음마다 짧게 갱신한다: 와이어 검토 직후 / 컴포넌트 목록 확정 직후 / 원자 제작 묶음 완료 직후 / 화면 UI 한 블록 완료 직후 / Figma 명세 문구 적은 직후.
+- **현재 화면**, **다음 한 줄**, **열려 있는 와이어 경로**, **직전 합의**를 반드시 반영한다.
+
+## `docs/FLOWS.md`
+
+- 화면 상태가 바뀌면 표의 **상태** 열을 맞춘다. 사용자가 새 플로우·화면을 말하면 **표와 상단 플로우 초안**에 추가한다.
+
+## 경로 규약
+
+- 와이어: `wireframes/`, 스펙: `docs/specs/SPEC.md`, 플로우: `docs/FLOWS.md`, 스냅샷: `docs/CURRENT.md`, 토큰·Figma: `cursorrules.md`.
+
+## 거절 시
+
+- 사용자가 명시적으로 “기록 남기지 마” / “스펙 수정 마”라고 하면 위 파일 쓰기는 생략한다.

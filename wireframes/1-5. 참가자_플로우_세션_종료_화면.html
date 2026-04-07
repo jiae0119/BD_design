@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P-07/08 세션 종료 — BuddyFlow WF</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f4f2; --surface: #fff; --border: #e8e8e4;
+    --text: #1a1a1a; --text-sub: #6b6b6b; --text-muted: #a0a0a0;
+    --accent: #1a1a1a; --radius: 16px;
+  }
+  body {
+    font-family: -apple-system,'Apple SD Gothic Neo','Pretendard',sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    min-height: 100dvh; display: flex; flex-direction: column;
+  }
+
+  /* 세션 화면 배경 (모달 뒤) */
+  .session-bg {
+    flex: 1; background: #1a1a1a;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; padding: 20px;
+  }
+
+  /* 모달 오버레이 */
+  .modal-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+
+  /* 모달 */
+  .modal {
+    background: var(--surface); border-radius: 24px;
+    width: 100%; max-width: 400px;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,.3);
+    animation: modal-in .4s cubic-bezier(.32,.72,0,1);
+  }
+  @keyframes modal-in {
+    from { transform: translateY(30px) scale(.96); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  .modal-body { padding: 28px 28px 0; }
+  .modal-footer { padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* 헤더 */
+  .modal-header { text-align: center; margin-bottom: 24px; }
+  .modal-emoji { font-size: 40px; margin-bottom: 12px; display: block; }
+  .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .modal-session-name { font-size: 13px; color: var(--text-sub); }
+
+  /* 구분선 */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* 슬라이더 섹션 */
+  .slider-section { margin-bottom: 4px; }
+  .slider-label { font-size: 13px; font-weight: 600; text-align: center; margin-bottom: 16px; }
+
+  .slider-emoji-wrap {
+    display: flex; justify-content: center; margin-bottom: 16px;
+  }
+  .slider-emoji-bg {
+    width: 80px; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; transition: background .4s, transform .2s;
+    transform: scale(1);
+  }
+  .slider-emoji-bg.pop { transform: scale(1.15); }
+
+  .slider-text {
+    text-align: center; font-size: 14px; font-weight: 600;
+    margin-bottom: 16px; min-height: 20px;
+    transition: color .3s;
+  }
+
+  /* 슬라이더 스타일 */
+  .slider-track-wrap { padding: 0 4px; }
+  input[type=range] {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    height: 6px; border-radius: 3px; outline: none; cursor: pointer;
+    transition: background .3s;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    cursor: pointer; transition: border-color .3s;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer;
+  }
+  .slider-range-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted); margin-top: 8px; padding: 0 2px;
+  }
+
+  /* 메모 */
+  .memo-section { }
+  .memo-label { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .memo-textarea {
+    width: 100%; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: var(--bg); font-size: 13px; font-family: inherit;
+    color: var(--text); resize: none; outline: none;
+    transition: border-color .15s; line-height: 1.5;
+  }
+  .memo-textarea:focus { border-color: #bbb; }
+  .memo-textarea::placeholder { color: #bbb; }
+
+  /* 버튼 */
+  .btn-primary {
+    padding: 14px; border-radius: 12px;
+    background: var(--accent); color: #fff; border: none;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity .15s;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-secondary {
+    flex: 1; padding: 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: none;
+    font-size: 14px; color: var(--text-sub); cursor: pointer; transition: border-color .15s;
+  }
+  .btn-secondary:hover { border-color: #bbb; }
+  .btn-ghost {
+    width: 100%; padding: 10px; border: none; background: none;
+    font-size: 13px; color: var(--text-muted); cursor: pointer;
+  }
+  .btn-ghost:hover { color: var(--text-sub); }
+
+  /* 피드백 모달 */
+  .feedback-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45); backdrop-filter: blur(4px);
+    z-index: 500; align-items: center; justify-content: center; padding: 20px;
+  }
+  .feedback-overlay.show { display: flex; }
+  .feedback-modal {
+    background: var(--surface); border-radius: 20px;
+    width: 100%; max-width: 380px;
+    box-shadow: 0 24px 64px rgba(0,0,0,.3);
+    animation: modal-in .3s cubic-bezier(.32,.72,0,1);
+    overflow: hidden;
+  }
+  .feedback-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 0;
+  }
+  .feedback-title { font-size: 15px; font-weight: 700; }
+  .feedback-close {
+    font-size: 20px; color: var(--text-muted); background: none; border: none;
+    cursor: pointer; line-height: 1; padding: 2px 6px;
+  }
+  .feedback-close:hover { color: var(--text); }
+  .feedback-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .feedback-types { display: flex; gap: 6px; }
+  .ftype-btn {
+    flex: 1; padding: 7px 4px; border-radius: 9px; border: 1px solid var(--border);
+    background: none; font-size: 12px; color: var(--text-sub); cursor: pointer;
+    transition: all .15s; white-space: nowrap;
+  }
+  .ftype-btn:hover { border-color: #bbb; color: var(--text); }
+  .ftype-btn.on { background: var(--text); color: #fff; border-color: var(--text); }
+  .feedback-textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--bg); font-size: 13px;
+    font-family: inherit; color: var(--text); resize: none; outline: none;
+    transition: border-color .15s; line-height: 1.6;
+  }
+  .feedback-textarea:focus { border-color: #bbb; }
+  .feedback-textarea::placeholder { color: #bbb; }
+  .feedback-notice { font-size: 11px; color: var(--text-muted); }
+  .feedback-footer {
+    padding: 0 20px 20px; display: flex; gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .feedback-overlay { align-items: flex-end; padding: 0; }
+    .feedback-modal { max-width: 100%; border-radius: 20px 20px 0 0; }
+  }
+
+  /* 컨페티 */
+  .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+  .cp { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: cf 1.6s ease-in forwards; }
+  @keyframes cf {
+    0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* 모바일 바텀시트 */
+  @media (max-width: 600px) {
+    .session-bg { align-items: flex-end; padding: 0; }
+    .modal-overlay { align-items: flex-end; padding: 0; }
+    .modal {
+      max-width: 100%; border-radius: 24px 24px 0 0;
+      animation: sheet-in .35s cubic-bezier(.32,.72,0,1);
+    }
+    @keyframes sheet-in {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+    .modal-body { padding: 20px 20px 0; }
+    .modal-footer { padding: 16px 20px 32px; }
+    .guest-section { padding: 14px 20px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 배경: 세션 화면 -->
+<div class="session-bg">
+  <div style="color:#333;font-size:13px;text-align:center;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px">
+    <div style="font-size:20px">📹</div>
+    <div>세션 진행 화면</div>
+  </div>
+
+  <!-- 모달 오버레이 -->
+  <div class="modal-overlay">
+    <div class="modal" id="modal">
+
+      <div class="modal-body">
+        <!-- 헤더 -->
+        <div class="modal-header">
+          <span class="modal-emoji">🎉</span>
+          <div class="modal-title">수고했어요!</div>
+          <div class="modal-session-name">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+        </div>
+
+        <hr class="divider" style="margin-top:0">
+
+        <!-- 슬라이더 섹션 -->
+        <div class="slider-section">
+          <div class="slider-label">오늘 집중은 어땠나요?</div>
+
+          <div class="slider-emoji-wrap">
+            <div class="slider-emoji-bg" id="emojiBg">
+              <span id="sliderEmoji">🙂</span>
+            </div>
+          </div>
+
+          <div class="slider-text" id="sliderText">그럭저럭 집중했어요</div>
+
+          <div class="slider-track-wrap">
+            <input type="range" id="focusSlider" min="1" max="5" value="3"
+              oninput="updateSlider(this.value)">
+            <div class="slider-range-labels">
+              <span>집중하기 어려웠어요</span>
+              <span>온전히 몰입했어요</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- 메모 -->
+        <div class="memo-section">
+          <div class="memo-label">오늘 세션 기록</div>
+          <textarea class="memo-textarea" rows="3"
+            placeholder="오늘 어땠는지 자유롭게 기록해요 (선택)"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="">닫기</button>
+          <button class="btn-primary" style="flex:1" onclick="saveAndConfetti()">저장하기</button>
+        </div>
+        <button class="btn-ghost" onclick="openFeedback()">피드백 보내기</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 피드백 모달 -->
+<div class="feedback-overlay" id="feedbackOverlay" onclick="closeFeedbackOutside(event)">
+  <div class="feedback-modal" id="feedbackModal">
+    <div class="feedback-header">
+      <div class="feedback-title">운영진에게 피드백 보내기</div>
+      <button class="feedback-close" onclick="closeFeedback()">×</button>
+    </div>
+    <div class="feedback-body">
+      <div class="feedback-types">
+        <button class="ftype-btn on" onclick="selectType(this,'버그 신고')">🐛 버그 신고</button>
+        <button class="ftype-btn" onclick="selectType(this,'기능 제안')">💡 기능 제안</button>
+        <button class="ftype-btn" onclick="selectType(this,'기타')">💬 기타</button>
+      </div>
+      <textarea class="feedback-textarea" id="feedbackText" rows="5"
+        placeholder="자유롭게 작성해주세요. 하나하나 소중하게 읽고 반영할게요 🙏"></textarea>
+    </div>
+    <div class="feedback-footer">
+      <button class="btn-secondary" onclick="closeFeedback()">취소</button>
+      <button class="btn-primary" style="flex:1" onclick="submitFeedback()">보내기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 컨페티 -->
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+  // 슬라이더 단계 데이터
+  const steps = [
+    { emoji: '😔', text: '집중하기 어려웠어요',           bg: '#fff0f0', color: '#c55' },
+    { emoji: '😐', text: '중간중간 집중이 흐트러졌어요',   bg: '#fff8ee', color: '#c87' },
+    { emoji: '🙂', text: '그럭저럭 집중했어요',            bg: '#fffbe6', color: '#a96' },
+    { emoji: '😊', text: '꽤 잘 집중할 수 있었어요',       bg: '#efffef', color: '#5a5' },
+    { emoji: '🤩', text: '온전히 몰입할 수 있었어요',      bg: '#eef5ff', color: '#55a' },
+  ];
+
+  // 슬라이더 배경 그라데이션
+  const trackColors = [
+    '#ffc5c5', '#ffd8a8', '#ffe97a', '#b8f0b8', '#a8c8ff'
+  ];
+
+  function updateSlider(val) {
+    const i = parseInt(val) - 1;
+    const s = steps[i];
+
+    // 이모지 + 배경
+    document.getElementById('sliderEmoji').textContent = s.emoji;
+    const bg = document.getElementById('emojiBg');
+    bg.style.background = s.bg;
+    bg.classList.add('pop');
+    setTimeout(() => bg.classList.remove('pop'), 200);
+
+    // 텍스트
+    const textEl = document.getElementById('sliderText');
+    textEl.textContent = s.text;
+    textEl.style.color = s.color;
+
+    // 슬라이더 트랙 색상
+    const slider = document.getElementById('focusSlider');
+    const pct = (i / 4) * 100;
+    slider.style.background = `linear-gradient(to right, ${trackColors[i]} ${pct}%, #e8e8e4 ${pct}%)`;
+    slider.style.setProperty('--thumb-color', s.color);
+  }
+
+  // 초기화
+  updateSlider(3);
+
+  // 저장 + 컨페티
+  function saveAndConfetti() {
+    const val = document.getElementById('focusSlider').value;
+    if(parseInt(val) >= 4) launch(40);
+    else launch(15);
+    setTimeout(() => alert('저장됐어요!'), 300);
+  }
+
+  function launch(n) {
+    const c = document.getElementById('confetti');
+    const colors = ['#f5a623','#5b9cf6','#a8d5b5','#c4a8e0','#f5c06e','#e53','#1a7a45','#ffd700'];
+    for(let i=0;i<n;i++) {
+      const p = document.createElement('div');
+      p.className='cp';
+      p.style.cssText = `
+        left:${Math.random()*100}vw;
+        top:-10px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        animation-delay:${Math.random()*.6}s;
+        animation-duration:${1.2+Math.random()*.6}s;
+        transform:rotate(${Math.random()*360}deg);
+        width:${6+Math.random()*6}px;
+        height:${6+Math.random()*6}px;
+      `;
+      c.appendChild(p);
+      setTimeout(()=>p.remove(), 2200);
+    }
+  }
+
+  // 피드백 모달
+  let selectedType = '버그 신고';
+  function openFeedback() {
+    document.getElementById('feedbackOverlay').classList.add('show');
+    document.getElementById('feedbackText').focus();
+  }
+  function closeFeedback() {
+    document.getElementById('feedbackOverlay').classList.remove('show');
+  }
+  function closeFeedbackOutside(e) {
+    if(e.target === document.getElementById('feedbackOverlay')) closeFeedback();
+  }
+  function selectType(btn, type) {
+    document.querySelectorAll('.ftype-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    selectedType = type;
+  }
+  function submitFeedback() {
+    const text = document.getElementById('feedbackText').value.trim();
+    if(!text) { document.getElementById('feedbackText').focus(); return; }
+    closeFeedback();
+    document.getElementById('feedbackText').value = '';
+    // 전송 완료 토스트
+    const toast = document.createElement('div');
+    toast.textContent = '피드백을 보냈어요 🙏';
+    toast.style.cssText = `
+      position:fixed; bottom:32px; left:50%; transform:translateX(-50%);
+      background:#1a1a1a; color:#fff; padding:10px 20px; border-radius:20px;
+      font-size:13px; z-index:999; animation:toast-in .3s ease;
+      white-space:nowrap; box-shadow:0 4px 16px rgba(0,0,0,.2);
+    `;
+    document.head.insertAdjacentHTML('beforeend', `<style>@keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}</style>`);
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+  }
+</script>
+</body>
+</html>

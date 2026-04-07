@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P-04 입장 대기 v3 — BuddyFlow WF</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f4f2; --surface: #fff; --border: #e8e8e4;
+    --text: #1a1a1a; --text-sub: #6b6b6b; --text-muted: #a0a0a0;
+    --accent: #1a1a1a; --radius: 14px;
+    --block-checkin: #a8d5b5; --block-focus: #7bb8e8;
+    --block-break: #f5c06e; --block-review: #c4a8e0;
+  }
+  body {
+    font-family: -apple-system,'Apple SD Gothic Neo','Pretendard',sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* NAV */
+  .topnav {
+    display:flex; align-items:center; padding:0 28px; height:52px;
+    background:var(--surface); border-bottom:1px solid var(--border); flex-shrink:0;
+  }
+  .logo { font-weight:700; font-size:15px; }
+  .nav-icons { margin-left:auto; display:flex; gap:16px; color:var(--text-sub); font-size:16px; cursor:pointer; }
+
+  /* GUEST BANNER */
+  .guest-banner {
+    background:#fffbe6; border-bottom:1px solid #f0e080;
+    padding:8px 28px; display:flex; align-items:center; justify-content:space-between;
+    font-size:13px; color:#7a6200; flex-shrink:0;
+  }
+  .guest-banner button {
+    padding:3px 12px; border-radius:20px; border:1px solid #c8a800;
+    background:none; font-size:12px; color:#7a6200; cursor:pointer;
+  }
+
+  /* SCROLL */
+  .scroll-area {
+    width:100%; max-width:1100px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+
+  /* ── 세션 정보 바 ── */
+  .session-bar {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:18px 24px;
+    display:flex; align-items:center; gap:20px;
+  }
+  .session-main { flex:1; min-width:0; }
+  .session-title { font-size:16px; font-weight:700; margin-bottom:2px; }
+  .session-host { font-size:13px; color:var(--text-sub); }
+  .host-message {
+    margin-top:10px; padding:10px 14px;
+    background:#f9f9f7; border-left:3px solid var(--border);
+    border-radius:0 8px 8px 0;
+    font-size:13px; color:var(--text-sub); line-height:1.5;
+  }
+
+  /* 타임블록 버튼 + 툴팁 */
+  .tb-wrap { position:relative; flex-shrink:0; }
+  .tb-btn {
+    padding:6px 14px; border-radius:20px;
+    border:1px solid var(--border); background:var(--surface);
+    font-size:12px; color:var(--text-sub); cursor:pointer;
+    white-space:nowrap;
+    transition:border-color .15s;
+  }
+  .tb-btn:hover { border-color:#bbb; color:var(--text); }
+  .tb-tooltip {
+    display:none; position:absolute; top:calc(100% + 8px); right:0;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:12px; min-width:200px;
+    box-shadow:0 8px 24px rgba(0,0,0,.1); z-index:50;
+  }
+  .tb-tooltip.show { display:block; }
+  .tb-tooltip::before {
+    content:''; position:absolute; top:-6px; right:20px;
+    width:10px; height:10px; background:var(--surface);
+    border-left:1px solid var(--border); border-top:1px solid var(--border);
+    transform:rotate(45deg);
+  }
+  .tb-row {
+    display:flex; align-items:center; gap:10px;
+    padding:5px 0; font-size:12px; color:var(--text-sub);
+    border-bottom:1px solid #f0f0ee;
+  }
+  .tb-row:last-child { border-bottom:none; }
+  .tb-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .tb-row-name { flex:1; }
+  .tb-row-dur { color:var(--text-muted); }
+
+  /* 카운트다운 + 타임블록 우측 영역 */
+  .session-right {
+    display:flex; align-items:center; gap:16px; flex-shrink:0;
+    align-self:stretch;
+    border-left:1px solid var(--border); padding-left:20px; margin-left:4px;
+  }
+  .countdown-wrap { text-align:center; flex-shrink:0; }
+  .countdown-val {
+    font-size:38px; font-weight:700; letter-spacing:2px;
+    font-variant-numeric:tabular-nums; line-height:1;
+    min-width:5ch; display:block; /* 숫자 바뀌어도 너비 고정 */
+  }
+  .countdown-sub { font-size:11px; color:var(--text-muted); margin-top:4px; }
+
+  /* ── 하단 2단 ── */
+  .bottom-grid {
+    display:grid; grid-template-columns:65fr 35fr; gap:14px;
+  }
+  .card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:20px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .card-label {
+    font-size:11px; font-weight:600; color:var(--text-muted);
+    text-transform:uppercase; letter-spacing:.8px;
+  }
+
+  /* 장비 점검 */
+  .camera-preview {
+    background:#111; border-radius:12px; aspect-ratio:16/9;
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden; color:#555; font-size:13px; text-align:center;
+    width:100%;
+  }
+  .cam-controls {
+    position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+    display:flex; gap:10px;
+  }
+  .cam-btn {
+    width:38px; height:38px; border-radius:50%;
+    background:rgba(255,255,255,.15); backdrop-filter:blur(4px);
+    border:1px solid rgba(255,255,255,.25); color:#fff; font-size:16px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .cam-btn.off { background:rgba(200,40,40,.75); border-color:transparent; }
+
+  .device-row { display:flex; gap:10px; }
+  .device-group { flex:1; display:flex; flex-direction:column; gap:4px; }
+  .device-group-label { font-size:11px; color:var(--text-sub); }
+  .device-select {
+    width:100%; padding:8px 10px; border:1px solid var(--border);
+    border-radius:8px; background:var(--bg); font-size:13px; color:var(--text);
+    appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath fill='%23aaa' d='M5 7L1 2h8z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 10px center;
+  }
+
+  .permission-msg {
+    padding:9px 12px; border-radius:9px;
+    font-size:12px; display:flex; align-items:center; gap:8px;
+  }
+  .permission-msg.ok   { background:#e8f5ee; color:#1a7a45; }
+  .permission-msg.warn { background:#fff3e0; color:#b45309; }
+  .permission-msg.err  { background:#fef2f2; color:#b91c1c; }
+
+  .sim-wrap { border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:6px; }
+  .sim-label { font-size:10px; color:var(--text-muted); font-weight:600; letter-spacing:.5px; text-transform:uppercase; }
+  .sim-btns { display:flex; gap:4px; flex-wrap:wrap; }
+  .sim-btn { padding:3px 8px; border-radius:6px; border:1px solid var(--border); background:none; font-size:11px; color:var(--text-muted); cursor:pointer; }
+  .sim-btn.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+
+  /* ── 목표 카드 ── */
+  .input-label { font-size:12px; color:var(--text-sub); margin-bottom:4px; }
+  .text-input {
+    width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:9px;
+    background:var(--bg); font-size:14px; color:var(--text); outline:none;
+    transition:border-color .15s; font-family:inherit;
+  }
+  .text-input:focus { border-color:var(--accent); }
+
+  /* 대목표 */
+  .goal-block { margin-bottom:8px; }
+  .goal-main {
+    display:flex; align-items:center; gap:7px;
+    padding:9px 10px; border:1px solid var(--border); border-radius:9px;
+    background:var(--bg); cursor:pointer; transition:border-color .15s;
+  }
+  .goal-main:hover { border-color:#bbb; }
+  .goal-main.active-goal { background:#f0f7ff; border-color:#c0d8f8; }
+  .goal-main.done-goal { opacity:.5; }
+  .goal-main.done-goal .goal-text-input { text-decoration:line-through; color:var(--text-muted); }
+  .goal-check {
+    width:17px; height:17px; border-radius:50%; border:1.5px solid #ccc; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:10px;
+    transition:all .15s; background:none; cursor:pointer;
+  }
+  .goal-main.active-goal .goal-check { border-color:#5b9cf6; }
+  .goal-main.done-goal .goal-check { background:#1a7a45; border-color:#1a7a45; color:#fff; }
+  .goal-text-input {
+    flex:1; border:none; background:none; outline:none;
+    font-size:13px; font-family:inherit; color:var(--text); cursor:pointer;
+  }
+  .goal-text-input:focus { cursor:text; }
+  .goal-text-input::placeholder { color:#bbb; }
+  /* 진행상황 공개 토글 */
+  .visibility-toggle-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:4px 0; cursor:pointer; margin-bottom:4px;
+  }
+  .visibility-title { font-size:12px; font-weight:600; color:var(--text-sub); }
+  .visibility-toggle-row:hover .visibility-title { color:var(--text); }
+  .toggle-pill {
+    width:34px; height:19px; border-radius:10px;
+    background:#ddd; position:relative; flex-shrink:0; transition:background .2s;
+  }
+  .toggle-pill::after {
+    content:''; position:absolute; width:13px; height:13px;
+    border-radius:50%; background:#fff; top:3px; left:3px;
+    transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.2);
+  }
+  .toggle-pill.on { background:#5b9cf6; }
+  .toggle-pill.on::after { left:18px; }
+
+  .goal-ai-btn {
+    padding:2px 8px; border-radius:7px; border:1px solid var(--border);
+    background:var(--surface); font-size:11px; color:var(--text-sub);
+    cursor:pointer; white-space:nowrap; flex-shrink:0;
+    display:flex; align-items:center; gap:3px;
+    transition:border-color .15s, color .15s;
+  }
+  .goal-ai-btn:hover { border-color:#bbb; color:var(--text); }
+  .goal-ai-btn.loading { opacity:.6; pointer-events:none; }
+  .goal-del { color:#ccc; cursor:pointer; font-size:15px; padding:0 2px; flex-shrink:0; }
+  .goal-del:hover { color:#999; }
+
+  /* 세부목표 */
+  .sub-goals { padding-left:24px; margin-top:4px; display:flex; flex-direction:column; gap:3px; }
+  .sub-goal-item {
+    display:flex; align-items:center; gap:6px;
+    padding:6px 10px; border-radius:7px; background:#fafafa;
+    border:1px solid #f0f0ee; font-size:12px; color:var(--text-sub); cursor:pointer;
+  }
+  .sub-goal-item.done-sub .sub-text { text-decoration:line-through; color:var(--text-muted); opacity:.6; }
+  .sub-dash { color:var(--text-muted); flex-shrink:0; font-size:11px; }
+  .sub-check {
+    width:13px; height:13px; border-radius:3px; border:1.5px solid #ccc; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:9px;
+    transition:all .15s; background:none; cursor:pointer;
+  }
+  .sub-goal-item.done-sub .sub-check { background:#1a7a45; border-color:#1a7a45; color:#fff; }
+  .sub-text { flex:1; border:none; background:none; outline:none; font-size:12px; font-family:inherit; color:var(--text-sub); }
+  .sub-text::placeholder { color:#ccc; }
+  .sub-del { color:#ddd; cursor:pointer; font-size:13px; }
+  .sub-del:hover { color:#aaa; }
+  .sub-add-btn {
+    margin-left:24px; padding:5px 10px; border:1px dashed var(--border);
+    border-radius:7px; background:none; font-size:12px; color:var(--text-muted);
+    cursor:pointer; text-align:left;
+  }
+  .sub-add-btn:hover { border-color:#bbb; color:var(--text-sub); }
+
+  .goal-add {
+    width:100%; padding:9px; border:1.5px dashed var(--border); border-radius:9px;
+    background:none; font-size:13px; color:var(--text-muted); cursor:pointer;
+    transition:border-color .15s, color .15s;
+  }
+  .goal-add:hover { border-color:#bbb; color:var(--text-sub); }
+
+  /* AI 로딩 애니메이션 */
+  @keyframes shimmer {
+    0% { opacity:.4; } 50% { opacity:.8; } 100% { opacity:.4; }
+  }
+  .ai-shimmer { animation: shimmer 1s ease-in-out infinite; }
+
+
+
+  /* 스크롤 영역 max-width */
+  .scroll-area { max-width:1100px; margin:0 auto; width:100%; align-self:center; }
+  body { align-items:stretch; }
+  .scroll-area-wrap { flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:20px 48px; gap:14px; }
+  .scroll-area-wrap::-webkit-scrollbar { width:4px; }
+  .scroll-area-wrap::-webkit-scrollbar-thumb { background:#ddd; border-radius:2px; }
+
+  /* BOTTOM BAR */
+  .bottom-bar {
+    padding:14px 28px; background:var(--surface); border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-shrink:0;
+  }
+  .enter-notice {
+    font-size:12px; color:var(--text-muted);
+  }
+  .btn-back {
+    padding:11px 22px; border-radius:10px; border:1px solid var(--border);
+    background:none; font-size:14px; color:var(--text-sub); cursor:pointer;
+  }
+  .btn-enter {
+    padding:11px 30px; border-radius:10px;
+    background:var(--accent); color:#fff; border:none;
+    font-size:14px; font-weight:600; cursor:pointer; transition:opacity .15s;
+  }
+  .btn-enter:hover:not(:disabled) { opacity:.85; }
+  .btn-enter:disabled { opacity:.35; cursor:not-allowed; }
+
+
+  /* ── 모바일 반응형 ── */
+  @media (max-width:680px) {
+    .scroll-area-wrap { padding:12px 14px; }
+
+    /* 세션 바: 제목+호스트+카운트다운만 */
+    .session-bar { flex-direction:row; align-items:center; padding:14px 16px; gap:12px; }
+    .host-message { display:none; }
+    .tb-wrap { display:none; }
+    .session-right {
+      border-left:1px solid var(--border);
+      padding-left:14px; margin-left:0;
+      align-self:center;
+    }
+    .countdown-val { font-size:26px; min-width:auto; }
+    .countdown-sub { font-size:11px; }
+
+    /* 장비 점검: 드롭다운 숨김 */
+    .device-row { display:none !important; }
+    #chatOnlyNote { display:none !important; }
+
+    /* 2단 → 1단 세로 쌓기 */
+    .bottom-grid { grid-template-columns:1fr !important; }
+    .card { padding:14px; }
+
+    /* 하단 바 */
+    .bottom-bar { padding:12px 14px; flex-wrap:wrap; gap:6px; }
+    .enter-notice { font-size:11px; width:100%; }
+    .bottom-bar > div { margin-left:auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="logo">🌊 BuddyFlow</span>
+  <div class="nav-icons">⚙️ ❓</div>
+</nav>
+
+<div class="guest-banner" id="guestBanner" style="display:none">
+  <span>🔔 로그인하면 오늘의 기록을 저장할 수 있어요</span>
+  <button>로그인</button>
+</div>
+
+
+
+<div class="scroll-area-wrap">
+<div class="scroll-area">
+
+  <!-- 세션 정보 바 -->
+  <div class="session-bar">
+    <div class="session-main">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div>
+          <div class="session-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-host">호스트: 김민지</div>
+        </div>
+        <!-- 타임블록 버튼 — 세션 정보 영역 우측 상단 -->
+        <div class="tb-wrap" id="tbWrap" style="flex-shrink:0;">
+          <button class="tb-btn" id="tbBtn"
+            onmouseenter="showTb()" onmouseleave="delayHideTb()"
+            onclick="toggleTbClick()">
+            타임블록 보기 ▾
+          </button>
+          <div class="tb-tooltip" id="tbTooltip"
+            onmouseenter="cancelHideTb()" onmouseleave="delayHideTb()">
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-checkin)"></div><span class="tb-row-name">체크인</span><span class="tb-row-dur">3분</span></div>
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-focus)"></div><span class="tb-row-name">집중</span><span class="tb-row-dur">25분</span></div>
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-break)"></div><span class="tb-row-name">휴식</span><span class="tb-row-dur">5분</span></div>
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-focus)"></div><span class="tb-row-name">집중</span><span class="tb-row-dur">25분</span></div>
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-break)"></div><span class="tb-row-name">휴식</span><span class="tb-row-dur">5분</span></div>
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-focus)"></div><span class="tb-row-name">집중</span><span class="tb-row-dur">20분</span></div>
+            <div class="tb-row"><div class="tb-dot" style="background:var(--block-review)"></div><span class="tb-row-name">회고 및 칭찬</span><span class="tb-row-dur">4분</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="host-message">
+        세션 전까지 목표를 정리하며 기다려주세요. 잠시 후 편안한 모습으로 만나요 👋
+      </div>
+    </div>
+
+    <!-- 우측: 카운트다운만 -->
+    <div class="session-right">
+      <div class="countdown-wrap">
+        <div class="countdown-val" id="countdown">04:37</div>
+        <div class="countdown-sub">후 시작</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하단 2단 -->
+  <div class="bottom-grid">
+
+    <!-- 장비 점검 -->
+    <div class="card device-card">
+      <div class="card-label">장비 점검</div>
+
+      <div class="camera-preview">
+        <span style="color:#555;font-size:13px">📹<br>카메라 미리보기</span>
+        <div class="cam-controls">
+          <button class="cam-btn" id="camBtn" onclick="toggleCam()">📷</button>
+          <button class="cam-btn" id="micBtn" onclick="toggleMic()">🎤</button>
+        </div>
+      </div>
+
+      <div id="chatOnlyNote" style="display:none;padding:8px 12px;border-radius:9px;background:#f0f0f0;color:var(--text-muted);font-size:12px;">
+        💬 채팅 전용 세션이에요. 마이크는 사용되지 않아요.
+      </div>
+
+      <div class="device-row" id="deviceRow">
+        <div class="device-group">
+          <div class="device-group-label">🎤 마이크</div>
+          <select class="device-select">
+            <option>힌둥이 (Bluetooth)</option>
+            <option>MacBook Pro Microphone</option>
+          </select>
+        </div>
+        <div class="device-group">
+          <div class="device-group-label">🔊 스피커</div>
+          <select class="device-select">
+            <option>힌둥이 (Bluetooth)</option>
+            <option>MacBook Pro Speakers</option>
+          </select>
+        </div>
+        <div class="device-group">
+          <div class="device-group-label">📷 카메라</div>
+          <select class="device-select">
+            <option>FaceTime HD Camera</option>
+            <option>iPhone Camera</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 세션 목표 -->
+    <div class="card">
+      <div class="card-label">세션 목표</div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+
+        <!-- 내 진행상황 공개 토글 -->
+        <div class="visibility-toggle-row" onclick="toggleVisibility()">
+          <span class="visibility-title">내 진행상황 공개</span>
+          <div class="toggle-pill on" id="visibilityPill"></div>
+        </div>
+
+        <div id="goalList">
+          <!-- 대목표 1 -->
+          <div class="goal-block" data-id="1">
+            <div class="goal-main active-goal" onclick="setActiveGoal(this)">
+              <div class="goal-check" onclick="event.stopPropagation();toggleGoalDone(this)"></div>
+              <input class="goal-text-input" value="발표자료 정리하기" readonly onfocus="this.removeAttribute('readonly')">
+              <button class="goal-ai-btn" onclick="event.stopPropagation();genSubs(this)" title="AI로 세부 목표 생성">✨ AI</button>
+              <span class="goal-del" onclick="event.stopPropagation();delGoal(this)">×</span>
+            </div>
+            <div class="sub-goals">
+              <div class="sub-goal-item" onclick="toggleSubDone(this)">
+                <span class="sub-dash">ㄴ</span>
+                <div class="sub-check"></div>
+                <input class="sub-text" value="PPT 파일 열기" readonly onfocus="this.removeAttribute('readonly')" onclick="event.stopPropagation()">
+                <span class="sub-del" onclick="event.stopPropagation();this.closest('.sub-goal-item').remove()">×</span>
+              </div>
+              <div class="sub-goal-item" onclick="toggleSubDone(this)">
+                <span class="sub-dash">ㄴ</span>
+                <div class="sub-check"></div>
+                <input class="sub-text" value="목차 구성하기" readonly onfocus="this.removeAttribute('readonly')" onclick="event.stopPropagation()">
+                <span class="sub-del" onclick="event.stopPropagation();this.closest('.sub-goal-item').remove()">×</span>
+              </div>
+            </div>
+            <button class="sub-add-btn" onclick="addSub(this)">+ 세부 목표 추가</button>
+          </div>
+
+          <!-- 대목표 2 -->
+          <div class="goal-block" data-id="2">
+            <div class="goal-main" onclick="setActiveGoal(this)">
+              <div class="goal-check" onclick="event.stopPropagation();toggleGoalDone(this)"></div>
+              <input class="goal-text-input" value="이메일 답장 3개" readonly onfocus="this.removeAttribute('readonly')">
+              <button class="goal-ai-btn" onclick="event.stopPropagation();genSubs(this)" title="AI로 세부 목표 생성">✨ AI</button>
+              <span class="goal-del" onclick="event.stopPropagation();delGoal(this)">×</span>
+            </div>
+            <div class="sub-goals"></div>
+            <button class="sub-add-btn" onclick="addSub(this)">+ 세부 목표 추가</button>
+          </div>
+
+          <!-- 대목표 3 -->
+          <div class="goal-block" data-id="3">
+            <div class="goal-main" onclick="setActiveGoal(this)">
+              <div class="goal-check" onclick="event.stopPropagation();toggleGoalDone(this)"></div>
+              <input class="goal-text-input" value="학교 갈 준비" readonly onfocus="this.removeAttribute('readonly')">
+              <button class="goal-ai-btn" onclick="event.stopPropagation();genSubs(this)" title="AI로 세부 목표 생성">✨ AI</button>
+              <span class="goal-del" onclick="event.stopPropagation();delGoal(this)">×</span>
+            </div>
+            <div class="sub-goals"></div>
+            <button class="sub-add-btn" onclick="addSub(this)">+ 세부 목표 추가</button>
+          </div>
+        </div>
+
+        <button class="goal-add" onclick="addGoal()">+ 대목표 추가</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="bottom-bar">
+  <span class="enter-notice">세션 시작 20분 전부터 입장이 가능해요</span>
+  <div style="display:flex;gap:10px;align-items:center;margin-left:auto;">
+    <button class="btn-back">뒤로가기</button>
+    <button class="btn-enter" id="btnEnter" disabled>세션 입장하기</button>
+  </div>
+</div>
+
+<script>
+  // 카운트다운 + 세션 입장 버튼 활성화 (20분 전부터)
+  let total = 4*60+37;
+  const cdEl = document.getElementById('countdown');
+  const btnEnter = document.getElementById('btnEnter');
+  const enterNotice = document.querySelector('.enter-notice');
+
+  function updateEnterBtn() {
+    const canEnter = total <= 20 * 60;
+    btnEnter.disabled = !canEnter;
+    if(enterNotice) enterNotice.style.display = canEnter ? 'none' : '';
+  }
+
+  updateEnterBtn();
+  setInterval(() => {
+    if(total<=0) return; total--;
+    cdEl.textContent = String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
+    updateEnterBtn();
+  }, 1000);
+
+  // 타임블록 툴팁
+  let hideTimer = null;
+  function showTb() {
+    clearTimeout(hideTimer);
+    document.getElementById('tbTooltip').classList.add('show');
+  }
+  function delayHideTb() {
+    hideTimer = setTimeout(() => document.getElementById('tbTooltip').classList.remove('show'), 200);
+  }
+  function cancelHideTb() { clearTimeout(hideTimer); }
+  function toggleTbClick() {
+    const t = document.getElementById('tbTooltip');
+    t.classList.toggle('show');
+  }
+
+  // 세션 모드 (채팅전용 노트만 토글)
+  function setMode(mode, btn) {
+    const chatNote = document.getElementById('chatOnlyNote');
+    const micBtn = document.getElementById('micBtn');
+    if(mode==='chat') {
+      chatNote.style.display='block'; if(micBtn) micBtn.style.display='none';
+    } else {
+      chatNote.style.display='none'; if(micBtn) micBtn.style.display='flex';
+    }
+  }
+
+  // 권한 상태
+  const perms = {
+    'ok':        {cls:'ok',   msg:'✅ 카메라와 마이크가 연결됐어요'},
+    'no-mic':    {cls:'warn', msg:'⚠️ 마이크 없이 입장할 수 있어요'},
+    'no-cam':    {cls:'warn', msg:'⚠️ 카메라 없이 입장할 수 있어요'},
+    'denied':    {cls:'err',  msg:'❌ 브라우저 설정에서 권한을 허용해주세요'},
+    'no-device': {cls:'err',  msg:'❌ 연결된 장치가 없어요'},
+  };
+  function setPerm(key, btn) {
+    const s = perms[key];
+    const el = document.getElementById('permMsg');
+    el.className='permission-msg '+s.cls; el.textContent=s.msg;
+    document.querySelectorAll('.sim-btn').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+  }
+
+  // 카메라/마이크 토글
+  function toggleCam() {
+    const b=document.getElementById('camBtn');
+    b.classList.toggle('off'); b.textContent=b.classList.contains('off')?'🚫':'📷';
+  }
+  function toggleMic() {
+    const b=document.getElementById('micBtn');
+    b.classList.toggle('off'); b.textContent=b.classList.contains('off')?'🔇':'🎤';
+  }
+
+  // 진행상황 공개 토글
+  let visibilityOn = true;
+  function toggleVisibility() {
+    visibilityOn = !visibilityOn;
+    document.getElementById('visibilityPill').classList.toggle('on', visibilityOn);
+  }
+
+  // 대목표 선택 (활성화)
+  function setActiveGoal(el) {
+    if (el.classList.contains('done-goal')) return;
+    document.querySelectorAll('.goal-main').forEach(g => g.classList.remove('active-goal'));
+    el.classList.add('active-goal');
+  }
+
+  // 대목표 완료 체크 토글
+  function toggleGoalDone(checkEl) {
+    const main = checkEl.closest('.goal-main');
+    const wasDone = main.classList.contains('done-goal');
+    if (wasDone) {
+      main.classList.remove('done-goal');
+      checkEl.textContent = '';
+    } else {
+      main.classList.add('done-goal');
+      main.classList.remove('active-goal');
+      checkEl.textContent = '✓';
+      // 다음 미완료 목표 자동 활성화
+      const allMains = [...document.querySelectorAll('.goal-main')];
+      const next = allMains.find(g => !g.classList.contains('done-goal') && !g.classList.contains('active-goal'));
+      if (next) setActiveGoal(next);
+    }
+  }
+
+  // 세부목표 완료 토글
+  function toggleSubDone(item) {
+    item.classList.toggle('done-sub');
+    const check = item.querySelector('.sub-check');
+    if (check) check.textContent = item.classList.contains('done-sub') ? '✓' : '';
+  }
+
+  // 대목표 삭제
+  function delGoal(btn) { btn.closest('.goal-block').remove(); }
+
+  // 대목표 추가
+  let goalId = 10;
+  function addGoal() {
+    const list = document.getElementById('goalList');
+    const block = document.createElement('div');
+    block.className = 'goal-block'; block.dataset.id = ++goalId;
+    block.innerHTML = `
+      <div class="goal-main" onclick="setActiveGoal(this)">
+        <div class="goal-check" onclick="event.stopPropagation();toggleGoalDone(this)"></div>
+        <input class="goal-text-input" placeholder="목표를 입력해주세요">
+        <button class="goal-ai-btn" onclick="event.stopPropagation();genSubs(this)">✨ AI</button>
+        <span class="goal-del" onclick="event.stopPropagation();delGoal(this)">×</span>
+      </div>
+      <div class="sub-goals"></div>
+      <button class="sub-add-btn" onclick="addSub(this)">+ 세부 목표 추가</button>
+    `;
+    list.appendChild(block);
+    block.querySelector('input').focus();
+  }
+
+  // 세부목표 추가
+  function addSub(btn) {
+    const subGoals = btn.previousElementSibling;
+    const item = document.createElement('div');
+    item.className = 'sub-goal-item';
+    item.setAttribute('onclick', 'toggleSubDone(this)');
+    item.innerHTML = `
+      <span class="sub-dash">ㄴ</span>
+      <div class="sub-check"></div>
+      <input class="sub-text" placeholder="세부 목표 입력" onclick="event.stopPropagation()">
+      <span class="sub-del" onclick="event.stopPropagation();this.closest('.sub-goal-item').remove()">×</span>
+    `;
+    subGoals.appendChild(item);
+    item.querySelector('input').focus();
+  }
+
+  // AI 세부목표 생성
+  async function genSubs(btn) {
+    const block = btn.closest('.goal-block');
+    const mainText = block.querySelector('.goal-text-input').value.trim();
+    if(!mainText) { alert('목표를 먼저 입력해주세요'); return; }
+
+    const subGoals = block.querySelector('.sub-goals');
+    btn.classList.add('loading');
+    btn.textContent = '...';
+
+    // 로딩 플레이스홀더
+    const placeholder = document.createElement('div');
+    placeholder.className='sub-goal-item ai-shimmer';
+    placeholder.innerHTML=`<span class="sub-dash">ㄴ</span><span class="sub-text" style="color:#bbb">생성 중...</span>`;
+    subGoals.appendChild(placeholder);
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 300,
+          messages: [{
+            role: 'user',
+            content: `목표: "${mainText}"\n\n이 목표를 달성하기 위한 구체적인 세부 행동 목표를 3~4개 생성해줘. 각 항목은 짧고 실행 가능한 액션으로. JSON 배열로만 응답해줘. 예: ["항목1","항목2","항목3"]`
+          }]
+        })
+      });
+
+      const data = await res.json();
+      placeholder.remove();
+      const text = data.content[0].text.trim();
+      const items = JSON.parse(text.replace(/```json|```/g,'').trim());
+
+      items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'sub-goal-item';
+        el.setAttribute('onclick', 'toggleSubDone(this)');
+        el.innerHTML = `
+          <span class="sub-dash">ㄴ</span>
+          <div class="sub-check"></div>
+          <input class="sub-text" value="${item}" onclick="event.stopPropagation()">
+          <span class="sub-del" onclick="event.stopPropagation();this.closest('.sub-goal-item').remove()">×</span>
+        `;
+        subGoals.appendChild(el);
+      });
+
+    } catch(e) {
+      placeholder.remove();
+      // 오류 시 샘플 데이터로 폴백
+      const samples = {
+        '발표자료 정리하기': ['PPT 파일 열기','목차 구성하기','핵심 내용 3가지 정리','디자인 통일하기'],
+        '이메일 답장 3개': ['받은 편지함 열기','우선순위 높은 메일 선택','간결하게 답장 작성','발송 확인'],
+        '학교 갈 준비': ['가방 챙기기','교재 확인하기','필기도구 준비'],
+      };
+      const fallback = samples[mainText] || ['세부 목표 1','세부 목표 2','세부 목표 3'];
+      fallback.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'sub-goal-item';
+        el.setAttribute('onclick', 'toggleSubDone(this)');
+        el.innerHTML = `
+          <span class="sub-dash">ㄴ</span>
+          <div class="sub-check"></div>
+          <input class="sub-text" value="${item}" onclick="event.stopPropagation()">
+          <span class="sub-del" onclick="event.stopPropagation();this.closest('.sub-goal-item').remove()">×</span>
+        `;
+        subGoals.appendChild(el);
+      });
+    }
+
+    btn.classList.remove('loading');
+    btn.innerHTML='✨ AI';
+  }
+
+  // 툴팁 외부 클릭 시 닫기
+  document.addEventListener('click', e => {
+    if(!document.getElementById('tbWrap').contains(e.target)) {
+      document.getElementById('tbTooltip').classList.remove('show');
+    }
+  });
+</script>
+</body>
+</html>

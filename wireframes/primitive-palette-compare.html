@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Primitive Palette Compare</title>
+  <style>
+    :root { --bg:#faf9fa; --surface:#fff; --text:#0b0a0a; --sub:#38342f; --border:#d3cec9; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1600px; margin:0 auto; padding:16px; display:grid; gap:12px; }
+    .panel { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
+    h1,h2 { margin:0 0 8px; line-height:1.3; } h1{font-size:24px;} h2{font-size:18px;}
+    .muted { color:var(--sub); font-size:13px; margin:0 0 8px; }
+    .legend { display:flex; gap:12px; flex-wrap:wrap; margin-top:6px; }
+    .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; }
+    .palette-list { display:grid; gap:10px; }
+    .family { border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .family-head { display:flex; justify-content:space-between; padding:8px 10px; background:#f6f5f4; }
+    .track-wrap { overflow-x:auto; }
+    .track { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(86px,1fr); min-width:max-content; }
+    .chip { padding:8px 6px; text-align:center; border-right:1px solid rgba(0,0,0,.08); min-height:70px; cursor:pointer; }
+    .chip:last-child { border-right:none; }
+    .chip-editable { position: relative; }
+    .chip-picker { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .token { font-size:10px; line-height:1.2; }
+    .hex { font-size:10px; opacity:.9; }
+    .selected { outline:3px solid #2d82e5; outline-offset:-3px; }
+    .label { padding:6px 10px; font-size:12px; color:#5c5853; background:#fcfbfa; border-top:1px solid rgba(0,0,0,.08); }
+    .previews { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .preview { border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+    .pv-title { padding:8px 10px; font-size:12px; color:#5c5853; background:#f6f5f4; }
+    .canvas { padding:10px; background:var(--pv-page); color:var(--pv-text); }
+    .top { display:flex; justify-content:space-between; align-items:center; padding:8px; border:1px solid var(--pv-border); border-radius:10px; background:var(--pv-surface); margin-bottom:8px; }
+    .nav { display:flex; gap:6px; }
+    .nav span { font-size:12px; padding:5px 8px; border-radius:8px; color:var(--pv-sub); }
+    .nav .active { border:1px solid var(--pv-border); background:var(--pv-subtle); color:var(--pv-text); }
+    .card { border:1px solid var(--pv-border); border-radius:12px; background:var(--pv-surface); padding:10px; }
+    .badge { display:inline-block; font-size:11px; padding:3px 8px; border-radius:999px; border:1px solid transparent; }
+    .live { background:#e9faec; border-color:#b0e3bc; color:var(--pv-success); }
+    .warn { background:#fffbeeff; border-color:#ffe590; color:var(--pv-warn); }
+    .danger { background:#fff0f0; border-color:#ffc0be; color:var(--pv-danger); }
+    .cta { border:none; border-radius:8px; padding:7px 10px; background:var(--pv-brand); color:#151311; font-size:12px; }
+    @media (max-width:1000px){ .previews{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <h1>Primitive 팔레트 비교 (원본 vs Claude)</h1>
+      <p class="muted">슬라이더 없이 가로 스케일 비교만 제공합니다. 토큰 칩을 클릭해서 색을 직접 조절하면 UI가 실시간으로 바뀝니다.</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#9aa0a6"></i>원본</span>
+        <span><i class="dot" style="background:#d97757"></i>Claude</span>
+        <span><i class="dot" style="background:#2d82e5"></i>내 조정안</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>토큰 직접 조정</h2>
+      <p id="info" class="muted">`내 조정안` 행에서 칩을 클릭하면 바로 색상을 바꿀 수 있습니다. `Shift + 클릭`으로 해당 토큰만 원복합니다.</p>
+    </section>
+
+    <section class="panel">
+      <h2>팔레트 스케일</h2>
+      <div id="paletteList" class="palette-list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>실시간 UI 반영 (Light / Dark)</h2>
+      <div id="previews" class="previews"></div>
+    </section>
+  </div>
+  <script>
+    const state = { primitive: [], selected: null, overrides: {} };
+    const claude = {
+      gray: {"0":"#ffffff","10":"#fdfdfc","20":"#f9f9f6","30":"#f6f6f3","40":"#f4f4f1","50":"#eeecea","60":"#ecebe7","70":"#eae9e5","80":"#e5e4e0","90":"#e3e2de","100":"#e1e0db","150":"#cecdc7","200":"#bcbbb6","250":"#adaca8","300":"#a09f9b","350":"#918f8c","400":"#858381","450":"#787674","500":"#6b6967","550":"#5c5b58","600":"#4f4e4c","650":"#424140","700":"#353533","750":"#2b2b29","800":"#1f1f1e","850":"#141414","900":"#0a0a0a"},
+      yellow: {"50":"#f5e8c4","100":"#f5d575","200":"#f5b800","300":"#dc8400","400":"#b87000","500":"#945700"},
+      orange: {"100":"#f0cdb8","200":"#e8a07a","300":"#d97748","350":"#d0672d","400":"#c26031","500":"#9b4c23"},
+      red: {"100":"#f9d0d0","200":"#f2a3a3","300":"#ea7575","400":"#df4545","500":"#b83737","600":"#8d2424"},
+      green: {"100":"#c4e49e","200":"#93cc5b","300":"#5fb507","400":"#4d9900","500":"#3d7a00","600":"#2d5c00"},
+      blue: {"100":"#c4dcf7","200":"#91bff2","300":"#5ea0ec","400":"#2d82e5","500":"#246ab8","600":"#1a518d"},
+      violet: {"100":"#d8d1fe","200":"#b5a8f7","300":"#9285f0","400":"#7264e8","500":"#5b4fd9","600":"#4637a5"}
+    };
+
+    const h2r = (h) => ({ r: parseInt(h.slice(1,3),16), g: parseInt(h.slice(3,5),16), b: parseInt(h.slice(5,7),16) });
+    const r2h = ({r,g,b}) => `#${[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("")}`;
+    const mix = (a,b,t=42) => { const x=h2r(a), y=h2r(b), k=t/100; return r2h({ r:x.r+(y.r-x.r)*k, g:x.g+(y.g-x.g)*k, b:x.b+(y.b-x.b)*k }); };
+    const lum = (h) => { const c=h2r(h); return (c.r*299+c.g*587+c.b*114)/1000; };
+    const txt = (h) => lum(h) < 135 ? "#fff" : "#151311";
+    const fam = (t) => t.split("/")[0];
+    const step = (t) => (t.match(/\/(\d+)/)?.[1]) || "500";
+    const mapKey = (f) => f==="warm-gray"||f==="cool-gray" ? "gray" : f==="peach" ? "orange" : f==="purple" ? "violet" : f;
+
+    function parsePrimitive(md){
+      const s=md.indexOf("### 3.1 Primitive"), e=md.indexOf("### 3.2", s); if(s===-1||e===-1) return [];
+      return md.slice(s,e).split("\n").filter(l=>l.startsWith("| `")).map(l=>{ const c=l.split("|").map(v=>v.trim()); const token=c[1].replace(/`/g,""); const hex=(c[2]||"").slice(0,7); return /^#[0-9a-fA-F]{6}$/.test(hex)?{token,hex}:null; }).filter(Boolean);
+    }
+
+    function claudeHex(token, original){
+      const table = claude[mapKey(fam(token))]; if(!table) return original;
+      const st = step(token); if(table[st]) return table[st];
+      const keys = Object.keys(table).map(Number).sort((a,b)=>a-b), n=Number(st);
+      const near = keys.reduce((a,b)=>Math.abs(b-n)<Math.abs(a-n)?b:a, keys[0]);
+      return table[String(near)];
+    }
+    function adjusted(token, original){ return state.overrides[token] || mix(original, claudeHex(token, original), 42); }
+
+    function renderPalette(){
+      const groups = {};
+      state.primitive.forEach(r=>{ const f=fam(r.token); (groups[f] ||= []).push(r); });
+      Object.values(groups).forEach(a=>a.sort((x,y)=>Number(step(x.token))-Number(step(y.token))));
+      const order=["cool-gray","warm-gray","yellow","peach","purple","red","blue","green","amber"];
+      const keys=[...new Set([...order.filter(k=>groups[k]), ...Object.keys(groups).filter(k=>!order.includes(k))])];
+      const html = keys.map(f=>{
+        const rows = groups[f];
+        const rowHtml = (kind) => rows.map(({token,hex})=>{
+          const c = kind==="orig" ? hex : kind==="claude" ? claudeHex(token,hex) : adjusted(token,hex);
+          const sel = kind==="mine" && state.selected===token ? " selected" : "";
+          const attrs = kind==="mine" ? `data-token="${token}" data-hex="${c}"` : "";
+          const editable = kind==="mine" ? " chip-editable" : "";
+          const picker = kind==="mine" ? `<input type="color" class="chip-picker" data-token="${token}" value="${c}" />` : "";
+          return `<div class="chip${editable}${sel}" ${attrs} style="background:${c};color:${txt(c)}">${picker}<div class="token">${token}</div><div class="hex">${c}</div></div>`;
+        }).join("");
+        return `<article class="family">
+          <div class="family-head"><strong>${f}</strong><span class="muted">${rows.length} tokens</span></div>
+          <div class="track-wrap"><div class="track">${rowHtml("orig")}</div></div><div class="label">원본</div>
+          <div class="track-wrap"><div class="track">${rowHtml("claude")}</div></div><div class="label">Claude</div>
+          <div class="track-wrap"><div class="track">${rowHtml("mine")}</div></div><div class="label">내 조정안 (클릭 수정)</div>
+        </article>`;
+      }).join("");
+      const box = document.getElementById("paletteList");
+      box.innerHTML = html;
+      box.querySelectorAll(".chip[data-token]").forEach(el=>{
+        el.addEventListener("click", (e)=>{
+          if (e.shiftKey) {
+            const tokenToReset = el.dataset.token;
+            delete state.overrides[tokenToReset];
+            if (state.selected === tokenToReset) {
+              state.selected = null;
+              document.getElementById("info").textContent = `원복: ${tokenToReset}`;
+            }
+            renderPalette();
+            renderPreviews();
+            return;
+          }
+          state.selected = el.dataset.token;
+          const hex = state.overrides[state.selected] || el.dataset.hex;
+          document.getElementById("info").textContent = `선택: ${state.selected} · ${hex}`;
+          renderPalette();
+        });
+      });
+      box.querySelectorAll(".chip-picker").forEach(input => {
+        input.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.selected = input.dataset.token;
+          document.getElementById("info").textContent = `선택: ${state.selected} · ${input.value}`;
+        });
+        input.addEventListener("input", (e) => {
+          e.stopPropagation();
+          state.selected = input.dataset.token;
+          onPick(input.value);
+        });
+      });
+    }
+
+    function tokenHex(token, fallback){
+      const row = state.primitive.find(r=>r.token===token);
+      return row ? adjusted(row.token, row.hex) : fallback;
+    }
+    function previewCard(title, v){
+      return `<article class="preview"><div class="pv-title">${title}</div><div class="canvas" style="--pv-page:${v.page};--pv-surface:${v.surface};--pv-subtle:${v.subtle};--pv-text:${v.text};--pv-sub:${v.sub};--pv-border:${v.border};--pv-brand:${v.brand};--pv-success:${v.success};--pv-warn:${v.warn};--pv-danger:${v.danger};">
+        <div class="top"><div class="nav"><span class="active">홈</span><span>내 세션</span><span>커뮤니티</span></div><button class="cta">예약</button></div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span class="badge live">진행중</span><span style="font-size:12px;color:var(--pv-sub)">20:00-22:00</span></div>
+        <div style="font-size:14px;font-weight:600">모닝루틴 집중 세션</div><div style="font-size:12px;color:var(--pv-sub);margin-top:4px">작게 시작하고 끝까지 같이 있어요.</div>
+        <div style="display:flex;gap:6px;margin-top:8px"><span class="badge warn">주의</span><span class="badge danger">오류</span></div></div></div></article>`;
+    }
+    function renderPreviews(){
+      const light = { page:tokenHex("warm-gray/50","#faf9fa"), surface:tokenHex("warm-gray/0","#fff"), subtle:tokenHex("warm-gray/70","#efeeec"), text:tokenHex("warm-gray/990","#0b0a0a"), sub:tokenHex("warm-gray/700","#38342f"), border:tokenHex("warm-gray/150","#d3cec9"), brand:tokenHex("yellow/400","#ffbe00"), success:tokenHex("green/600","#1b7a35"), warn:tokenHex("amber/700","#8a5200"), danger:tokenHex("red/600","#bf1c1c") };
+      const dark = { page:tokenHex("warm-gray/950","#151311"), surface:tokenHex("warm-gray/900","#1c1a18"), subtle:tokenHex("warm-gray/850","#262320"), text:tokenHex("warm-gray/50","#faf9fa"), sub:tokenHex("warm-gray/300","#aaa49f"), border:tokenHex("warm-gray/700","#38342f"), brand:tokenHex("yellow/300","#ffd456"), success:tokenHex("green/400","#65ba7a"), warn:tokenHex("amber/200","#ffd97a"), danger:tokenHex("red/250","#ffa094") };
+      document.getElementById("previews").innerHTML = previewCard("Light Preview", light) + previewCard("Dark Preview", dark);
+    }
+
+    function onPick(hex){
+      if(!state.selected) return;
+      state.overrides[state.selected] = hex.toLowerCase();
+      document.getElementById("info").textContent = `선택: ${state.selected} · ${hex.toLowerCase()}`;
+      renderPalette(); renderPreviews();
+    }
+
+    function fetchMd(){ return fetch("../docs/design/FIGMA_DS_SNAPSHOT.md").then(r=>r.ok?r.text():Promise.reject()).catch(()=>fetch("/docs/design/FIGMA_DS_SNAPSHOT.md").then(r=>r.text())); }
+    fetchMd().then(md => { state.primitive = parsePrimitive(md); renderPalette(); renderPreviews(); }).catch(() => {
+      document.getElementById("paletteList").innerHTML = `<p class="muted">Primitive 표를 불러오지 못했습니다. 서버 루트를 프로젝트로 열어주세요.</p>`;
+    });
+  </script>
+</body>
+</html>

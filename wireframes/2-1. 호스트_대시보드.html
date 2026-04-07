@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H-01 호스트 대시보드 — BuddyFlow WF</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f4f4f2; --surface: #fff; --border: #e8e8e4;
+    --text: #1a1a1a; --text-sub: #6b6b6b; --text-muted: #a0a0a0;
+    --accent: #1a1a1a; --radius: 14px;
+    --block-checkin: #a8d5b5; --block-focus: #7bb8e8;
+    --block-break: #f5c06e; --block-review: #c4a8e0;
+    --live: #1a7a45; --live-bg: #e8f5ee;
+    --blue: #2563eb; --blue-bg: #eff6ff;
+  }
+  body {
+    font-family: -apple-system,'Apple SD Gothic Neo','Pretendard',sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+    min-height: 100dvh; display: flex; flex-direction: column;
+  }
+
+  /* NAV */
+  .topnav {
+    display: flex; align-items: center; gap: 16px; padding: 0 28px; height: 52px;
+    background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .logo { font-weight: 700; font-size: 15px; margin-right: auto; }
+  .nav-icon { font-size: 18px; color: var(--text-sub); cursor: pointer; }
+
+  /* PAGE */
+  .page { flex: 1; padding: 28px; max-width: 960px; margin: 0 auto; width: 100%; }
+  .page-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .page-title { font-size: 20px; font-weight: 700; }
+  .new-session-btn {
+    padding: 8px 18px; border-radius: 10px; border: none;
+    background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+
+  /* 요약 카드 */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .summary-val { font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 4px; display: flex; align-items: baseline; gap: 3px; }
+  .summary-unit { font-size: 16px; font-weight: 500; color: var(--text-sub); }
+  .summary-label { font-size: 12px; color: var(--text-muted); }
+
+  /* 탭 */
+  .tab-bar { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab {
+    padding: 10px 16px; font-size: 13px; color: var(--text-muted);
+    border: none; background: none; cursor: pointer;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); font-weight: 600; }
+  .tab-count { padding: 1px 6px; border-radius: 10px; font-size: 11px; background: var(--bg); color: var(--text-muted); }
+  .tab.active .tab-count { background: var(--accent); color: #fff; }
+
+  /* 탭 패널 */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: flex; flex-direction: column; gap: 10px; }
+
+  /* 세션 아이템 */
+  .session-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+  .session-item.live-card { border-color: #a8d5b5; }
+
+  /* 카드 헤더 */
+  .session-card { padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+  .session-card-info { flex: 1; min-width: 0; }
+  .session-card-title { font-size: 14px; font-weight: 600; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-card-meta { font-size: 12px; color: var(--text-sub); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* 타임블록 바 미니 */
+  .tb-mini { display: flex; height: 3px; border-radius: 2px; overflow: hidden; gap: 1px; width: 72px; flex-shrink: 0; }
+  .tb-mini .s { border-radius: 2px; }
+
+  /* 상태 배지 */
+  .status-badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .status-badge.scheduled { background: #e8f0fe; color: #2a4fa8; }
+  .status-badge.live      { background: var(--live-bg); color: var(--live); }
+  .status-badge.ended     { background: #f0f0f0; color: #888; }
+  .status-badge.cancelled { background: #fff0f0; color: #c00; }
+
+  /* 액션 버튼 */
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+  .act-btn {
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    border: 1px solid var(--border); background: none; color: var(--text-sub);
+    white-space: nowrap; transition: border-color .15s, color .15s;
+  }
+  .act-btn:hover { border-color: #bbb; color: var(--text); }
+  .act-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .act-btn.primary:hover { opacity: .85; }
+  .act-btn.enter {
+    background: var(--blue); color: #fff;
+    border-color: var(--blue); font-weight: 600;
+  }
+  .act-btn.enter:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  .act-btn.danger { color: #c00; border-color: #fcc; }
+  .act-btn.danger:hover { background: #fff0f0; border-color: #e99; }
+
+  /* 토글 아이콘 (단일 아이콘) */
+  .toggle-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted); padding: 4px 2px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: color .15s;
+  }
+  .toggle-btn:hover { color: var(--text); }
+  .toggle-btn svg { transition: transform .2s; display: block; }
+  .session-item.expanded .toggle-btn svg { transform: rotate(180deg); }
+
+  /* 상세 패널 */
+  .session-detail {
+    display: none; border-top: 1px solid var(--border);
+    padding: 16px 18px 18px;
+    background: var(--surface);
+    flex-direction: column; gap: 14px;
+  }
+  .session-item.expanded .session-detail { display: flex; }
+
+  /* 상세 메타 한 줄 */
+  .detail-meta-row {
+    display: flex; align-items: center; gap: 16px;
+    font-size: 12px; color: var(--text-sub);
+  }
+  .detail-meta-row .meta-item { display: flex; align-items: center; gap: 5px; }
+  .detail-meta-row .meta-item strong { color: var(--text); font-weight: 600; }
+  .detail-meta-row .meta-sep { color: var(--border); }
+
+  /* 참가자 + 타임블록 가로 배치 */
+  .detail-body {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .detail-block {
+    padding: 14px 16px;
+    background: #faf9f7; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .detail-block-label {
+    font-size: 11px; font-weight: 700; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .4px; margin-bottom: 10px;
+  }
+
+  /* 참가자 목록 (아바타 복원) */
+  .participant-list { display: flex; flex-direction: column; gap: 7px; }
+  .participant-row { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+  .participant-avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--bg); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0;
+  }
+  .participant-name { flex: 1; }
+  .participant-time { font-size: 11px; color: var(--text-muted); }
+
+  /* 타임블록 바 */
+  .detail-tb-bar {
+    height: 6px; border-radius: 3px; display: flex; overflow: hidden; gap: 1px;
+    margin-bottom: 10px;
+  }
+  .detail-tb-bar .tb-seg { border-radius: 3px; }
+  .tb-list { display: flex; flex-direction: column; gap: 5px; }
+  .tb-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-sub); }
+  .tb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* 속성 배지 */
+  .detail-attrs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+  .badge.chat     { background: #e8f0fe; color: #2a4fa8; }
+  .badge.chatonly { background: #e8f5e9; color: #2e7d32; }
+  .badge.female   { background: #ede8fc; color: #5b2db0; }
+
+  /* 구분선 */
+  .section-divider {
+    font-size: 11px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .6px;
+    padding: 4px 0 6px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* 라이브 점 */
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--live);
+    display: inline-block; animation: pulse 1.4s infinite; flex-shrink: 0;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+
+  /* 편집 모달 */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.4); z-index: 200;
+    align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: 20px;
+    width: 100%; max-width: 440px;
+    padding: 28px; display: flex; flex-direction: column; gap: 20px;
+    animation: modal-in .25s cubic-bezier(.32,.72,0,1);
+  }
+  @keyframes modal-in { from { transform: translateY(12px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-field { display: flex; flex-direction: column; gap: 6px; }
+  .modal-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; }
+  .modal-input {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: inherit;
+    color: var(--text); background: var(--bg); outline: none;
+    transition: border-color .15s;
+  }
+  .modal-input:focus { border-color: var(--accent); background: #fff; }
+  .modal-textarea {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 13px; font-family: inherit;
+    color: var(--text); background: var(--bg); outline: none; resize: none;
+    line-height: 1.6; min-height: 90px; transition: border-color .15s;
+  }
+  .modal-textarea:focus { border-color: var(--accent); background: #fff; }
+
+  /* 비활성화 필드 (인원/시작시간) */
+  .modal-disabled-field { display: flex; flex-direction: column; gap: 6px; position: relative; }
+  .modal-disabled-input {
+    width: 100%; padding: 10px 13px; border: 1.5px solid var(--border);
+    border-radius: 10px; font-size: 14px; font-family: inherit;
+    color: var(--text-muted); background: #f8f8f6;
+    cursor: not-allowed; pointer-events: none;
+  }
+  .modal-disabled-wrap { position: relative; }
+  .modal-disabled-wrap .lock-tooltip {
+    display: none; position: absolute; bottom: calc(100% + 6px); left: 0;
+    background: #333; color: #fff; font-size: 11px; padding: 5px 9px;
+    border-radius: 7px; white-space: nowrap; z-index: 10; pointer-events: none;
+  }
+  .modal-disabled-wrap .lock-tooltip::after {
+    content: ''; position: absolute; top: 100%; left: 14px;
+    border: 5px solid transparent; border-top-color: #333;
+  }
+  .modal-disabled-wrap:hover .lock-tooltip { display: block; }
+  .modal-disabled-wrap { cursor: not-allowed; }
+
+  .modal-disabled-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .modal-footer { display: flex; gap: 10px; }
+  .modal-btn-cancel {
+    padding: 12px 20px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: none; font-size: 14px; color: var(--text-sub); cursor: pointer;
+  }
+  .modal-btn-cancel:hover { border-color: #bbb; color: var(--text); }
+  .modal-btn-save {
+    flex: 1; padding: 12px; border-radius: 12px; border: none;
+    background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .modal-btn-save:hover { opacity: .85; }
+
+  /* 빈 상태 */
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; align-items: center;
+  }
+  .empty-icon { font-size: 32px; }
+
+  @media (max-width: 600px) {
+    .page { padding: 16px; }
+    .topnav { padding: 0 16px; }
+    .summary-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .summary-val { font-size: 24px; }
+    .summary-unit { font-size: 13px; }
+    .session-card { flex-wrap: wrap; }
+    .card-actions { width: 100%; }
+    .act-btn { flex: 1; text-align: center; }
+    .detail-cols { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <span class="logo">🌊 BuddyFlow</span>
+  <span class="nav-icon">🔔</span>
+  <span class="nav-icon">👤</span>
+</nav>
+
+<div class="page">
+  <div class="page-title-row">
+    <div class="page-title">호스트 대시보드</div>
+    <button class="new-session-btn">+ 새 세션 만들기</button>
+  </div>
+
+  <!-- 요약 카드 -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-val">12<span class="summary-unit">개</span></div>
+      <div class="summary-label">당월 세션</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-val">87<span class="summary-unit">명</span></div>
+      <div class="summary-label">당월 참여자</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-val">18<span class="summary-unit">시간</span></div>
+      <div class="summary-label">당월 진행 시간</div>
+    </div>
+  </div>
+
+  <!-- 탭 -->
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('scheduled',this)">예정 <span class="tab-count">4</span></button>
+    <button class="tab" onclick="switchTab('ended',this)">종료 <span class="tab-count">8</span></button>
+    <button class="tab" onclick="switchTab('cancelled',this)">취소 <span class="tab-count">1</span></button>
+  </div>
+
+  <!-- 예정 탭 -->
+  <div class="tab-pane active" id="pane-scheduled">
+
+    <div class="section-divider"><span class="live-dot"></span>진행 중</div>
+
+    <!-- 진행 중 -->
+    <div class="session-item live-card" id="item-live">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-card-meta">
+            오늘 오전 7:00
+            <div class="tb-mini">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-break);width:7%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            5/8명 <span class="status-badge live">진행중</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="act-btn enter">입장하기</button>
+          <button class="toggle-btn" onclick="toggleDetail('item-live')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>오늘 오전 7:00</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>120분</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">👥 <strong>5/8명</strong> 참여 중</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">입장함</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">입장함</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">입장함</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">입장함</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time" style="color:#e55;">미입장</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:36%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:7%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:36%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chat">🗣️ 대화+채팅</span>
+          <span class="badge female">👩 여성전용</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-divider">예정</div>
+
+    <!-- 예정 1 -->
+    <div class="session-item" id="item-s1">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-card-meta">
+            2026.03.19 오전 7:00
+            <div class="tb-mini">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-break);width:7%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            3/8명 <span class="status-badge scheduled">예정</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="act-btn" onclick="openEditModal('item-s1','🌅 2시간 모닝루틴 뽀모도로 세션','모닝루틴을 함께 만들어가는 2시간 뽀모도로 세션이에요.','2026.03.19 오전 7:00')">편집</button>
+          <button class="act-btn danger">취소</button>
+          <button class="toggle-btn" onclick="toggleDetail('item-s1')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>2026.03.19 오전 7:00</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>120분</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">👥 <strong>3/8명</strong> 신청</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:36%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:7%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:36%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chat">🗣️ 대화+채팅</span>
+          <span class="badge female">👩 여성전용</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 예정 2 -->
+    <div class="session-item" id="item-s2">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">📓 1시간 모닝페이지 세션</div>
+          <div class="session-card-meta">
+            2026.03.20 오전 8:00
+            <div class="tb-mini">
+              <div class="s" style="background:var(--block-checkin);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:84%"></div>
+              <div class="s" style="background:var(--block-review);width:8%"></div>
+            </div>
+            0/10명 <span class="status-badge scheduled">예정</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="act-btn" onclick="openEditModal('item-s2','📓 1시간 모닝페이지 세션','줄리아 카메론의 모닝페이지 방식으로 하루를 여는 세션이에요.','2026.03.20 오전 8:00')">편집</button>
+          <button class="act-btn danger">취소</button>
+          <button class="toggle-btn" onclick="toggleDetail('item-s2')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>2026.03.20 오전 8:00</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>60분</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">👥 <strong>0/10명</strong> 신청</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div style="font-size:12px;color:var(--text-muted);padding:4px 0;">아직 신청자가 없어요</div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:8%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:84%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:8%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 예정 3 -->
+    <div class="session-item" id="item-s3">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌙 30분 하루 회고 세션</div>
+          <div class="session-card-meta">
+            2026.03.21 오후 9:30
+            <div class="tb-mini">
+              <div class="s" style="background:var(--block-checkin);width:15%"></div>
+              <div class="s" style="background:var(--block-focus);width:67%"></div>
+              <div class="s" style="background:var(--block-review);width:15%"></div>
+            </div>
+            2/8명 <span class="status-badge scheduled">예정</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="act-btn" onclick="openEditModal('item-s3','🌙 30분 하루 회고 세션','하루가 끝날 때 잠깐 멈추고 오늘을 돌아보는 세션이에요.','2026.03.21 오후 9:30')">편집</button>
+          <button class="act-btn danger">취소</button>
+          <button class="toggle-btn" onclick="toggleDetail('item-s3')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>2026.03.21 오후 9:30</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>30분</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">👥 <strong>2/8명</strong> 신청</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:15%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:67%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:15%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 3분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>회고 작성 · 20분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>공유 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 종료 탭 -->
+  <div class="tab-pane" id="pane-ended">
+
+    <div class="session-item" id="item-e1">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-card-meta">
+            2026.03.18 오전 7:00
+            <div class="tb-mini">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-break);width:7%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            8/8명 <span class="status-badge ended">종료</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="toggle-btn" onclick="toggleDetail('item-e1')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>2026.03.18 오전 7:00</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>120분</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">👥 <strong>8/8명</strong> 참여 완료</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참여자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time">참여 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:36%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:7%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:36%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chat">🗣️ 대화+채팅</span>
+          <span class="badge female">👩 여성전용</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="session-item" id="item-e2">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">📓 1시간 모닝페이지 세션</div>
+          <div class="session-card-meta">
+            2026.03.17 오전 8:00
+            <div class="tb-mini">
+              <div class="s" style="background:var(--block-checkin);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:84%"></div>
+              <div class="s" style="background:var(--block-review);width:8%"></div>
+            </div>
+            6/10명 <span class="status-badge ended">종료</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="toggle-btn" onclick="toggleDetail('item-e2')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>2026.03.17 오전 8:00</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>60분</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">👥 <strong>6/10명</strong> 참여 완료</span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참여자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">참여 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:8%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:84%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:8%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 취소 탭 -->
+  <div class="tab-pane" id="pane-cancelled">
+
+    <div class="session-item" id="item-c1">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title" style="color:var(--text-muted);">🏋️ 1시간 홈트 세션</div>
+          <div class="session-card-meta">
+            2026.03.16 오후 1:00
+            <div class="tb-mini" style="opacity:.4;">
+              <div class="s" style="background:var(--block-checkin);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:75%"></div>
+              <div class="s" style="background:var(--block-review);width:8%"></div>
+            </div>
+            2/8명 <span class="status-badge cancelled">취소</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="toggle-btn" onclick="toggleDetail('item-c1')">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-meta-row">
+          <span class="meta-item">📅 <strong>2026.03.16 오후 1:00</strong></span>
+          <span class="meta-sep">·</span>
+          <span class="meta-item">⏱ 총 <strong>60분</strong></span>
+        </div>
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">신청자 (취소 알림 발송됨)</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar" style="opacity:.5;">🐱</div><span class="participant-name" style="color:var(--text-muted);">김지수</span><span class="participant-time">알림 발송</span></div>
+              <div class="participant-row"><div class="participant-avatar" style="opacity:.5;">🐶</div><span class="participant-name" style="color:var(--text-muted);">박민준</span><span class="participant-time">알림 발송</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar" style="opacity:.4;">
+              <div class="tb-seg" style="background:var(--block-checkin);width:8%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:75%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:8%"></div>
+            </div>
+            <div class="tb-list" style="opacity:.5;">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="badge chat">🗣️ 대화+채팅</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 편집 모달 -->
+<div class="modal-overlay" id="editModalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal">
+    <div class="modal-title">세션 편집</div>
+
+    <div class="modal-field">
+      <div class="modal-label">세션 설명</div>
+      <textarea class="modal-textarea" id="editDesc" rows="4" placeholder="참가자에게 보여질 세션 설명이에요"></textarea>
+    </div>
+
+    <div class="modal-disabled-row">
+      <div class="modal-disabled-field">
+        <div class="modal-label">세션 이름</div>
+        <div class="modal-disabled-wrap">
+          <div class="lock-tooltip">생성 후 변경할 수 없어요</div>
+          <input class="modal-disabled-input" id="editName" type="text" readonly>
+        </div>
+      </div>
+      <div class="modal-disabled-field">
+        <div class="modal-label">시작 시간</div>
+        <div class="modal-disabled-wrap">
+          <div class="lock-tooltip">생성 후 변경할 수 없어요</div>
+          <input class="modal-disabled-input" id="editTime" type="text" readonly>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" onclick="closeEditModal()">취소</button>
+      <button class="modal-btn-save" onclick="saveEdit()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('pane-' + name).classList.add('active');
+  }
+  function toggleDetail(id) {
+    document.getElementById(id).classList.toggle('expanded');
+  }
+
+  let currentEditId = null;
+
+  function openEditModal(itemId, name, desc, time) {
+    currentEditId = itemId;
+    document.getElementById('editName').value = name;
+    document.getElementById('editDesc').value = desc;
+    document.getElementById('editTime').value = time;
+    document.getElementById('editModalOverlay').classList.add('show');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModalOverlay').classList.remove('show');
+    currentEditId = null;
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target === document.getElementById('editModalOverlay')) closeEditModal();
+  }
+
+  function saveEdit() {
+    if (!currentEditId) return;
+    closeEditModal();
+  }
+
+  // ESC 키로 닫기
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeEditModal();
+  });
+</script>
+</body>
+</html>
