@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>호스트 대시보드 — Nevertheless 바디더블링</title>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --primary: #212529;
+    --surface: #ffffff;
+    --bg-page: #f8f9fa;
+    --border: #e9ecef;
+    --text-main: #212529;
+    --text-sub: #495057;
+    --text-muted: #868e96;
+    --info-bg: #f4f7fb;
+    --info-blue: #4285f4;
+    --live-green: #17ae38;
+    --live-green-hover: #148f2e;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --block-checkin: #69db7c;
+    --block-focus: #4dabf7;
+    --block-break: #ffd43b;
+    --block-review: #b197fc;
+    --radius-card: 12px;
+    --radius-btn: 8px;
+    --radius-modal: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-top: 72px;
+    min-height: 100dvh;
+  }
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+  .text-ko { word-break: keep-all; }
+
+  /* GNB (랜딩_및_대시보드_통합뷰와 동일 계열) */
+  .header-mobile-backdrop {
+    display: none;
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10010;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .header-mobile-backdrop.is-open { display: block; }
+
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 72px;
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    z-index: 1000;
+  }
+  .header-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 100%;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #000;
+    flex-shrink: 0;
+  }
+  .header-logo-img {
+    display: block;
+    height: 36px;
+    width: auto;
+  }
+  .header-left-cluster {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-width: 0;
+  }
+  .header-nav { display: flex; gap: 28px; }
+  .nav-link {
+    text-decoration: none;
+    color: #868e96;
+    font-size: 16px;
+    font-weight: 600;
+    transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: #212529; font-weight: 700; }
+
+  .header-right-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .host-av {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #849ca9;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #212529;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .header-menu-toggle:hover { background: rgba(0, 0, 0, 0.06); }
+  .header-menu-toggle .hm-line {
+    display: block;
+    width: 20px;
+    height: 2px;
+    margin: 3px 0;
+    background: currentColor;
+    border-radius: 1px;
+  }
+
+  .header-mobile-menu {
+    display: none;
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    z-index: 10020;
+    max-height: min(72vh, 480px);
+    overflow-y: auto;
+    background: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+    padding: 8px 0 20px;
+  }
+  .header-mobile-menu.is-open { display: block; }
+  .header-mobile-menu a.header-mobile-link {
+    display: block;
+    padding: 14px 24px;
+    text-decoration: none;
+    color: #495057;
+    font-size: 16px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s, color 0.15s;
+  }
+  .header-mobile-menu a.header-mobile-link:hover,
+  .header-mobile-menu a.header-mobile-link.active {
+    color: #212529;
+    background: var(--bg-page);
+  }
+
+  @media (max-width: 1099px) {
+    .header-nav { display: none !important; }
+    .header-menu-toggle { display: flex; flex-direction: column; }
+  }
+
+  /* 페이지 */
+  .dashboard-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .page-title-cluster { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .page-title-main {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .page-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+  }
+  .page-sub {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .page-timezone {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .btn-primary-dark {
+    text-decoration: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #212529;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary-dark:hover { background: #333; transform: translateY(-1px); }
+
+  /* 요약 카드 */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 20px 22px;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .summary-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border-color: #adb5bd;
+  }
+  .summary-val {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    color: var(--text-main);
+  }
+  .summary-unit { font-size: 16px; font-weight: 600; color: var(--text-sub); }
+  .summary-label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+
+  /* 탭 */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.2s, border-color 0.2s;
+    border-radius: 8px 8px 0 0;
+  }
+  .tab:hover { color: var(--text-sub); background: rgba(0,0,0,0.02); }
+  .tab.active { color: var(--text-main); border-bottom-color: var(--primary); font-weight: 700; }
+  .tab-count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f1f3f5;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    line-height: 1;
+  }
+  .tab.active .tab-count { background: var(--primary); color: #fff; }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: flex; flex-direction: column; gap: 16px; }
+  .tab-pane.is-entering .session-item {
+    animation: paneCardIn 360ms ease-out both;
+    animation-delay: calc(var(--card-stagger, 0) * 45ms);
+  }
+  @keyframes paneCardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 세션 카드 */
+  .session-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .session-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border-color: #adb5bd;
+  }
+  .session-item.live-card {
+    border-color: rgba(22, 163, 74, 0.35);
+    box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.08);
+  }
+
+  .session-card {
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .session-card-title-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 20px;
+  }
+  .session-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .session-card-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .session-card-info { min-width: 0; }
+  .session-card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+  }
+  .session-card-meta {
+    font-size: 14px;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-weight: 500;
+  }
+  .session-meta-soon {
+    color: #3b82f6;
+    font-weight: 700;
+  }
+  .cancel-info-line {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 500;
+    display: flex;
+    gap: 6px;
+    line-height: 1.45;
+  }
+  .cancel-info-label {
+    color: var(--text-muted);
+    font-weight: 600;
+    min-width: 56px;
+  }
+  .cancel-info-value {
+    color: var(--text-main);
+    font-weight: 600;
+  }
+  .detail-block.cancel-info-top {
+    grid-column: 1 / -1;
+  }
+  .detail-block.cancel-info-top .cancel-info-line + .cancel-info-line {
+    margin-top: 4px;
+  }
+  .card-theme-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .card-theme-badges .nv-badge {
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    background: #f1f3f5;
+    color: var(--text-sub);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .card-theme-badges .nv-badge.chat,
+  .card-theme-badges .nv-badge.chatonly,
+  .card-theme-badges .nv-badge.female {
+    background: #f1f3f5;
+    color: var(--text-sub);
+  }
+  .session-card-badges .nv-badge {
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    background: #f1f3f5;
+    color: var(--text-sub);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .session-card-badges .nv-badge.chat,
+  .session-card-badges .nv-badge.chatonly,
+  .session-card-badges .nv-badge.female {
+    background: #f1f3f5;
+    color: var(--text-sub);
+  }
+  .session-edit-btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    cursor: pointer;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .session-edit-btn:hover {
+    background: var(--bg-page);
+    border-color: #d5d9df;
+    color: var(--text-main);
+  }
+  .session-enter-btn {
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--live-green);
+    background: var(--live-green);
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .session-enter-btn:hover {
+    background: var(--live-green-hover);
+    border-color: var(--live-green-hover);
+  }
+  .session-card-top-actions .status-badge {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 1;
+  }
+  .session-expand-compact.card-expand-btn {
+    margin-left: auto;
+    padding: 4px;
+  }
+  .session-card .act-btn,
+  .session-card .act-btn.enter,
+  .session-card .act-btn.danger,
+  .session-card .card-actions {
+    display: none !important;
+  }
+
+  .tb-mini { display: flex; height: 4px; border-radius: 4px; overflow: hidden; gap: 2px; width: 80px; flex-shrink: 0; }
+  .tb-mini .s { border-radius: 2px; }
+  .session-card-meta .tb-mini { display: none; }
+  .session-card-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin-top: 14px;
+    margin-bottom: 14px;
+  }
+  .session-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .session-card-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-height: 28px;
+  }
+  .session-card-badges:empty {
+    display: none;
+  }
+  .session-card-participants {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--text-sub);
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .session-card-avatars {
+    display: inline-flex;
+    align-items: center;
+    padding-left: 2px;
+  }
+  .session-card-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    border: 1px solid #fff;
+    background: #f1f3f5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    margin-left: -4px;
+  }
+  .session-card-avatar:first-child {
+    margin-left: 0;
+  }
+
+  .status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .status-badge.scheduled { background: var(--info-bg); color: #1c4ed8; }
+  .status-badge.live { background: #ecfdf5; color: #15803d; }
+  .status-badge.ended { background: #f1f3f5; color: #6c757d; }
+  .status-badge.cancelled { background: var(--danger-bg); color: var(--danger); }
+
+  .card-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: center; flex-wrap: wrap; }
+
+  .act-btn {
+    padding: 8px 14px;
+    border-radius: var(--radius-btn);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .act-btn:hover { border-color: #adb5bd; color: var(--text-main); background: var(--bg-page); }
+  .act-btn.primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .act-btn.primary:hover { background: #333; border-color: #333; }
+  .act-btn.enter {
+    background: var(--live-green);
+    color: #fff;
+    border-color: var(--live-green);
+    font-weight: 700;
+  }
+  .act-btn.enter:hover { background: var(--live-green-hover); border-color: var(--live-green-hover); }
+  .act-btn.danger {
+    color: var(--danger);
+    border-color: var(--danger-border);
+    background: var(--surface);
+  }
+  .act-btn.danger:hover { background: var(--danger-bg); border-color: #fca5a5; }
+
+  .card-expand-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 8px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .card-expand-btn:hover { color: var(--text-main); background: var(--bg-page); }
+  .card-expand-btn svg { transition: transform 0.2s ease-out; display: block; }
+  .session-item.expanded .card-expand-btn svg { transform: rotate(180deg); }
+
+  .session-detail {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 18px 20px 22px;
+    background: #f1f3f5;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .session-item.expanded .session-detail { display: flex; }
+
+  .detail-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .detail-block {
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .detail-block-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+  }
+
+  .participant-list { display: flex; flex-direction: column; gap: 8px; }
+  .participant-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .participant-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .participant-name { flex: 1; font-weight: 500; color: var(--text-main); }
+  .participant-time { font-size: 12px; color: var(--text-sub); font-weight: 600; }
+  .participant-time.warn { color: #adb5bd; font-weight: 500; }
+
+  .detail-tb-bar {
+    height: 8px;
+    border-radius: 4px;
+    display: flex;
+    overflow: hidden;
+    gap: 0;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+  .detail-tb-bar .tb-seg { height: 100%; min-width: 0; flex: 0 0 auto; }
+  .tb-list { display: flex; flex-direction: column; gap: 4px; }
+  .tb-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-sub); font-weight: 500; }
+  .tb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .detail-attrs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nv-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f1f3f5;
+    color: var(--text-sub);
+  }
+  .nv-badge.chat { background: var(--info-bg); color: #1d4ed8; }
+  .nv-badge.chatonly { background: #ecfdf5; color: #166534; }
+  .nv-badge.female { background: #f3e8ff; color: #6b21a8; }
+
+  .section-divider {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-sub);
+    padding: 8px 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    flex-shrink: 0;
+    animation: liveBlink 1.4s ease-in-out infinite;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+  }
+  @keyframes liveBlink {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
+    50% { opacity: 0.75; transform: scale(0.92); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  }
+  .time-group-live-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    color: #15803d;
+    font-weight: 800;
+  }
+
+  /* 모달 */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 10040;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-modal);
+    width: 100%;
+    max-width: 440px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    animation: modal-in 0.28s cubic-bezier(0.22, 1, 0.45, 1);
+  }
+  @keyframes modal-in {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-title { font-size: 20px; font-weight: 800; color: var(--text-main); }
+  .modal-field { display: flex; flex-direction: column; gap: 8px; }
+  .modal-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .modal-input, .modal-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: var(--bg-page);
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .modal-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+  .modal-input:focus, .modal-textarea:focus {
+    border-color: var(--primary);
+    background: var(--surface);
+  }
+
+  .modal-disabled-field { display: flex; flex-direction: column; gap: 8px; position: relative; }
+  .modal-disabled-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-muted);
+    background: #f1f3f5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .modal-disabled-wrap { position: relative; cursor: not-allowed; }
+  .modal-disabled-wrap .lock-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    background: var(--text-main);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .modal-disabled-wrap .lock-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 16px;
+    border: 6px solid transparent;
+    border-top-color: var(--text-main);
+  }
+  .modal-disabled-wrap:hover .lock-tooltip { display: block; }
+
+  .modal-disabled-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .modal-footer { display: flex; gap: 10px; margin-top: 4px; }
+  .modal-btn-cancel {
+    padding: 14px 20px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .modal-btn-cancel:hover { background: var(--bg-page); border-color: #adb5bd; color: var(--text-main); }
+  .modal-btn-save {
+    flex: 1;
+    padding: 14px;
+    border-radius: var(--radius-btn);
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .modal-btn-save:hover { background: #333; }
+
+  .site-footer {
+    margin-top: auto;
+    padding: 32px 24px 40px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .site-footer em {
+    display: block;
+    margin-top: 6px;
+    font-style: normal;
+    font-size: 12px;
+    color: #adb5bd;
+  }
+
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 16px; }
+    .summary-grid { grid-template-columns: 1fr; gap: 12px; }
+    .summary-val { font-size: 28px; }
+    .session-card { padding: 12px; gap: 0; }
+    .session-card-title { font-size: 16px; }
+    .session-card-meta { font-size: 14px; }
+    .session-edit-btn { font-size: 12px; padding: 7px 12px; }
+    .session-enter-btn { font-size: 13px; padding: 8px 10px; }
+    .session-card-participants { font-size: 14px; }
+    .detail-body { grid-template-columns: 1fr; }
+    .tab { padding: 10px 12px; font-size: 14px; }
+    .modal-disabled-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="text-ko">
+
+<div class="header-mobile-backdrop" id="headerMenuBackdrop" aria-hidden="true" onclick="closeHeaderMobileMenu()"></div>
+
+<header class="site-header">
+  <div class="header-container">
+    <div class="header-left-cluster">
+      <a href="https://www.nevertheless-bodydoubling.com/" class="header-logo" aria-label="네버더레스 홈">
+        <img class="header-logo-img" src="../nevertheless-bd-logo.svg" width="1550" height="635" alt="Nevertheless 바디더블링" />
+      </a>
+      <nav class="header-nav" aria-label="주요 메뉴">
+        <a href="#" class="nav-link">세션 탐색</a>
+        <a href="#" class="nav-link">내 세션</a>
+        <a href="#" class="nav-link active">호스트</a>
+        <a href="#" class="nav-link">커뮤니티</a>
+      </nav>
+    </div>
+    <div class="header-right-cluster">
+      <div class="host-av" title="프로필">지애</div>
+      <button type="button" class="header-menu-toggle" id="hostMenuToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="hostMobileMenu" onclick="toggleHeaderMobileMenu('hostMobileMenu','hostMenuToggle')">
+        <span class="hm-line" aria-hidden="true"></span>
+        <span class="hm-line" aria-hidden="true"></span>
+        <span class="hm-line" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <nav class="header-mobile-menu" id="hostMobileMenu" aria-label="모바일 메뉴">
+    <a href="#" class="header-mobile-link">세션 탐색</a>
+    <a href="#" class="header-mobile-link">내 세션</a>
+    <a href="#" class="header-mobile-link active">호스트</a>
+    <a href="#" class="header-mobile-link">커뮤니티</a>
+  </nav>
+</header>
+
+<main class="dashboard-container">
+  <div class="page-title-row">
+    <div class="page-title-cluster">
+      <div class="page-title-main">
+        <h1 class="page-title">호스트 대시보드</h1>
+        <span class="page-timezone">Asia/Seoul</span>
+      </div>
+    </div>
+    <button type="button" class="btn-primary-dark">+ 새 세션 만들기</button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-val">12<span class="summary-unit">개</span></div>
+      <div class="summary-label">누적 진행 세션</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-val">87<span class="summary-unit">명</span></div>
+      <div class="summary-label">누적 참가자</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-val">18<span class="summary-unit">시간</span></div>
+      <div class="summary-label">누적 진행 시간</div>
+    </div>
+  </div>
+
+  <div class="tab-bar" role="tablist" aria-label="세션 상태">
+    <button type="button" class="tab active" role="tab" aria-selected="true" onclick="switchTab('scheduled',this)">예정 <span class="tab-count">4</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" onclick="switchTab('ended',this)">종료</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" onclick="switchTab('cancelled',this)">취소</button>
+  </div>
+
+  <div class="tab-pane active" id="pane-scheduled" role="tabpanel">
+
+    <div class="section-divider"><span class="time-group-live-label"><span class="live-dot" aria-hidden="true"></span>진행 중</span></div>
+
+    <article class="session-item live-card" id="item-live">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-card-meta">
+            <span>오늘 07:00-09:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-break);width:7%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <span>5/8명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn enter">입장하기</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-live')" aria-expanded="false" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time warn">취소</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4.17%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:8.34%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4.17%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chat">🗣️ 대화+채팅</span>
+        </div>
+      </div>
+    </article>
+
+    <div class="section-divider">오늘</div>
+
+    <article class="session-item" id="item-s1">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-card-meta">
+            <span>오늘 22:00-24:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-break);width:7%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <span>3/8명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn" onclick="openEditModal('item-s1','🌅 2시간 모닝루틴 뽀모도로 세션','모닝루틴을 함께 만들어가는 2시간 뽀모도로 세션이에요.','오늘 22:00-24:00')">편집</button>
+          <button type="button" class="act-btn danger">취소</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-s1')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4.17%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:8.34%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4.17%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chat">🗣️ 대화+채팅</span>
+        </div>
+      </div>
+    </article>
+
+    <div class="section-divider">내일</div>
+
+    <article class="session-item" id="item-s2">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">📓 1시간 모닝페이지 세션</div>
+          <div class="session-card-meta">
+            <span>내일 08:00-09:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:84%"></div>
+              <div class="s" style="background:var(--block-review);width:8%"></div>
+            </div>
+            <span>0/10명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn" onclick="openEditModal('item-s2','📓 1시간 모닝페이지 세션','줄리아 카메론의 모닝페이지 방식으로 하루를 여는 세션이에요.','내일 08:00-09:00')">편집</button>
+          <button type="button" class="act-btn danger">취소</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-s2')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <p style="font-size:13px;color:var(--text-muted);padding:4px 0;font-weight:500;">아직 신청자가 없어요</p>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:8.33%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:83.34%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:8.33%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chatonly">💬 채팅전용</span>
+          <span class="nv-badge female">👩 여성전용</span>
+        </div>
+      </div>
+    </article>
+
+    <div class="section-divider">이번 주</div>
+
+    <article class="session-item" id="item-s3">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌙 30분 하루 회고 세션</div>
+          <div class="session-card-meta">
+            <span>4/2(목) 21:30-22:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:15%"></div>
+              <div class="s" style="background:var(--block-focus);width:67%"></div>
+              <div class="s" style="background:var(--block-review);width:15%"></div>
+            </div>
+            <span>2/8명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn" onclick="openEditModal('item-s3','🌙 30분 하루 회고 세션','하루가 끝날 때 잠깐 멈추고 오늘을 돌아보는 세션이에요.','4/2(목) 21:30-22:00')">편집</button>
+          <button type="button" class="act-btn danger">취소</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-s3')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:10.71%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:71.43%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:17.86%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 3분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>회고 작성 · 20분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>공유 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </article>
+
+    <div class="section-divider">이후</div>
+    <article class="session-item" id="item-s4">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">📚 90분 깊은 집중 독서 세션</div>
+          <div class="session-card-meta">
+            <span>5/3(일) 20:30-22:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:6%"></div>
+              <div class="s" style="background:var(--block-focus);width:56%"></div>
+              <div class="s" style="background:var(--block-break);width:11%"></div>
+              <div class="s" style="background:var(--block-focus);width:22%"></div>
+              <div class="s" style="background:var(--block-review);width:5%"></div>
+            </div>
+            <span>1/6명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn" onclick="openEditModal('item-s4','📚 90분 깊은 집중 독서 세션','조용히 함께 책 읽는 90분 집중 세션이에요.','5/3(일) 20:30-22:00')">편집</button>
+          <button type="button" class="act-btn danger">취소</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-s4')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🦉</div><span class="participant-name">한예린</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:5.56%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:55.56%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:11.11%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:22.22%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:5.55%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 20분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="session-item" id="item-s5">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">💼 2시간 업무 밀도 올리기 세션</div>
+          <div class="session-card-meta">
+            <span>5/10(일) 10:00-12:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:38%"></div>
+              <div class="s" style="background:var(--block-break);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:38%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <span>4/8명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn" onclick="openEditModal('item-s5','💼 2시간 업무 밀도 올리기 세션','업무를 미루지 않게 함께 집중하는 주말 세션이에요.','5/10(일) 10:00-12:00')">편집</button>
+          <button type="button" class="act-btn danger">취소</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-s5')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐣</div><span class="participant-name">오지안</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🧸</div><span class="participant-name">임채원</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4.17%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:8.34%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4.17%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chat">🗣️ 대화+채팅</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="tab-pane" id="pane-ended" role="tabpanel">
+
+    <article class="session-item" id="item-e1">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="session-card-meta">
+            <span>3/18(수) 07:00-09:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:4%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-break);width:7%"></div>
+              <div class="s" style="background:var(--block-focus);width:36%"></div>
+              <div class="s" style="background:var(--block-review);width:4%"></div>
+            </div>
+            <span>8/8명</span>
+            <span class="status-badge ended">종료</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-e1')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참여자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time">참여 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:4.17%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-break);width:8.34%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:4.17%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chat">🗣️ 대화+채팅</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="session-item" id="item-e2">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">📓 1시간 모닝페이지 세션</div>
+          <div class="session-card-meta">
+            <span>3/17(화) 08:00-09:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:84%"></div>
+              <div class="s" style="background:var(--block-review);width:8%"></div>
+            </div>
+            <span>6/10명</span>
+            <span class="status-badge ended">종료</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-e2')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참여자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">참여 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">참여 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:8.33%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:83.34%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:8.33%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="tab-pane" id="pane-cancelled" role="tabpanel">
+
+    <article class="session-item" id="item-c1" data-cancel-pattern="A" data-cancel-reason="개인 일정 충돌">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🏋️ 1시간 홈트 세션</div>
+          <div class="session-card-meta">
+            <span>3/16(월) 13:00-14:00</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:8%"></div>
+              <div class="s" style="background:var(--block-focus);width:75%"></div>
+              <div class="s" style="background:var(--block-review);width:8%"></div>
+            </div>
+            <span>2/8명</span>
+            <span class="status-badge cancelled">취소</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-c1')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block cancel-info-top">
+            <div class="cancel-info-line"><span class="cancel-info-label">취소 시각</span><span class="cancel-info-value">3/14(토) 22:10</span></div>
+            <div class="cancel-info-line"><span class="cancel-info-label">사유</span><span class="cancel-info-value">개인 일정 충돌</span></div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">신청자 (취소 알림 발송됨)</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">알림 발송</span></div>
+              <div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">알림 발송</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:8.33%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:83.34%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:8.33%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chat">🗣️ 대화+채팅</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  © NeverTheLess
+  <em>Forget Perfect. Messy is okay.</em>
+</footer>
+
+<div class="modal-overlay" id="editModalOverlay" onclick="closeModalOnBg(event)" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" onclick="event.stopPropagation()">
+    <h2 class="modal-title" id="editModalTitle">세션 편집</h2>
+
+    <div class="modal-field">
+      <label class="modal-label" for="editDesc">세션 설명</label>
+      <textarea class="modal-textarea" id="editDesc" rows="4" placeholder="참가자에게 보여질 세션 설명이에요"></textarea>
+    </div>
+
+    <div class="modal-disabled-row">
+      <div class="modal-disabled-field">
+        <span class="modal-label">세션 이름</span>
+        <div class="modal-disabled-wrap">
+          <span class="lock-tooltip">생성 후 변경할 수 없어요</span>
+          <input class="modal-disabled-input" id="editName" type="text" readonly aria-readonly="true">
+        </div>
+      </div>
+      <div class="modal-disabled-field">
+        <span class="modal-label">시작 시간</span>
+        <div class="modal-disabled-wrap">
+          <span class="lock-tooltip">생성 후 변경할 수 없어요</span>
+          <input class="modal-disabled-input" id="editTime" type="text" readonly aria-readonly="true">
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="modal-btn-cancel" onclick="closeEditModal()">취소</button>
+      <button type="button" class="modal-btn-save" onclick="saveEdit()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function closeHeaderMobileMenu() {
+    document.querySelectorAll('.header-mobile-menu.is-open').forEach((el) => el.classList.remove('is-open'));
+    const bd = document.getElementById('headerMenuBackdrop');
+    if (bd) {
+      bd.classList.remove('is-open');
+      bd.setAttribute('aria-hidden', 'true');
+    }
+    document.querySelectorAll('.header-menu-toggle').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  function toggleHeaderMobileMenu(menuId, toggleId) {
+    const panel = document.getElementById(menuId);
+    const btn = document.getElementById(toggleId);
+    const backdrop = document.getElementById('headerMenuBackdrop');
+    if (!panel || !btn) return;
+    const wasOpen = panel.classList.contains('is-open');
+    closeHeaderMobileMenu();
+    if (!wasOpen) {
+      panel.classList.add('is-open');
+      if (backdrop) {
+        backdrop.classList.add('is-open');
+        backdrop.setAttribute('aria-hidden', 'false');
+      }
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeHeaderMobileMenu();
+      closeEditModal();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('.header-mobile-menu a.header-mobile-link');
+    if (link) closeHeaderMobileMenu();
+  });
+
+  function updateTabCounts() {
+    const scheduledTabCount = document.querySelector(".tab-bar .tab[onclick*=\"'scheduled'\"] .tab-count");
+    const scheduledPane = document.getElementById('pane-scheduled');
+    if (!scheduledTabCount || !scheduledPane) return;
+    const count = scheduledPane.querySelectorAll('article.session-item').length;
+    scheduledTabCount.textContent = String(count);
+  }
+
+  function animatePaneCards(pane) {
+    if (!pane) return;
+    pane.querySelectorAll('.session-item').forEach((card, idx) => {
+      card.style.setProperty('--card-stagger', String(idx));
+    });
+    pane.classList.remove('is-entering');
+    // reflow to restart animation on each tab switch
+    void pane.offsetWidth;
+    pane.classList.add('is-entering');
+  }
+
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-bar .tab').forEach((t) => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.tab-pane').forEach((p) => {
+      p.classList.remove('active');
+      p.classList.remove('is-entering');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    const pane = document.getElementById('pane-' + name);
+    if (pane) {
+      pane.classList.add('active');
+      animatePaneCards(pane);
+    }
+  }
+
+  function toggleDetail(id) {
+    document.getElementById(id).classList.toggle('expanded');
+  }
+
+  let currentEditId = null;
+
+  function openEditModal(itemId, name, desc, time) {
+    currentEditId = itemId;
+    document.getElementById('editName').value = name;
+    document.getElementById('editDesc').value = desc;
+    document.getElementById('editTime').value = time;
+    document.getElementById('editModalOverlay').classList.add('show');
+  }
+
+  function closeEditModal() {
+    document.getElementById('editModalOverlay').classList.remove('show');
+    currentEditId = null;
+  }
+
+  function closeModalOnBg(e) {
+    if (e.target === document.getElementById('editModalOverlay')) closeEditModal();
+  }
+
+  function saveEdit() {
+    if (!currentEditId) return;
+    closeEditModal();
+  }
+
+  function injectCardThemeBadges() {
+    document.querySelectorAll('.session-item').forEach((item) => {
+      const info = item.querySelector('.session-card-info');
+      const meta = item.querySelector('.session-card-meta');
+      const detailAttrs = item.querySelector('.detail-attrs');
+      const detailBadges = item.querySelectorAll('.detail-attrs .nv-badge');
+      if (!info || !meta || !detailBadges.length) return;
+
+      const exists = info.querySelector('.card-theme-badges');
+      if (exists) exists.remove();
+
+      const badgeRow = document.createElement('div');
+      badgeRow.className = 'card-theme-badges';
+      detailBadges.forEach((badge) => {
+        badgeRow.appendChild(badge.cloneNode(true));
+      });
+      meta.insertAdjacentElement('afterend', badgeRow);
+
+      // 상세 하단의 원본 배지는 제거(상단에만 표시)
+      if (detailAttrs) detailAttrs.remove();
+    });
+  }
+
+  function restyleSessionCards() {
+    document.querySelectorAll('.session-card').forEach((card) => {
+      const info = card.querySelector('.session-card-info');
+      const actions = card.querySelector('.card-actions');
+      const item = card.closest('.session-item');
+      const pane = card.closest('.tab-pane');
+      if (!info || !actions || !item || !pane) return;
+
+      const title = info.querySelector('.session-card-title');
+      const meta = info.querySelector('.session-card-meta');
+      const badgeSource = info.querySelector('.card-theme-badges');
+      const expandBtn = actions.querySelector('.card-expand-btn');
+      if (!title || !meta || !expandBtn) return;
+
+      const isCancelledPane = pane.id === 'pane-cancelled';
+
+      const top = document.createElement('div');
+      top.className = 'session-card-top';
+      const titleClone = title.cloneNode(true);
+      if (isCancelledPane) {
+        // 취소 탭도 기본 카드 톤과 동일하게 보이도록 인라인 흐림 스타일 제거
+        titleClone.style.color = '';
+      }
+      top.appendChild(titleClone);
+
+      const topActions = document.createElement('div');
+      topActions.className = 'session-card-top-actions';
+
+      const metaClone = meta.cloneNode(true);
+      const isLiveCard = item.classList.contains('live-card');
+
+      const topStatus = metaClone.querySelector('.status-badge.ended, .status-badge.cancelled');
+      if (topStatus) {
+        topActions.appendChild(topStatus.cloneNode(true));
+        topStatus.remove();
+      }
+
+      const enterBtn = actions.querySelector('.act-btn.enter');
+      if (enterBtn) {
+        const enterClone = enterBtn.cloneNode(true);
+        enterClone.className = 'session-enter-btn';
+        topActions.appendChild(enterClone);
+      }
+
+      const editBtn = actions.querySelector('.act-btn:not(.danger):not(.enter)');
+      if (editBtn) {
+        const editClone = editBtn.cloneNode(true);
+        editClone.className = 'session-edit-btn';
+        topActions.appendChild(editClone);
+      }
+      top.appendChild(topActions);
+
+      // 메타는 날짜 + (오늘 시작 시) 남은시간만 남기고 재구성
+      const metaSpans = Array.from(metaClone.querySelectorAll('span'));
+      const dateText = metaSpans[0] ? metaSpans[0].textContent.trim() : '';
+      const participantsRaw = metaSpans.length > 1 ? metaSpans[metaSpans.length - 1].textContent.trim() : '';
+      metaClone.replaceChildren();
+
+      const dateEl = document.createElement('span');
+      dateEl.textContent = dateText;
+      metaClone.appendChild(dateEl);
+
+      const isTodaySchedule = !isLiveCard && /^오늘\s+\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(dateText);
+      if (isTodaySchedule) {
+        const startHm = (dateText.match(/^오늘\s+(\d{1,2}:\d{2})-/) || [])[1];
+        if (startHm) {
+          const [hh, mm] = startHm.split(':').map(Number);
+          const now = new Date();
+          const startAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+          const diffMs = startAt.getTime() - now.getTime();
+          if (diffMs > 0) {
+            const hourText = `${Math.max(1, Math.round(diffMs / (1000 * 60 * 60)))}시간 후 시작`;
+            const soonEl = document.createElement('span');
+            soonEl.className = 'session-meta-soon';
+            soonEl.textContent = `(${hourText})`;
+            metaClone.appendChild(soonEl);
+          }
+        }
+      }
+
+      const cancelPattern = item.dataset.cancelPattern || '';
+      const cancelReason = item.dataset.cancelReason || '';
+
+      const titleMeta = document.createElement('div');
+      titleMeta.className = 'session-card-title-meta';
+      titleMeta.appendChild(top);
+      titleMeta.appendChild(metaClone);
+
+      const badges = document.createElement('div');
+      badges.className = 'session-card-badges';
+      if (badgeSource) {
+        badgeSource.querySelectorAll('.nv-badge').forEach((badge) => {
+          badges.appendChild(badge.cloneNode(true));
+        });
+      }
+
+      const divider = document.createElement('div');
+      divider.className = 'session-card-divider';
+
+      const footer = document.createElement('div');
+      footer.className = 'session-card-footer';
+
+      const participantSummary = document.createElement('div');
+      participantSummary.className = 'session-card-participants';
+
+      const avatars = document.createElement('div');
+      avatars.className = 'session-card-avatars';
+      item.querySelectorAll('.participant-list .participant-avatar').forEach((avatar, idx) => {
+        if (idx > 2) return;
+        const avatarEl = document.createElement('span');
+        avatarEl.className = 'session-card-avatar';
+        avatarEl.textContent = avatar.textContent.trim() || '🙂';
+        avatars.appendChild(avatarEl);
+      });
+      participantSummary.appendChild(avatars);
+
+      const participantText = document.createElement('span');
+      const match = participantsRaw.match(/(\d+)\s*\/\s*(\d+)명/);
+      participantText.textContent = match
+        ? `신청 ${match[1]}명 · 정원 ${match[2]}명`
+        : (participantsRaw || '신청 0명 · 정원 0명');
+      participantSummary.appendChild(participantText);
+      footer.appendChild(participantSummary);
+
+      const expandClone = expandBtn.cloneNode(true);
+      expandClone.classList.add('session-expand-compact');
+      footer.appendChild(expandClone);
+
+      card.replaceChildren(titleMeta, badges, divider, footer);
+    });
+  }
+
+  injectCardThemeBadges();
+  restyleSessionCards();
+  updateTabCounts();
+  animatePaneCards(document.querySelector('.tab-pane.active'));
+</script>
+</body>
+</html>

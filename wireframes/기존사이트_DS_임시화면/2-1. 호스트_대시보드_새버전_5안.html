@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>호스트 대시보드 새버전</title>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root { --bg-page:#f8f9fa; --surface:#fff; --border:#e9ecef; --text-main:#212529; --text-sub:#495057; --text-muted:#868e96; --live-green:#17ae38; --danger:#dc2626; --block-checkin:#69db7c; --block-focus:#4dabf7; --block-break:#ffd43b; --block-review:#b197fc; --radius-card:12px; --radius-btn:8px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif; background:var(--bg-page); color:var(--text-main); padding:20px; }
+    button { font-family:inherit; }
+    .wrap { max-width:1080px; margin:0 auto; }
+    .title { font-size:28px; font-weight:800; margin-bottom:6px; }
+    .sub { font-size:14px; color:var(--text-muted); margin-bottom:16px; }
+    .idea { background:#fff; border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:14px; }
+    .idea h2 { font-size:17px; font-weight:800; margin-bottom:4px; }
+    .idea p { font-size:13px; color:var(--text-muted); margin-bottom:12px; }
+    .preview { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#fff; }
+    .preview-head { padding:14px; display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; }
+    .session-title { font-size:16px; font-weight:700; margin-bottom:6px; }
+    .meta-line { display:flex; flex-wrap:wrap; gap:8px 10px; font-size:13px; color:var(--text-sub); align-items:center; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; background:#f1f3f5; color:#495057; }
+    .remain { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800; background:#fff7ed; color:#9a3412; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    .btn { border:1px solid var(--border); background:#fff; color:var(--text-sub); border-radius:var(--radius-btn); padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .btn.enter { background:var(--live-green); border-color:var(--live-green); color:#fff; }
+    .btn.expand::after { content:"▾"; margin-left:6px; font-size:11px; }
+    .preview.is-collapsed .btn.expand::after { content:"▸"; }
+    .session-detail { display:flex; border-top:1px solid var(--border); padding:18px 20px 22px; background:#f1f3f5; flex-direction:column; gap:16px; }
+    .preview.is-collapsed .session-detail { display:none; }
+    .detail-body { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .detail-block { padding:16px 18px; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-card); }
+    .detail-block-label { font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:12px; }
+    .participant-list { display:flex; flex-direction:column; gap:8px; }
+    .participant-row { display:flex; align-items:center; gap:10px; font-size:14px; }
+    .participant-avatar { width:28px; height:28px; border-radius:50%; background:var(--bg-page); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+    .participant-name { flex:1; font-weight:500; color:var(--text-main); }
+    .participant-time { font-size:12px; color:var(--text-muted); font-weight:500; }
+    .participant-time.warn { color:var(--danger); font-weight:600; }
+    .detail-tb-bar { height:8px; border-radius:4px; display:flex; overflow:hidden; gap:0; margin-bottom:12px; width:100%; }
+    .detail-tb-bar .tb-seg { height:100%; min-width:0; flex:0 0 auto; }
+    .tb-list { display:flex; flex-direction:column; gap:4px; }
+    .tb-item { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-sub); font-weight:500; }
+    .tb-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .layout-2 .preview-head { grid-template-columns:180px 1fr auto; }
+    .layout-2 .time-col { font-size:22px; font-weight:800; line-height:1; }
+    .layout-2 .time-col small { display:block; font-size:12px; font-weight:700; color:#9a3412; margin-top:6px; }
+    .layout-5 .preview-head { grid-template-columns:1fr; }
+    .layout-5 .actions { justify-content:flex-start; }
+    @media (max-width:900px) { .detail-body,.preview-head,.layout-2 .preview-head { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="title">호스트 대시보드 — 새 아이디어 3안</h1>
+  <p class="sub">3안, 4안 제거. 펼침 내부 뱃지 제거.</p>
+
+  <section class="idea">
+    <h2>1안 — 균형형 카드</h2><p>가장 안정적인 기본형</p>
+    <article class="preview is-collapsed" id="v1">
+      <div class="preview-head">
+        <div>
+          <div class="session-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+          <div class="meta-line"><span>오늘 22:00-24:00</span><span>등록 5/8명</span><span class="remain">시작까지 18분</span><span class="badge">🗣️ 대화+채팅</span><span class="badge">👩 여성전용</span></div>
+        </div>
+        <div class="actions"><button class="btn enter">입장하기</button><button class="btn">편집</button><button class="btn expand" data-id="v1">상세</button></div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block"><div class="detail-block-label">참가자</div><div class="participant-list"><div class="participant-row"><div class="participant-avatar">🐱</div><span class="participant-name">김지수</span><span class="participant-time">신청 완료</span></div><div class="participant-row"><div class="participant-avatar">🐶</div><span class="participant-name">박민준</span><span class="participant-time">신청 완료</span></div></div></div>
+          <div class="detail-block"><div class="detail-block-label">타임블록</div><div class="detail-tb-bar"><div class="tb-seg" style="background:var(--block-checkin);width:4.17%"></div><div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div><div class="tb-seg" style="background:var(--block-break);width:8.34%"></div><div class="tb-seg" style="background:var(--block-focus);width:41.66%"></div><div class="tb-seg" style="background:var(--block-review);width:4.17%"></div></div><div class="tb-list"><div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1 · 50분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2 · 50분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div></div></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="idea">
+    <h2>2안 — 시간축 우선형</h2><p>왼쪽에 시간/남은시간을 크게 노출</p>
+    <article class="preview layout-2 is-collapsed" id="v2">
+      <div class="preview-head">
+        <div class="time-col">22:00<small>시작까지 18분</small></div>
+        <div><div class="session-title">📓 1시간 모닝페이지 세션</div><div class="meta-line"><span>오늘 22:00-23:00</span><span>등록 1/10명</span><span class="badge">💬 채팅전용</span><span class="badge">👩 여성전용</span></div></div>
+        <div class="actions"><button class="btn enter">입장하기</button><button class="btn">편집</button><button class="btn expand" data-id="v2">상세</button></div>
+      </div>
+      <div class="session-detail"><div class="detail-body"><div class="detail-block"><div class="detail-block-label">참가자</div><div class="participant-list"><div class="participant-row"><div class="participant-avatar">🦊</div><span class="participant-name">이서연</span><span class="participant-time">신청 완료</span></div><div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time warn">취소</span></div></div></div><div class="detail-block"><div class="detail-block-label">타임블록</div><div class="detail-tb-bar"><div class="tb-seg" style="background:var(--block-checkin);width:8.33%"></div><div class="tb-seg" style="background:var(--block-focus);width:83.34%"></div><div class="tb-seg" style="background:var(--block-review);width:8.33%"></div></div><div class="tb-list"><div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 50분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>회고 · 5분</div></div></div></div></div>
+    </article>
+  </section>
+
+
+  <section class="idea">
+    <h2>5안 — 모바일 퍼스트 스택형</h2><p>버튼을 하단 줄로 분리해 터치 접근성 강화</p>
+    <article class="preview layout-5 is-collapsed" id="v5">
+      <div class="preview-head">
+        <div><div class="session-title">🌙 30분 하루 회고 세션</div><div class="meta-line"><span>이후 5/10(일) 22:00-22:30</span><span>등록 2/8명</span><span class="remain">시작까지 3일</span><span class="badge">🗣️ 대화+채팅</span><span class="badge">💬 채팅전용</span><span class="badge">👩 여성전용</span></div></div>
+        <div class="actions"><button class="btn enter">입장하기</button><button class="btn">편집</button><button class="btn expand" data-id="v5">상세</button></div>
+      </div>
+      <div class="session-detail"><div class="detail-body"><div class="detail-block"><div class="detail-block-label">참가자</div><div class="participant-list"><div class="participant-row"><div class="participant-avatar">🐰</div><span class="participant-name">최유진</span><span class="participant-time">신청 완료</span></div><div class="participant-row"><div class="participant-avatar">🐻</div><span class="participant-name">정하은</span><span class="participant-time">신청 완료</span></div></div></div><div class="detail-block"><div class="detail-block-label">타임블록</div><div class="detail-tb-bar"><div class="tb-seg" style="background:var(--block-checkin);width:10.71%"></div><div class="tb-seg" style="background:var(--block-focus);width:71.43%"></div><div class="tb-seg" style="background:var(--block-review);width:17.86%"></div></div><div class="tb-list"><div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 3분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>회고 작성 · 20분</div><div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>공유 · 5분</div></div></div></div></div>
+    </article>
+  </section>
+</main>
+<script>
+  document.querySelectorAll(".btn.expand").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.getAttribute("data-id");
+      const card = document.getElementById(id);
+      if (!card) return;
+      card.classList.toggle("is-collapsed");
+    });
+  });
+</script>
+</body>
+</html>
