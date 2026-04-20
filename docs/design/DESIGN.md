@@ -38,74 +38,79 @@ Toss TDS에서 배운 설계 원칙: 컬러 용도의 이중 레이어(**Fill / 
 
 ## 2. Color Palette & Roles
 
-그레이스케일은 두 축으로 분리된다. 감성과 배경을 담당하는 **Warm Gray**와 시스템 안정성(텍스트·보더)을 담당하는 기본 축. Toss처럼 모든 컬러에 Light / Dark 반응형 값을 부여해 다크 모드를 CSS 변수로 자동 처리한다.
+그레이스케일은 두 축으로 분리된다. 감성과 배경을 담당하는 **Warm Gray**와 시스템 안정성(텍스트·보더)을 담당하는 **Neutral Gray** 기본 축. 모든 컬러에 Light / Dark 반응형 값을 부여해 다크 모드를 CSS 변수로 자동 처리한다.
 
 ### 2-1. Brand
 
-| 역할 | Token | Light HEX | Dark HEX | 설명 |
-|------|-------|-----------|----------|------|
-| 브랜드 기본 | `brand/default` | `#ffbf0a` | `#ffbf0a` | 주요 CTA 버튼, GNB 활성 탭 |
-| 브랜드 Hover | `brand/hover` | `#eaa800` | `#ffd033` | 인터랙션 피드백 |
-| 브랜드 Active | `brand/active` | `#cd8f00` | `#ffe080` | 눌렸을 때 |
-| 브랜드 텍스트 | `brand/text` | `#a46b00` | `#ffe080` | Yellow 배경 위 텍스트 |
-| 브랜드 Subtle | `brand/subtle` | `#ffeebdff` | `#342000ff` | Yellow 영역의 연한 틴트 배경 |
+| 역할 | Token | Light (Alias) | Dark (Alias) | 설명 |
+|------|-------|---------------|--------------|------|
+| 브랜드 기본 | `brand/default` | `yellow/300` | `yellow/350` | 주요 CTA 버튼, GNB 활성 탭 |
+| 브랜드 Hover | `brand/hover` | `yellow/400` | `yellow/250` | 인터랙션 피드백 |
+| 브랜드 Active | `brand/active` | `yellow/450` | `yellow/200` | 눌렸을 때 |
+| 브랜드 텍스트 | `brand/text` | `yellow/550` | `yellow/150` | Yellow 배경 위 텍스트 |
+| 브랜드 Subtle | `brand/subtle` | `yellow/100` | `yellow/700` | Yellow 영역의 연한 틴트 배경 |
 
 ### 2-2. Background Semantic
 
-| Token | Light | Dark | 용도 |
-|-------|-------|------|------|
-| `bg/page` | `#faf9faff` | `#151311ff` | 서비스 최하단 캔버스 |
-| `bg/subtle` | `#faf9faff` | `#262320ff` | 구분이 필요한 옅은 면 |
-| `bg/surface` | `#ffffffff` | `#1c1a18ff` | 카드, 모달, 드롭다운 |
-| `bg/surface-hover` | `#efeeecff` | `#262320ff` | Surface Hover |
-| `bg/subtle-hover` | `#e4e2dfff` | `#2e2b28ff` | Subtle Hover |
-| `bg/inverse` | `#151311ff` | `#faf9faff` | 반전 배경 (다크 버튼 등) |
+| Token | Light (Alias) | Dark (Alias) | 용도 |
+|-------|---------------|--------------|------|
+| `bg/page` | `warm-gray/50` | `warm-gray/800` | 서비스 최하단 캔버스 |
+| `bg/surface` | `commom/white` | `warm-gray/750` | 카드, 모달, 드롭다운 |
+| `bg/surface-hover` | `warm-gray/0` | `warm-gray/700` | Surface Hover |
+| `bg/subtle` | `warm-gray/0` | `warm-gray/700` | 구분이 필요한 옅은 면 |
+| `bg/subtle-hover` | `warm-gray/100` | `warm-gray/650` | Subtle Hover |
+| `bg/muted` | `warm-gray/100` | `warm-gray/650` | 비활성 배경 등 |
+| `bg/muted-hover`| `warm-gray/200` | `warm-gray/550` | Muted Hover |
+| `bg/strong` | `warm-gray/150` | `warm-gray/600` | 강조된 배경 |
+| `bg/strong-hover` | `warm-gray/250` | `warm-gray/500` | Strong Hover |
+| `bg/inverse` | `warm-gray/800` | `warm-gray/50` | 반전 배경 (다크 버튼 등) |
 
 ### 2-3. Text Semantic
 
-| Token | Light | Dark | 용도 |
-|-------|-------|------|------|
-| `text/primary` | `#0b0a0aff` | `#faf9faff` | 제목, 주요 본문 |
-| `text/secondary` | `#38342fff` | `#e4e2dfff` | 보조 설명 |
-| `text/tertiary` | `#6c6660ff` | `#c8c2bcff` | 메타데이터, 시간 |
-| `text/quaternary` | `#7b7671ff` | `#aaa49fff` | 플레이스홀더 보조 |
-| `text/disabled` | `#938d87ff` | `#938d87ff` | 비활성 텍스트 |
-| `text/placeholder` | `#aaa49fff` | `#7b7671ff` | 입력 플레이스홀더 |
-| `text/on-brand` | `#151311ff` | `#151311ff` | Yellow 버튼 위 텍스트 |
-| `text/on-live` | `#ffffffff` | `#ffffffff` | Live(Green) 버튼 위 텍스트 |
-| `text/inverse` | `#ffffffff` | `#0b0a0aff` | 반전 위 텍스트 |
-| `text/link` | `#006086ff` | `#76c4e3ff` | 링크, 텍스트 버튼 |
+| Token | Light (Alias) | Dark (Alias) | 용도 |
+|-------|---------------|--------------|------|
+| `text/primary` | `neutral-gray/800` | `neutral-gray/50` | 제목, 주요 본문 |
+| `text/secondary` | `neutral-gray/700` | `neutral-gray/150` | 보조 설명 |
+| `text/tertiary` | `neutral-gray/500` | `neutral-gray/200` | 메타데이터, 시간 |
+| `text/quaternary` | `neutral-gray/400` | `neutral-gray/300` | 플레이스홀더 보조 |
+| `text/disabled` | `neutral-gray/350` | `neutral-gray/350` | 비활성 텍스트 |
+| `text/placeholder`| `neutral-gray/300` | `neutral-gray/400` | 입력 플레이스홀더 |
+| `text/inverse` | `commom/white` | `neutral-gray/800` | 반전 위 텍스트 |
+| `text/on-brand` | `neutral-gray/800` | `warm-gray/800` | Yellow 버튼 위 텍스트 |
+| `text/on-live` | `commom/white` | `warm-gray/0` | Live(Green) 버튼 위 텍스트 |
+| `text/link` | `blue/550` | `blue/200` | 링크, 텍스트 버튼 |
 
 ### 2-4. Border Semantic
 
-| Token | Light | Dark | 용도 |
-|-------|-------|------|------|
-| `border/subtle` | `#e4e2dfff` | `#242424ff` | 카드 기본 테두리 (아주 연함) |
-| `border/default` | `#d3cec9ff` | `#333333ff` | 입력 필드, 기능적 구분선 |
-| `border/strong` | `#aaa49fff` | `#4a4540ff` | 강조 테두리 |
-| `border/focus` | `#7b7671ff` | `#faf9faff` | 포커스 링 |
-| `border/disable` | `#efeeecff` | `#171717ff` | 비활성 테두리 |
-| `border/inverse` | `#ffffffff` | `#0b0a0aff` | 반전 테두리 |
+| Token | Light (Alias) | Dark (Alias) | 용도 |
+|-------|---------------|--------------|------|
+| `border/subtle` | `neutral-gray/100` | `neutral-gray/700` | 카드 기본 테두리 (아주 연함) |
+| `border/default` | `neutral-gray/200` | `neutral-gray/650` | 입력 필드, 기능적 구분선 |
+| `border/emphasis` | `neutral-gray/250` | `neutral-gray/600` | 강조 테두리 보조 |
+| `border/strong` | `neutral-gray/300` | `neutral-gray/500` | 강조 테두리 |
+| `border/focus` | `neutral-gray/350` | `neutral-gray/50` | 포커스 링 |
+| `border/disable` | `neutral-gray/100` | `neutral-gray/800` | 비활성 테두리 |
+| `border/inverse` | `warm-gray/0` | `warm-gray/800` | 반전 테두리 |
 
 ### 2-5. Status (Functional)
 
-| 상태 | bg Token | solid Token | Light HEX (solid) | 용도 |
-|------|----------|-------------|-------------------|------|
-| Success / Live | `status/success/bg` | `status/success/solid` | `#248d47ff` | 세션 진행 중, 긍정 피드백 |
-| Info / Focus | `status/info/bg` | `status/info/solid` | `#008bb3ff` | 정보 전달, 포커스 타임 |
-| Warning / Host | `status/warning/bg` | `status/warning/solid` | `#a86200ff` | 호스트 표시, 주의 |
-| Error / Closing | `status/error/bg` | `status/error/solid` | `#e03838ff` | 마감 임박, 에러 상태 |
+| 상태 | bg | border | solid | text |
+|------|----|--------|-------|------|
+| Success / Live | `green/50` (`650`) | `green/200` (`550`) | `green/400` (`450`) | `green/450` (`200`) |
+| Info / Focus | `blue/50` (`700`) | `blue/150` (`650`) | `blue/400` (`350`) | `blue/500` (`200`) |
+| Warning / Host | `amber/50` (`980`) | `amber/100` (`700`) | `amber/650` (`650`) | `amber/700` (`200`) |
+| Error / Closing | `red/50` (`600`) | `red/150` (`450`) | `red/300` (`400`) | `red/300` (`200`) |
 
 ### 2-6. NV 서비스 전용 — Timeblock 4색
 
 Timeblock 바에서만 사용. Light = Dark 동일 고정색.
 
-| 타입 | Token | HEX | 의미 |
-|------|-------|-----|------|
-| Focus | `timeblock/focus` | `#76c4e3ff` | 집중 작업 블록 |
-| Break | `timeblock/break` | `#ffb56fff` | 휴식 블록 |
-| Check-in | `timeblock/checkin` | `#82ca93ff` | 체크인 블록 |
-| Review | `timeblock/review` | `#bca4ebff` | 리뷰·회고 블록 |
+| 타입 | Token | Alias (Light=Dark) | 의미 |
+|------|-------|--------------------|------|
+| Focus | `timeblock/focus` | `blue/150` | 집중 작업 블록 |
+| Break | `timeblock/break` | `peach/250` | 휴식 블록 |
+| Check-in | `timeblock/checkin` | `green/250` | 체크인 블록 |
+| Review | `timeblock/review` | `purple/150` | 리뷰·회고 블록 |
 
 ### 2-7. NV 서비스 전용 — Video Room
 
@@ -138,16 +143,16 @@ PC와 Mobile이 별도 스케일을 가짐 (Figma Text Style 기준, 52개 전�
 
 | 클래스 | Mobile | PC | Weight | Line-Height | Letter-Spacing (M / PC) | 용도 |
 |--------|--------|-----|--------|-------------|------------------------|------|
-| `text-display` | 38px | 52px | ExtraBold(800) | 120% | −1.06px / −1.56px | 마일스톤 숫자 전용 |
-| `text-heading-xl` | 24px | 32px | Bold·SemiBold | 135% | −0.55px / −0.80px | 페이지 타이틀 |
-| `text-heading-lg` | 20px | 24px | Bold·SemiBold | 135% | −0.24px / −0.55px | 주요 섹션 제목 |
-| `text-heading-md` | 18px | 20px | Bold·SemiBold·Medium | 140% | ≈0px | 카드 제목, 서브 타이틀 |
-| `text-heading-sm` | 16px | 18px | Bold·SemiBold·Medium | 140% | −0.60px | 작은 블록 제목 |
-| `text-body-lg` | 15px | 16px | SemiBold·Medium·Regular | 165% | +0.14px / −0.60px | 강조 본문 |
-| `text-body-md` | 14px | 15px | SemiBold·Medium·Regular | 165% | +0.18px / +0.14px | **기본 본문 (Default)** |
-| `text-body-sm` | 13px | 14px | SemiBold·Medium·Regular | 160% | +0.23px / +0.18px | 보조 설명, 짧은 안내 |
-| `text-label` | 12px | 12px | SemiBold·Medium·Regular | 150% | +0.28px | 배지, 버튼 라벨, 태그 |
-| `text-caption` | 11px | 11px | SemiBold·Medium·Regular | 145% | +0.11px | 최하위 메타데이터 |
+| `text-display` | 38px | 52px | ExtraBold(800) | 120% | −2.8% / −3% | 마일스톤 숫자 전용 |
+| `text-heading-xl` | 24px | 32px | Bold·SemiBold | 135% | −2.3% / −2.5% | 페이지 타이틀 |
+| `text-heading-lg` | 20px | 24px | Bold·SemiBold | 135% | −1.2% / −2.3% | 주요 섹션 제목 |
+| `text-heading-md` | 18px | 20px | Bold·SemiBold·Medium | 140% | 0% / −1.2% | 카드 제목, 서브 타이틀 |
+| `text-heading-sm` | 16px | 18px | Bold·SemiBold·Medium | 140% | −0.6px / 0% | 작은 블록 제목 |
+| `text-body-lg` | 15px | 16px | SemiBold·Medium·Regular | 165% | +1.0% / −0.6px | 강조 본문 |
+| `text-body-md` | 14px | 15px | SemiBold·Medium·Regular | 165% | +1.3% / +1.0% | **기본 본문 (Default)** |
+| `text-body-sm` | 13px | 14px | SemiBold·Medium·Regular | 160% | +1.8% / +1.3% | 보조 설명, 짧은 안내 |
+| `text-label` | 12px | 12px | SemiBold·Medium·Regular | 150% | +2.3% / +2.3% | 배지, 버튼 라벨, 태그 |
+| `text-caption` | 11px | 11px | SemiBold·Medium·Regular | 145% | +1~3% / +1% | 최하위 메타데이터 |
 
 ### 3-3. 자간 설계 원칙
 
@@ -189,9 +194,9 @@ className="text-heading-md text-text-primary text-ko"
 
 | Variant | Background | Text Color | Border | 용도 |
 |---------|-----------|-----------|--------|------|
-| `primary` | `bg/inverse` (`#151311`) | `text/inverse` | — | 최우선 CTA, 다크 계열 |
-| `secondary` | `bg/surface` (`#ffffff`) | `text/primary` | `border/default` | 보조 액션 |
-| `brand` | `brand/default` (`#ffbf0a`) | `text/on-brand` | — | 브랜드 CTA (세션 입장, 예약) |
+| `primary` | `bg/inverse` | `text/inverse` | — | 최우선 CTA, 다크 계열 |
+| `secondary` | `bg/surface` | `text/primary` | `border/default` | 보조 액션 |
+| `brand` | `brand/default` | `text/on-brand` | — | 브랜드 CTA (세션 입장, 예약) |
 | `live` | `status/success/solid` | `text/on-live` | — | 진행 중 세션 입장 |
 | `danger-line` | transparent | `status/error/solid` | `status/error/solid` 1px | 위험 경고 (선택적) |
 | `danger-fill` | `status/error/solid` | white | — | 위험 확정 (삭제, 강제 종료) |
@@ -215,16 +220,7 @@ className="text-heading-md text-text-primary text-ko"
 ### 4-2. Badges (NV 서비스 시맨틱)
 
 Figma `node-id 101:161`. 7가지 서비스 의미를 가진 배지.
-
-| 색상 | Solid BG (Light) | 의미 | 주 사용처 |
-|------|---------|------|---------|
-| `live` | `#38a457` | 세션 진행 중 | SessionCard Live 상태 |
-| `host` | `#ffd033` | 호스트 | 호스트 구분 |
-| `first` | `#76c4e3` | 첫 참여자 | 온보딩 지원 표시 |
-| `female` | `#7743ab` | 여성 전용 | 세션 필터 |
-| `closing` | `#f06700` | 마감 임박 | 긴박감 전달 |
-| `chat` | `#40a6c8` | 채팅 활성 | 채팅 존재 표시 |
-| `neutral` | `#4a4540` | 일반/종료 | 비활성 세션 |
+`live`, `host`, `first`, `female`, `closing`, `chat`, `closed`, `neutral`
 
 **Type별 형태:**
 - `solid`: 진한 단색 배경 + 흰/어두운 텍스트
@@ -233,25 +229,12 @@ Figma `node-id 101:161`. 7가지 서비스 의미를 가진 배지.
 
 **공통 규칙:** `rounded-full` (999px) · `text-label` · Size: MD / SM
 
-> Toss TDS 비교: Toss는 Blue/Grey/Yellow/Red/Green/Teal 6색 × Fill/Weak. NV는 서비스 시맨틱 7색 + outlined 타입 추가로 더 구체화.
-
 ### 4-3. Cards
 
 **SessionCard** — Figma `node-id 119:93`
-
-| 속성 | Light | Dark |
-|------|-------|------|
-| Background | `session/card/bg` = `#ffffff` | `#1c1a18` |
-| Border | 1px `session/card/border` = `#d3cec9` | `#38342f` |
-| Radius | `rounded-xl` (12px) | |
-| Padding | 16px | |
-| Hover | `hover:shadow-md` + `−translate-y-[2px]` | |
-| Transition | `transition-shadow duration-150 ease-in-out` | |
-
-**Live 상태 오버라이드:**
-- Background: `session/live/bg` (`#e3f8e8`)
-- Border: 1.5px `session/live/border` (`#38a457`)
-- Live dot: `session/live/dot` (`#187732`) 8px 원
+- Variant: `default`, `live`, `closed`
+- State: `default`, `hover`, `selected`
+- Radius `rounded-xl` (12px), Padding `16px`
 
 **HostSessionCard** — Figma `node-id 139:1411`
 - type: `live` / `scheduled` / `ended` / `cancelled`
@@ -260,43 +243,34 @@ Figma `node-id 101:161`. 7가지 서비스 의미를 가진 배지.
 
 ### 4-4. Inputs & Forms
 
-| 상태 | Border | Background | 추가 |
-|------|--------|-----------|------|
-| Default | `border/default` (`#d3cec9`) | `bg/surface` | |
-| Focus | `border/focus` (`#7b7671`) | `bg/surface` | `ring-1` |
-| Error | `status/error/border-strong` | `status/error/bg` | Error 텍스트 `text-caption` |
-| Disabled | `border/disable` | `bg/subtle` | `opacity-60` |
-
+**Select / Dropdown**
+- State: `Default`, `Hover`, `Selected`, `Disabled`, `Open`, `Error`
 - Radius: `rounded-lg` (8px)
-- Placeholder: `text/placeholder` (`#aaa49f`)
 
 ### 4-5. Navigation
 
-**PC (≥1000px):** 상단 GNB / 좌측 사이드바
-- 항목 min-height: 44px / min-width: 48px
-- Radius: 8px
+**PC (≥1000px):** `ShellNavButtonDesktop`, `AppHeader` (PC)
 - 활성: `brand/default` 컬러
 
-**Mobile (<1000px):** 하단 탭바 (Bottom Tab Bar)
-- 아이콘 + 레이블 구조
+**Mobile (<1000px):** `ShellNavButtonMobile`, `BottomAppNav`, `AppHeader` (Mobile)
+- 하단 탭바 (Bottom Tab Bar)
 - 활성: `brand/default`
 - 비활성: `text/tertiary`
 
 ### 4-6. Status Badge (시스템)
 
 Figma `node-id 98:50`. 시스템 상태 표시 (서비스 배지와 구분).
-
 - color: `success` / `warning` / `error` / `info` / `neutral`
 - type: `pill` / `solid`
 - size: LG / MD / SM
 
 ### 4-7. Avatar & Toggle & Chip
 
-**Avatar** — size: XSM / SM / MD / LG / XLG / type: initial / emoji / image / `rounded-full`
+**Avatar** — size: XSM / SM / M / LG / XLG / type: initial / emoji / image / `rounded-full`
 
-**Toggle** — off(`interactive/track-off`) / on(`brand/default`) / disabled. 기본 51×31px.
+**Toggle** — off / on / disabled. 컬러: default, yellow, blue.
 
-**Chip** — default / selected(`brand/subtle` bg + `brand/text`) / disabled / `rounded-full`
+**Chip (Filter Chip)** — Default, Hover, Open, Selected, Disabled. `rounded-full`
 
 ---
 
@@ -460,26 +434,26 @@ bg/page        #faf9fa  ← 캔버스 최하단 (Warm cream)
 ### 9-1. 색상 빠른 참조 (토큰 → 역할)
 
 ```
-배경:     bg/page        → 최하단 캔버스 (#faf9fa)
-          bg/surface     → 카드, 모달 (#ffffff)
-          bg/inverse     → 반전/다크 배경 (#151311)
+배경:     bg/page        → 최하단 캔버스 (warm-gray/50)
+          bg/surface     → 카드, 모달 (commom/white)
+          bg/inverse     → 반전/다크 배경 (warm-gray/800)
 
-텍스트:   text/primary   → 본문, 강조 (#0b0a0a)
-          text/secondary → 보조 설명 (#38342f)
-          text/tertiary  → 메타, 시간 (#6c6660)
-          text/disabled  → 비활성 (#938d87)
+텍스트:   text/primary   → 본문, 강조 (neutral-gray/800)
+          text/secondary → 보조 설명 (neutral-gray/700)
+          text/tertiary  → 메타, 시간 (neutral-gray/500)
+          text/disabled  → 비활성 (neutral-gray/350)
 
-테두리:   border/subtle  → 카드 기본 선 (#e4e2df)
-          border/default → 입력 기본 선 (#d3cec9)
-          border/focus   → 포커스 링 (#7b7671)
+테두리:   border/subtle  → 카드 기본 선 (neutral-gray/100)
+          border/default → 입력 기본 선 (neutral-gray/200)
+          border/focus   → 포커스 링 (neutral-gray/350)
 
-브랜드:   brand/default  → Yellow CTA 버튼 (#ffbf0a)
-          brand/text     → Yellow 텍스트 포인트 (#a46b00)
+브랜드:   brand/default  → Yellow CTA 버튼 (yellow/300)
+          brand/text     → Yellow 텍스트 포인트 (yellow/550)
 
-상태:     status/success → Live/진행 (#248d47)
-          status/info    → Focus타임/정보 (#008bb3)
-          status/warning → Host/주의 (#a86200)
-          status/error   → 마감/에러 (#e03838)
+상태:     status/success → Live/진행 (green/50)
+          status/info    → Focus타임/정보 (blue/50)
+          status/warning → Host/주의 (amber/50)
+          status/error   → 마감/에러 (red/50)
 
 NV 전용:  timeblock/focus|break|checkin|review → Timeblock 바 전용
           session/live/bg|border|dot|text → Live 세션 표시
@@ -523,10 +497,10 @@ Primary Brand 버튼 (XL)을 만들어줘.
 **타임블록 바**
 ```
 TimeblockBar 컴포넌트를 만들어줘.
-- Focus: bg-nv-timeblock-focus (#76c4e3)
-- Break: bg-nv-timeblock-break (#ffb56f)
-- Checkin: bg-nv-timeblock-checkin (#82ca93)
-- Review: bg-nv-timeblock-review (#bca4eb)
+- Focus: bg-nv-timeblock-focus
+- Break: bg-nv-timeblock-break
+- Checkin: bg-nv-timeblock-checkin
+- Review: bg-nv-timeblock-review
 - rounded-full, 높이 4-8px (variant별)
 - 텍스트: text-nv-timeblock-text, text-caption
 ```
@@ -536,7 +510,7 @@ TimeblockBar 컴포넌트를 만들어줘.
 세션 완료 수 표시를 만들어줘.
 - text-display font-extrabold tabular-nums text-text-primary
 - 숫자 자릿수 바뀔 때 레이아웃 흔들림 없이 (tabular-nums 필수)
-- bg: milestone/hero-bg/p100 (#ffeebdff) 등 진행률에 따라
+- bg: milestone/hero-bg/p100 등 진행률에 따라
 ```
 
 **Video 컨트롤 바**

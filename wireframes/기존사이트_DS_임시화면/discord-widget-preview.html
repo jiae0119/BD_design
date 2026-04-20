@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Discord 위젯 미리보기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem;
+      font-family: system-ui, sans-serif;
+      background: #1e1f22;
+      color: #b5bac1;
+    }
+    h1 { font-size: 1rem; font-weight: 600; margin: 0; }
+    .hint {
+      max-width: 26rem;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: #949ba4;
+    }
+    .hint code { font-size: 0.75em; background: #2b2d31; padding: 0.15em 0.4em; border-radius: 4px; }
+    a { color: #5865f2; }
+    iframe {
+      display: block;
+      border-radius: 8px;
+      border: 1px solid #3f4147;
+      background: #111214;
+    }
+  </style>
+</head>
+<body>
+  <h1>Discord Server Widget (350×500, dark)</h1>
+  <!--
+    sandbox는 Discord 공식 스니펫에 있으나, 로컬 file:// 로 열면 일부 브라우저에서
+    iframe 안이 비어 보일 수 있음 → 미리보기용으로는 생략.
+    프로덕션 임베드 시에는 Discord 제공 스니펫(sandbox 포함)을 따를 것.
+  -->
+  <iframe
+    src="https://discord.com/widget?id=1403595777300762775&theme=dark"
+    width="350"
+    height="500"
+    allowtransparency="true"
+    frameborder="0"
+    title="Discord 서버 위젯"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+  <p class="hint">
+    여전히 회색/빈 박스면:<br />
+    1) 이 파일을 <strong>더블클릭(file://) 말고</strong> 로컬 서버로 열어보세요.
+    예: 터미널에서 프로젝트 폴더로 이동 후
+    <code>npx --yes serve wireframes -l 3333</code>
+    → 브라우저에서 <code>http://127.0.0.1:3333/discord-widget-preview.html</code><br />
+    2) 광고/추적 차단 확장에서 <code>discord.com</code> 허용<br />
+    3) 서버 설정 → 위젯에서 <strong>초대 채널</strong> 지정 여부 확인<br />
+    4)
+    <a href="https://discord.com/widget?id=1403595777300762775&theme=dark" target="_blank" rel="noopener">위젯 URL을 새 탭에서 직접 열기</a>
+    — 여기서 보이면 임베드/브라우저 이슈입니다.
+  </p>
+</body>
+</html>

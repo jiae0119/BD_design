@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>네버더레스 - 랜딩 및 대시보드 통합 뷰</title>
+<style>
+  :root {
+    --primary: #212529;
+    --surface: #ffffff;
+    --bg-page: #f8f9fa;
+    --border: #e9ecef;
+    /* 목표 추가 점선: 기본 테두리보다 살짝 진함 */
+    --border-dash-goal: #d8dee5;
+    --text-main: #212529;
+    --text-sub: #495057;
+    --text-muted: #868e96;
+    
+    --info-bg: #f4f7fb;
+    --info-blue: #4285f4;
+    --yellow-bg: #fff9e6;
+    --yellow-text: #b07000;
+    
+    --block-checkin: #69db7c;
+    --block-focus: #4dabf7;
+    --block-break: #ffd43b;
+    --block-review: #b197fc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-top: 120px; /* View Toggle 48px + GNB 72px */
+  }
+
+  /* -------------------------------------
+     View Toggle (최상단)
+     ------------------------------------- */
+  .view-toggle {
+    position: fixed;
+    top: 0; left: 0; right: 0; height: 48px;
+    background: #111; color: #fff;
+    z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .toggle-btn {
+    background: transparent; border: 1px solid #555; color: #aaa;
+    padding: 6px 16px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: 0.2s;
+  }
+  .toggle-btn.active {
+    background: #fff; color: #000; border-color: #fff; font-weight: bold;
+  }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* -------------------------------------
+     GNB
+     ------------------------------------- */
+  .site-header {
+    position: fixed;
+    top: 48px; /* View Toggle 아래 */
+    left: 0; right: 0; height: 72px;
+    background: #ffffff; border-bottom: 1px solid rgba(0,0,0,0.05); z-index: 1000;
+  }
+  .header-container {
+    max-width: 1400px; margin: 0 auto; height: 100%; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 8px; text-decoration: none; color: #000; flex-shrink: 0;
+  }
+  .header-logo-img {
+    display: block;
+    height: 36px;
+    width: auto;
+  }
+  .header-nav { display: flex; gap: 40px; }
+  .nav-link {
+    text-decoration: none; color: #868e96; font-size: 16px; font-weight: 600; transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: #212529; font-weight: 700; }
+
+  /* 대시보드 GNB: 로고 + 텍스트 메뉴를 좌측에 한 덩어리로 */
+  .header-left-cluster {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-width: 0;
+  }
+  .header-left-cluster .header-nav {
+    gap: 28px;
+  }
+  
+  .header-auth { display: flex; align-items: center; }
+  .header-right-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .gnb-timezone-hint {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .gnb-timezone-chip {
+    border: 1px solid var(--border);
+    background: #f8f9fa;
+    color: #495057;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+  }
+  .gnb-timezone-chip:hover {
+    background: #ffffff;
+    border-color: #ced4da;
+  }
+  .gnb-timezone-tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 280px;
+    max-width: 340px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #212529;
+    color: #f8f9fa;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease-in-out, transform 0.15s ease-in-out, visibility 0.15s ease-in-out;
+    z-index: 1200;
+    pointer-events: none;
+  }
+  .gnb-timezone-hint:hover .gnb-timezone-tip,
+  .gnb-timezone-hint.is-open .gnb-timezone-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .login-btn {
+    text-decoration: none; color: #fff; font-size: 14px; font-weight: 600;
+    padding: 10px 20px; border-radius: 8px; background: #000; transition: background 0.2s;
+  }
+  .login-btn:hover { background: #333; }
+  .host-av { width: 32px; height: 32px; border-radius: 50%; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+
+  .header-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #212529;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s, color 0.2s;
+  }
+  .header-menu-toggle:hover {
+    background: rgba(0, 0, 0, 0.06);
+  }
+  .header-menu-toggle .hm-line {
+    display: block;
+    width: 20px;
+    height: 2px;
+    margin: 3px 0;
+    background: currentColor;
+    border-radius: 1px;
+  }
+  .header-mobile-menu {
+    display: none;
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    z-index: 10020;
+    max-height: min(72vh, 480px);
+    overflow-y: auto;
+    background: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+    padding: 8px 0 20px;
+  }
+  .header-mobile-menu.is-open {
+    display: block;
+  }
+  .header-mobile-menu a.header-mobile-link {
+    display: block;
+    padding: 14px 24px;
+    text-decoration: none;
+    color: #495057;
+    font-size: 16px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s, color 0.15s;
+  }
+  .header-mobile-menu a.header-mobile-link:hover,
+  .header-mobile-menu a.header-mobile-link.active {
+    color: #212529;
+    background: var(--bg-page);
+  }
+  .header-mobile-menu .header-mobile-link-login {
+    margin: 16px 24px 0;
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 14px 20px;
+    border-radius: 10px;
+    background: #000;
+    transition: background 0.2s;
+  }
+  .header-mobile-menu .header-mobile-link-login:hover {
+    background: #333;
+  }
+  .header-mobile-backdrop {
+    display: none;
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10010;
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .header-mobile-backdrop.is-open {
+    display: block;
+  }
+
+  /* 좁은 화면: 텍스트 메뉴 숨김 → 햄버거 + 드로어 (대시보드는 프로필 유지) */
+  @media (max-width: 1099px) {
+    .header-logo { display: none !important; }
+    .header-nav { display: none !important; }
+    .header-menu-toggle { display: flex; flex-direction: column; }
+    #view-landing .header-auth { display: none; }
+  }
+
+  /* -------------------------------------
+     공통 시간표 & 카드 스타일
+     ------------------------------------- */
+  .landing-container { max-width: 1040px; margin: 0 auto; padding: 60px 20px; }
+  
+  .landing-title { text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 48px; }
+
+  .week-nav { display: flex; gap: 16px; color: var(--text-muted); font-weight: 600; font-size: 16px; }
+  .week-nav span { cursor: pointer; }
+  .week-nav span:hover { color: var(--text-main); }
+  
+  /* 대시보드 및 랜딩 안의 날짜 탭 스타일 */
+  .dash-date-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px;
+    border-radius: 14px;
+    background: #f1f3f5;
+    width: 100%;
+    margin-bottom: 0; /* dashboard-list-header 하단 여백과 조화되게 */
+  }
+  .dash-date-tabs::-webkit-scrollbar { display: none; }
+  .dash-date-tab {
+    flex: 1 1 0;
+    min-width: 68px;
+    padding: 10px 0;
+    border-radius: 10px;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    background: transparent;
+    position: relative;
+    transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, color 0.15s ease-in-out;
+  }
+  .dash-date-tab .day { font-size: 13px; color: var(--text-sub); }
+  .dash-date-tab .num { font-size: 16px; font-weight: 700; color: var(--text-main); }
+  .dash-date-tab:hover { background: #ffffff; }
+  .dash-date-tab.active {
+    background: #ffffff;
+    border: 0;
+    box-shadow: 0 2px 8px rgba(33, 37, 41, 0.12);
+    transform: translateY(-1px);
+  }
+  .dash-date-tab.active .day,
+  .dash-date-tab.active .num { color: var(--primary); }
+  .dash-date-tab.active .day { font-weight: 600; }
+
+  .dashboard-layout { display: flex; gap: 24px; align-items: flex-start; }
+  .session-list { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+  .time-group-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; align-items: center; gap: 12px; }
+  .time-group-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* 실시간 그룹: 초록 점 + 라벨 (뒤 이어지는 선은 ::after 유지) */
+  .time-group-live-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    color: #15803d;
+    font-weight: 800;
+  }
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    flex-shrink: 0;
+    animation: liveBlink 1.4s ease-in-out infinite;
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+  }
+  @keyframes liveBlink {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.35); }
+    50% { opacity: 0.75; transform: scale(0.92); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .session-list-anim-out { animation: sessionListFadeOut 0.16s ease-in-out forwards; }
+  .session-list-anim-in { animation: sessionListFadeIn 0.22s ease-out forwards; }
+  .week-tabs-shift-left { animation: weekTabsShiftLeft 0.22s ease-out; }
+  .week-tabs-shift-right { animation: weekTabsShiftRight 0.22s ease-out; }
+  .day-change-divider {
+    margin: 32px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .day-change-divider .date-copy {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    letter-spacing: -0.01em;
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 999px;
+    padding: 5px 12px;
+    white-space: nowrap;
+  }
+  @keyframes sessionListFadeOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes sessionListFadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes weekTabsShiftLeft {
+    from { opacity: 0.35; transform: translateX(14px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes weekTabsShiftRight {
+    from { opacity: 0.35; transform: translateX(-14px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: #adb5bd; }
+  .card.active { border-color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.08); background-color: var(--surface); }
+  .card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .card-status-badge {
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #f1f3f5;
+    color: #6c757d;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+    pointer-events: none;
+  }
+
+  /* 제목 ↔ 시간 간격 축소, 시간 ↔ 태그(배지) 간격은 기존 16px 유지 */
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 0; color: var(--text-main); }
+  .card-meta { font-size: 13px; color: var(--text-sub); display: flex; gap: 8px; margin-bottom: 16px; }
+  .card-badges { display: flex; gap: 6px; margin-bottom: 16px; }
+  .badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; background: #f1f3f5; color: var(--text-sub); }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); }
+  .host-info { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
+  .host-av { width: 24px; height: 24px; border-radius: 50%; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+
+  /* -------------------------------------
+     랜딩 페이지 전용 스타일
+     ------------------------------------- */
+  .landing-hero { text-align: center; padding: 100px 20px 80px; }
+  .landing-hero h1 { font-size: 40px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
+  .landing-hero p { font-size: 18px; color: var(--text-sub); margin-bottom: 40px; }
+  .landing-hero .cta-btn { 
+    display: inline-block; padding: 16px 32px; background: var(--primary); color: #fff; 
+    font-size: 18px; font-weight: 700; border-radius: 12px; text-decoration: none; transition: 0.2s;
+  }
+  .landing-hero .cta-btn:hover { background: #333; transform: translateY(-2px); }
+
+  .landing-section { padding: 80px 20px; }
+  .landing-section.white { background: var(--surface); }
+  
+  .steps-wrap { display: flex; gap: 24px; max-width: 1040px; margin: 0 auto; flex-wrap: wrap; }
+  .step-box { background: var(--bg-page); border: 1px solid var(--border); border-radius: 20px; padding: 40px 24px; flex: 1; min-width: 280px; text-align: center; }
+  .step-num { width: 48px; height: 48px; background: #000; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; margin: 0 auto 20px; }
+  .step-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .step-desc { font-size: 15px; color: var(--text-sub); line-height: 1.6; }
+
+  .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; max-width: 1040px; margin: 0 auto; }
+  .rule-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: left; }
+  .rule-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+  .rule-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: var(--text-main); }
+  .rule-desc { font-size: 14px; color: var(--text-sub); }
+
+  /* -------------------------------------
+     대시보드 전용 스타일
+     ------------------------------------- */
+  .dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .dashboard-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  
+  .dashboard-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+
+  .dashboard-title-cluster {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    min-width: 0;
+    flex: 0 0 auto;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+  .dashboard-timezone-hint {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+
+  .landing-week-nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+  }
+  .landing-timezone-hint {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .week-nav { 
+    display: flex; 
+    gap: 16px; 
+    color: var(--text-muted); 
+    font-weight: 600; 
+    font-size: 16px; 
+  }
+  .week-nav span { cursor: pointer; }
+  .week-nav span:hover { color: var(--text-main); }
+
+  .dashboard-layout { 
+    display: flex; 
+    gap: 24px; 
+    align-items: flex-start; 
+    flex: 1;
+    min-height: 0; 
+  }
+
+  .dashboard-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: transparent;
+    border: none;
+  }
+
+  .dashboard-left-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-list-header {
+    padding: 0 0 16px 0;
+    border: none;
+    background: transparent;
+    z-index: 10;
+  }
+
+  .dashboard-scroll-area {
+    padding: 0 0 28px;
+    background: transparent;
+    overflow-y: auto;
+    min-height: 0;
+  }
+  
+  /* 커스텀 스크롤바 */
+  .dashboard-scroll-area::-webkit-scrollbar,
+  .apply-scroll-body::-webkit-scrollbar {
+    width: 6px;
+  }
+  .dashboard-scroll-area::-webkit-scrollbar-track,
+  .apply-scroll-body::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .dashboard-scroll-area::-webkit-scrollbar-thumb,
+  .apply-scroll-body::-webkit-scrollbar-thumb {
+    background: #dee2e6;
+    border-radius: 10px;
+  }
+  .dashboard-scroll-area::-webkit-scrollbar-thumb:hover,
+  .apply-scroll-body::-webkit-scrollbar-thumb:hover {
+    background: #ced4da;
+  }
+
+  /* 대시보드 안의 날짜 탭 스타일 변경 (단일 페이지 UI에 맞게) */
+  .dash-date-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 6px;
+    border-radius: 14px;
+    background: #f1f3f5;
+    width: 100%;
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+  .dash-date-tabs::-webkit-scrollbar { display: none; }
+  .dash-date-tab {
+    flex: 1 1 0;
+    min-width: 68px;
+    padding: 10px 0;
+    border-radius: 10px;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    background: transparent;
+    position: relative;
+    transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, color 0.15s ease-in-out;
+  }
+  .dash-date-tab .day { font-size: 13px; color: var(--text-sub); }
+  .dash-date-tab .num { font-size: 16px; font-weight: 700; color: var(--text-main); }
+  .dash-date-tab:hover { background: #ffffff; }
+  .dash-date-tab.active {
+    background: #ffffff;
+    border: 0;
+    box-shadow: 0 2px 8px rgba(33, 37, 41, 0.12);
+    transform: translateY(-1px);
+  }
+  .dash-date-tab.active .day,
+  .dash-date-tab.active .num { color: var(--primary); }
+  .dash-date-tab.active .day { font-weight: 600; }
+
+  /* 대시보드 우측 패널 */
+  .dashboard-right-panel {
+    width: 460px; 
+    background: var(--surface); 
+    border-radius: 20px; 
+    border: 1px solid var(--border); 
+    display: flex;
+    flex-direction: column;
+    /* height: 100%; 제거 */
+    flex-shrink: 0;
+    position: sticky;
+    top: 128px;
+    align-self: flex-start;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.03);
+    height: calc(100vh - 168px);
+    overflow: hidden;
+  }
+  
+  .dashboard-panel-scroll {
+    padding: 28px;
+  }
+
+  @media (min-width: 1100px) {
+    #view-dashboard {
+      height: calc(100vh - 120px);
+      overflow: hidden;
+    }
+    #view-dashboard .dashboard-container {
+      height: 100%;
+      overflow: hidden;
+    }
+    #view-dashboard .dashboard-layout {
+      height: 100%;
+    }
+    #view-dashboard .dashboard-left {
+      height: 100%;
+      overflow: hidden;
+    }
+    .dashboard-right-panel { display: flex; }
+  }
+
+  /* 랜딩페이지용으로 기존 클래스 보존 (랜딩은 전체 스크롤 방식 유지) */
+  .landing-container { max-width: 1040px; margin: 0 auto; padding: 60px 20px; }
+
+  /* -------------------------------------
+     신청 폼 (상세 뷰) 스타일 (Opt A)
+     ------------------------------------- */
+  .apply-form { display: flex; flex-direction: column; height: 100%; }
+  .apply-scroll-body {
+    overflow-y: auto;
+    flex: 1;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 14px;
+    margin-bottom: 8px;
+  }
+
+  .optA-sec {
+    padding: 20px 32px;
+    border-bottom: none;
+    position: relative;
+  }
+  /* 목표 블록: 데스크톱에서 하단 패딩 0 (CTA 영역과 맞춤) */
+  .optA-sec-goal {
+    gap: 0;
+    border-bottom: none;
+    padding-top: 24px;
+    padding-bottom: 20px;
+  }
+  /* 본문·박스와 동일한 좌우 여백으로 구분선 (전체 너비 border 대체) */
+  .apply-scroll-body > .optA-sec:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 32px;
+    right: 32px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .tags-wrap { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .tag { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; background: #f1f3f5; color: var(--text-sub); display: flex; align-items: center; gap: 4px; }
+
+  .title-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 16px; justify-content: space-between; }
+  .session-title { font-size: 24px; font-weight: 800; line-height: 1.35; color: var(--text-main); word-break: keep-all; }
+  .session-desc { font-size: 15px; color: var(--text-sub); line-height: 1.6; margin-bottom: 24px; }
+
+  /* 세션 제목 + 설명만 묶음 — 둘 사이 간격만 축소, 아래 시간 박스까지 여백은 블록에 유지 */
+  .optA-session-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .optA-session-head .title-row { margin-bottom: 0; }
+  .optA-session-head .session-desc { margin-bottom: 0; }
+
+  .optA-time-box { background: var(--bg-page); border-radius: 12px; padding: 16px; margin-bottom: 0; }
+  .optA-time-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .optA-time-item { font-size: 15px; font-weight: 700; color: var(--text-main); }
+  
+  .detail-tb-bar { height: 8px; border-radius: 4px; display: flex; overflow: hidden; gap: 2px; cursor: pointer; }
+  .detail-tb-bar .tb-seg { height: 100%; }
+
+  .tb-list { display: none; padding-top: 16px; animation: fadeIn 0.2s ease-out; }
+  .tb-list.open { display: block; }
+  .tb-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; color: var(--text-sub); }
+  .tb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  
+  .toggle-tb { font-size: 14px; color: var(--text-muted); cursor: pointer; background: none; border: none; padding: 0; }
+  .toggle-tb > span { background: unset; font-family: inherit; color: #495057; }
+  .toggle-tb:hover { color: var(--text-sub); }
+
+  .optA-host-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 0; padding-top: 24px; padding-bottom: 24px; }
+  .host-wrap { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
+  .host-av-wrap { width: 36px; height: 36px; border-radius: 50%; background: #ffedcc; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .host-av-wrap.tmpl-host-av {
+    width: 48px;
+    height: 48px;
+    background-color: #ffedcc;
+    background-image: url('../../../host.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-size: 0;
+    color: transparent;
+  }
+  .host-name { font-weight: 600; font-size: 16px; color: var(--text-main); margin-bottom: 0; }
+  .host-bio { font-size: 14px; color: var(--text-sub); }
+
+  .att-wrap { display: flex; align-items: center; gap: 8px; flex-shrink: 0; align-self: flex-start; }
+  .av-stack { display: flex; }
+  .av-stack .av { width: 28px; height: 28px; border-radius: 50%; background: #e9ecef; border: 2px solid var(--surface); margin-left: -8px; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  .av-stack .av:first-child { margin-left: 0; }
+  .att-count { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+
+  .goal-header { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--text-main); background: transparent; }
+  /* 체크 + 인풋 + 행 삭제(필드 밖) */
+  .goal-active-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .goal-checkbox {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    cursor: pointer;
+    padding: 0;
+  }
+  .goal-input-wrap { flex: 1; min-width: 0; }
+  .goal-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--surface);
+    color: var(--text-main);
+    box-sizing: border-box;
+  }
+  .goal-input::placeholder { color: var(--text-muted); }
+  .goal-input:focus { border-color: var(--primary); }
+  .goal-remove-row {
+    flex-shrink: 0;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    margin: 0;
+    padding: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .goal-remove-row:hover {
+    color: var(--text-sub);
+  }
+  /* 하단 점선 풀폭 추가 */
+  .goal-add-dashed {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 16px;
+    margin-bottom: 10px;
+    border: 1px dashed var(--border-dash-goal);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .goal-add-dashed:hover {
+    background: var(--bg-page);
+    border-color: #c5cdd6;
+  }
+  
+  /* 시간 박스(.optA-time-box)와 동일한 쿨 톤 배경 */
+  .yellow-tip { background: var(--bg-page); padding: 12px 16px; border-radius: 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--text-sub); margin-bottom: 0; }
+
+  .apply-actions { padding: 0 32px 28px; background: var(--surface); border-radius: 0 0 20px 20px; }
+  /* 실시간 세션: 입장 CTA(그린) / 그 외: 프라이머리(다크) */
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    border: none;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-submit.btn-cta-live {
+    background: #17ae38;
+    color: #fff;
+  }
+  .btn-submit.btn-cta-live:hover {
+    background: #148f2e;
+    transform: translateY(-2px);
+  }
+  .btn-submit.btn-cta-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-submit.btn-cta-primary:hover {
+    background: #333;
+    transform: translateY(-2px);
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 우측 상세 패널(카드): 페이드 아웃 → 내용 교체 → 아래에서 위로 페이드 인 */
+  @keyframes panelFadeOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(10px); }
+  }
+  @keyframes panelFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dashboard-right-panel.panel-fade-out {
+    animation: panelFadeOut 0.24s ease-in forwards;
+    pointer-events: none;
+  }
+  .dashboard-right-panel.panel-fade-in {
+    animation: panelFadeIn 0.36s cubic-bezier(0.22, 1, 0.45, 1) forwards;
+    transform-origin: top center;
+  }
+
+  /* -------------------------------------
+     신청 폼 (이전 디자인) 스타일
+     ------------------------------------- */
+  .apply-header { margin-bottom: 24px; padding: 24px 24px 0; border-radius: 20px 20px 0 0; }
+  .apply-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+  .apply-subtitle { font-size: 14px; color: var(--text-sub); }
+
+  .apply-scroll-body-old {
+    padding: 0 24px 24px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .info-box-old { background: var(--bg-page); border-radius: 12px; padding: 20px; margin-bottom: 32px; }
+  .info-box-header-old { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--text-main); }
+  
+  .info-grid-old { display: flex; flex-direction: column; gap: 16px; }
+  .info-row-old { display: flex; gap: 16px; align-items: flex-start; }
+  .info-label-old { width: 64px; font-size: 13px; color: var(--text-sub); font-weight: 600; flex-shrink: 0; padding-top: 2px; }
+  .info-val-old { font-size: 15px; font-weight: 600; color: var(--text-main); flex: 1; display: flex; align-items: center; }
+  
+  .info-desc-old { font-size: 14px; color: var(--text-sub); line-height: 1.5; margin-top: 4px; }
+
+  .tb-bar-wrap-old { margin-top: 8px; }
+  .tb-bar-old { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .tb-seg-old { height: 100%; border-radius: 0; }
+  .tb-labels-old { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-top: 8px; font-weight: 500; }
+
+  .apply-actions-old { display: flex; gap: 12px; margin-top: auto; padding: 24px; border-top: 1px solid var(--border); background: var(--surface); border-radius: 0 0 20px 20px; }
+  .btn-cancel { background: #fff; border: 1px solid var(--border); color: var(--text-sub); }
+  .btn-cancel:hover { background: var(--bg-page); color: var(--text-main); }
+
+  /* GNB(1000)·뷰토글(9999)보다 위로 — 모바일 시트·닫기 버튼이 클릭되도록 */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 10040; opacity: 0; pointer-events: none; transition: 0.2s; }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .mobile-modal {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-radius: 20px 20px 0 0;
+    padding: 12px 14px 18px; z-index: 10050; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .mobile-modal.show { transform: translateY(0); }
+  .modal-close-icon {
+    position: absolute; top: 10px; right: 10px; z-index: 20;
+    font-size: 22px; line-height: 1; color: var(--text-muted); cursor: pointer;
+    background: var(--surface); border: none; padding: 8px; border-radius: 8px;
+    transition: color 0.2s, background 0.2s;
+  }
+  .modal-close-icon:hover { color: var(--text-main); background: var(--bg-page); }
+  .mobile-modal-form { padding-top: 24px; }
+
+  /* 모바일 시트: 섹션·블록 간 세로 여백 넉넉히 */
+  .mobile-modal .apply-scroll-body > .optA-sec:not(:last-child)::after {
+    left: 16px;
+    right: 16px;
+  }
+  .mobile-modal .optA-sec {
+    padding: 22px 16px;
+  }
+  .mobile-modal .optA-sec-goal {
+    padding-bottom: 20px;
+  }
+  .mobile-modal .tags-wrap {
+    margin-bottom: 24px;
+  }
+  .mobile-modal .optA-session-head {
+    margin-bottom: 28px;
+  }
+  .mobile-modal .optA-time-box {
+    padding: 18px;
+  }
+  .mobile-modal .goal-header {
+    margin-bottom: 18px;
+  }
+  .mobile-modal .goal-active-row {
+    margin-bottom: 14px;
+  }
+  .mobile-modal .goal-add-dashed {
+    margin-bottom: 20px;
+  }
+  .mobile-modal .yellow-tip {
+    margin-top: 4px;
+  }
+  .mobile-modal .apply-actions {
+    margin-top: 28px;
+    padding: 0 16px 16px;
+  }
+
+  /* -------------------------------------
+     대시보드 전용 모달 (모바일)
+     ------------------------------------- */
+  @media (max-width: 1099px) {
+    body { padding-top: 120px; } /* 모바일에서는 뷰 스위치 숨기거나 GNB 높이 조정 고려 */
+    .dashboard-container { padding: 16px; height: auto; display: block; }
+    .dashboard-layout { flex-direction: column; height: auto; display: block; min-height: auto; }
+    .dashboard-left { height: auto; display: block; border: none; background: transparent; }
+    .dashboard-scroll-area { padding: 0; background: transparent; }
+    .dashboard-list-header { padding: 0 0 16px 0; border: none; background: transparent; margin-bottom: 0; }
+    .dashboard-header { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+    .dashboard-left-topbar { margin-bottom: 8px; }
+    .dashboard-title { font-size: 22px; }
+    .card-grid { grid-template-columns: 1fr; }
+    .dashboard-right-panel { display: none !important; position: static; }
+    
+    .dash-date-tabs { padding: 6px; margin-bottom: 16px; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- GNB 모바일 메뉴 백드롭 (뷰 공통) -->
+<div class="header-mobile-backdrop" id="headerMenuBackdrop" aria-hidden="true" onclick="closeHeaderMobileMenu()"></div>
+
+<!-- View Toggle (최상단 고정) -->
+<div class="view-toggle">
+  <button id="btn-landing" class="toggle-btn active" onclick="switchView('landing')">1. 랜딩 페이지 미리보기 (로그인 전)</button>
+  <button id="btn-dashboard" class="toggle-btn" onclick="switchView('dashboard')">2. 대시보드 미리보기 (로그인 후)</button>
+</div>
+
+<!-- =========================================================================
+     VIEW 1: 랜딩 페이지
+     ========================================================================= -->
+<div id="view-landing" class="view-section active">
+  <!-- 랜딩 전용 GNB -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="#" class="header-logo" aria-label="네버더레스 홈"><img class="header-logo-img" src="../nevertheless-bd-logo.svg" width="1550" height="635" alt="Nevertheless 바디더블링" /></a>
+      <nav class="header-nav" aria-label="메인 메뉴">
+        <a href="#" class="nav-link">우리 이야기</a>
+        <a href="#" class="nav-link">바디더블링</a>
+        <a href="#" class="nav-link active">시간표</a>
+        <a href="#" class="nav-link">FAQ</a>
+        <a href="#" class="nav-link">디스코드</a>
+      </nav>
+      <div class="header-right-cluster">
+        <div class="gnb-timezone-hint">
+          <button type="button" class="gnb-timezone-chip" aria-expanded="false" aria-label="시간대 안내 보기">Asia/Seoul</button>
+          <div class="gnb-timezone-tip">접속 위치에 따라 모두 현지 시간으로 표시돼요. (Asia/Seoul UTC+9)</div>
+        </div>
+        <div class="header-auth">
+          <a href="#" class="login-btn" onclick="alert('로그인 화면으로 이동합니다.')">로그인</a>
+        </div>
+        <button type="button" class="header-menu-toggle" id="landingMenuToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="landingMobileMenu" onclick="toggleHeaderMobileMenu('landingMobileMenu','landingMenuToggle')">
+          <span class="hm-line" aria-hidden="true"></span>
+          <span class="hm-line" aria-hidden="true"></span>
+          <span class="hm-line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <nav class="header-mobile-menu" id="landingMobileMenu" aria-label="모바일 메뉴">
+      <a href="#" class="header-mobile-link">우리 이야기</a>
+      <a href="#" class="header-mobile-link">바디더블링</a>
+      <a href="#" class="header-mobile-link active">시간표</a>
+      <a href="#" class="header-mobile-link">FAQ</a>
+      <a href="#" class="header-mobile-link">디스코드</a>
+      <a href="#" class="header-mobile-link-login" onclick="event.preventDefault(); alert('로그인 화면으로 이동합니다.'); closeHeaderMobileMenu();">로그인</a>
+    </nav>
+  </header>
+
+  <!-- 랜딩 Hero -->
+  <div class="landing-hero">
+    <h1>업무, 청소, 독서.. 시작하기 어려운 일들이 가득한가요?</h1>
+    <p>같은 고민을 가진 사람들과 화면을 켜고 함께 실행해 보세요.</p>
+    <a href="#" class="cta-btn" onclick="alert('로그인 후 이용하실 수 있습니다.')">바디더블링 시작하기</a>
+  </div>
+
+  <!-- 초간단 참여 방법 -->
+  <div class="landing-section white">
+    <div class="landing-title">초간단 참여 방법</div>
+    <div class="steps-wrap">
+      <div class="step-box">
+        <div class="step-num">1</div>
+        <div class="step-title">시간 선택하기</div>
+        <div class="step-desc">내 일정에 맞는 세션을 신청해요.<br>세션은 매일 다양하게 열려있어요.</div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">2</div>
+        <div class="step-title">목표 작성하기</div>
+        <div class="step-desc">목표는 최대한 자세하고<br>작은 단위로 쓰는 걸 추천해요.</div>
+      </div>
+      <div class="step-box">
+        <div class="step-num">3</div>
+        <div class="step-title">제시간에 접속하기</div>
+        <div class="step-desc">잊지 않도록 당일 세션 시작 30분 전<br>참가 링크가 담긴 리마인드 메일을 보내드려요.</div>
+      </div>
+    </div>
+  </div>
+
+    <!-- 시간표 및 신청 (확인용) -->
+  <div class="landing-section" style="background: var(--bg-page);">
+    <div class="landing-container" style="padding: 0;">
+      <div class="landing-title">시간표 & 신청하기</div>
+      <div class="week-nav-wrap landing-week-nav-row">
+        <span class="landing-timezone-hint" title="시간대">Asia/Seoul</span>
+        <div class="week-nav">
+        <span style="display:flex; align-items:center; gap:4px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> 지난 주</span>
+        <span style="color: var(--primary); font-weight: 700; display:flex; align-items:center; gap:4px;">다음 주 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+        </div>
+      </div>
+
+      <div class="dash-date-tabs" style="margin-bottom: 24px;">
+        <div class="dash-date-tab active" data-day-index="0"><span class="day">오늘</span><span class="num">13</span></div>
+        <div class="dash-date-tab" data-day-index="1"><span class="day">화</span><span class="num">14</span></div>
+        <div class="dash-date-tab" data-day-index="2"><span class="day">수</span><span class="num">15</span></div>
+        <div class="dash-date-tab" data-day-index="3"><span class="day">목</span><span class="num">16</span></div>
+        <div class="dash-date-tab" data-day-index="4"><span class="day">금</span><span class="num">17</span></div>
+        <div class="dash-date-tab" data-day-index="5"><span class="day">토</span><span class="num">18</span></div>
+        <div class="dash-date-tab" data-day-index="6"><span class="day">일</span><span class="num">19</span></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- 랜딩에서는 리스트가 전체 너비를 차지하게 함 (우측 패널 없음) -->
+        <div class="session-list" style="width: 100%;">
+          <div id="landing-session-list-container">
+            <!-- JS로 세션 목록을 복제하여 채움 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 어떤 일을 해야할지 모르겠다면 -->
+  <div class="landing-section white">
+    <div class="landing-title">어떤 일을 해야할지 모르겠다면</div>
+    <div class="rules-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+      <div class="rule-card" style="text-align: center;">
+        <span class="rule-icon">🏠</span>
+        <div class="rule-title">집안일/청소</div>
+        <div class="rule-desc">밀린 설거지, 빨래 개기, 책상 정리 등 시작하기 귀찮은 집안일</div>
+      </div>
+      <div class="rule-card" style="text-align: center;">
+        <span class="rule-icon">📚</span>
+        <div class="rule-title">독서/공부</div>
+        <div class="rule-desc">외국어 공부, 자격증, 미뤄둔 책 읽기 등 집중이 필요한 시간</div>
+      </div>
+      <div class="rule-card" style="text-align: center;">
+        <span class="rule-icon">💻</span>
+        <div class="rule-title">업무/과제</div>
+        <div class="rule-desc">이메일 쓰기, 자료 조사, 기획안 작성 등 무거운 업무의 시작</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 가이드 & 규칙 -->
+  <div class="landing-section" style="background: var(--bg-page);">
+    <div class="landing-title">바디더블링 규칙 & 가이드</div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <span class="rule-icon">⏰</span>
+        <div class="rule-title">시간 약속</div>
+        <div class="rule-desc">모두의 몰입을 위해 세션 시작과 종료 시간을 꼭 지켜주세요.</div>
+      </div>
+      <div class="rule-card">
+        <span class="rule-icon">📹</span>
+        <div class="rule-title">카메라 ON</div>
+        <div class="rule-desc">서로의 존재가 동기부여가 됩니다. 화면을 켜고 함께 해요. (손, 책상 위 등 자유롭게 가능)</div>
+      </div>
+      <div class="rule-card">
+        <span class="rule-icon">🫂</span>
+        <div class="rule-title">존중·배려</div>
+        <div class="rule-desc">비난 없는 안전한 공간. 서로에게 따스한 응원과 칭찬을 보내요.</div>
+      </div>
+      <div class="rule-card">
+        <span class="rule-icon">🔒</span>
+        <div class="rule-title">개인정보 보호</div>
+        <div class="rule-desc">세션에서 진행되는 모든 내용의 외부 유출이나 무단 캡처를 금지합니다.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- =========================================================================
+     VIEW 2: 대시보드 (로그인 후 단일 페이지)
+     ========================================================================= -->
+<div id="view-dashboard" class="view-section">
+  <!-- 대시보드 전용 GNB (로그인 후) -->
+  <header class="site-header">
+    <div class="header-container" style="max-width: 1400px; padding: 0 24px;">
+      <div class="header-left-cluster">
+        <a href="#" class="header-logo" aria-label="네버더레스 홈"><img class="header-logo-img" src="../nevertheless-bd-logo.svg" width="1550" height="635" alt="Nevertheless 바디더블링" /></a>
+        <nav class="header-nav" aria-label="대시보드 주요 메뉴">
+          <a href="#" class="nav-link active">세션 탐색</a>
+          <a href="#" class="nav-link">내 세션</a>
+          <a href="#" class="nav-link">커뮤니티</a>
+        </nav>
+      </div>
+      <div class="header-right-cluster">
+        <div class="gnb-timezone-hint">
+          <button type="button" class="gnb-timezone-chip" aria-expanded="false" aria-label="시간대 안내 보기">Asia/Seoul</button>
+          <div class="gnb-timezone-tip">접속 위치에 따라 모두 시간으로 표시돼요. (Asia/Seoul UTC+9)</div>
+        </div>
+        <div class="header-auth" style="display: flex; align-items: center;">
+          <div class="host-av" style="width: 36px; height: 36px; background: #849ca9; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="프로필">지애</div>
+        </div>
+        <button type="button" class="header-menu-toggle" id="dashboardMenuToggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="dashboardMobileMenu" onclick="toggleHeaderMobileMenu('dashboardMobileMenu','dashboardMenuToggle')">
+          <span class="hm-line" aria-hidden="true"></span>
+          <span class="hm-line" aria-hidden="true"></span>
+          <span class="hm-line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <nav class="header-mobile-menu" id="dashboardMobileMenu" aria-label="모바일 메뉴">
+      <a href="#" class="header-mobile-link active">세션 탐색</a>
+      <a href="#" class="header-mobile-link">내 세션</a>
+      <a href="#" class="header-mobile-link">커뮤니티</a>
+    </nav>
+  </header>
+
+  <div class="dashboard-container">
+    <div class="dashboard-layout">
+      <!-- 좌측 세션 리스트 영역 (독립 스크롤) -->
+      <div class="dashboard-left">
+        <div class="dashboard-left-topbar">
+          <div class="dashboard-title-cluster">
+            <div class="dashboard-title">세션 탐색하기</div>
+          </div>
+          <div class="week-nav">
+            <span class="js-dashboard-prev-week" style="display:flex; align-items:center; gap:4px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg> 지난 주</span>
+            <span class="js-dashboard-next-week" style="color: var(--primary); font-weight: 700; display:flex; align-items:center; gap:4px;">다음 주 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+          </div>
+        </div>
+        <div class="dashboard-list-header">
+          <div class="dash-date-tabs">
+            <div class="dash-date-tab active" data-day-index="0"><span class="day">오늘</span><span class="num">13</span></div>
+            <div class="dash-date-tab" data-day-index="1"><span class="day">화</span><span class="num">14</span></div>
+            <div class="dash-date-tab" data-day-index="2"><span class="day">수</span><span class="num">15</span></div>
+            <div class="dash-date-tab" data-day-index="3"><span class="day">목</span><span class="num">16</span></div>
+            <div class="dash-date-tab" data-day-index="4"><span class="day">금</span><span class="num">17</span></div>
+            <div class="dash-date-tab" data-day-index="5"><span class="day">토</span><span class="num">18</span></div>
+            <div class="dash-date-tab" data-day-index="6"><span class="day">일</span><span class="num">19</span></div>
+          </div>
+        </div>
+        
+        <div class="dashboard-scroll-area">
+          <div class="session-list" id="dashboard-session-list-container">
+            <!-- JS가 이 곳에 원본 세션 리스트를 렌더링 함 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 우측 패널 영역 (독립 스크롤) -->
+    <div class="dashboard-right-panel" id="pcPanel">
+      <form class="apply-form" id="applyFormContentTemplate" onsubmit="event.preventDefault();"></form>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     모바일 모달 및 템플릿 (대시보드 뷰용)
+     ========================================================================= -->
+<div class="overlay" id="overlay" onclick="closeModal()" aria-hidden="true"></div>
+<div class="mobile-modal" id="mobileModal" role="dialog" aria-modal="true" aria-label="세션 신청">
+  <button type="button" class="modal-close-icon" onclick="event.stopPropagation(); closeModal();" aria-label="닫기">✕</button>
+  <form class="apply-form mobile-modal-form" id="mobileFormContent" onsubmit="event.preventDefault();"></form>
+</div>
+
+<!-- 신청 폼 템플릿 -->
+<template id="applyFormTemplate">
+  <div class="apply-scroll-body" style="padding:0;">
+    
+    <!-- Sec 1: 제목/설명/일정 -->
+    <div class="optA-sec">
+      <div class="tags-wrap tmpl-tags">
+        <!-- JS로 렌더링 -->
+      </div>
+      <div class="optA-session-head">
+        <div class="title-row">
+          <div class="session-title tmpl-theme">1시간 모닝루틴 세션 🌅</div>
+        </div>
+        <div class="session-desc">
+          아침을 루틴으로 시작하고 싶은 분들을 위한 세션이에요. 집중과 휴식을 반복하며 하루를 가볍게 열어요.
+        </div>
+      </div>
+
+      <div class="optA-time-box">
+        <div class="optA-time-header">
+          <div class="optA-time-item tmpl-time">오늘 오전 07:00 - 09:00</div>
+          <button type="button" class="toggle-tb" id="tbToggleBtn" onclick="toggleTbList(this)">
+            <span style="display:flex; align-items:center; gap:4px;">상세 보기 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+        </div>
+        <div class="detail-tb-bar" onclick="toggleTbList(this.previousElementSibling.querySelector('.toggle-tb'))">
+          <div class="tb-seg" style="background:var(--block-checkin);width:8%"></div>
+          <div class="tb-seg" style="background:var(--block-focus);width:75%"></div>
+          <div class="tb-seg" style="background:var(--block-review);width:17%"></div>
+        </div>
+        <!-- 숨겨진 타임블록 리스트 -->
+        <div class="tb-list" id="tbListContent">
+          <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>대기/체크인 · 10분</div>
+          <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 · 45분</div>
+          <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>체크아웃 · 5분</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sec 2: 호스트 & 참여자 -->
+    <div class="optA-sec optA-host-row">
+      <div class="host-wrap">
+        <div class="host-av-wrap tmpl-host-av">👩</div>
+        <div>
+          <div class="host-name tmpl-host">신디</div>
+          <div class="host-bio">매일 아침 루틴을 함께해요 🌞</div>
+        </div>
+      </div>
+      <div class="att-wrap">
+        <div class="av-stack">
+          <div class="av">🙂</div><div class="av">😊</div><div class="av">🤗</div>
+        </div>
+        <div class="att-count tmpl-attendees">3/8명</div>
+      </div>
+    </div>
+
+    <!-- Sec 3: 목표 폼 & 액션 버튼 -->
+    <div class="optA-sec optA-sec-goal">
+      <div class="goal-header">세션 목표 추가 (선택)</div>
+      
+      <div class="goal-active-row">
+        <button type="button" class="goal-checkbox" aria-label="목표 완료 표시"></button>
+        <div class="goal-input-wrap">
+          <input type="text" class="goal-input" placeholder="읽던 책 한 챕터 더 읽기" aria-label="세션 목표">
+        </div>
+        <button type="button" class="goal-remove-row" aria-label="이 목표 항목 삭제" onclick="removeGoalRow(this)">✕</button>
+      </div>
+      <button type="button" class="goal-add-dashed" aria-label="목표 항목 추가"><span aria-hidden="true">+</span> 목표 추가</button>
+      
+      <div class="yellow-tip">
+        💡 할 일은 구체적이고 작은 범위로 쪼갤수록 좋아요.
+      </div>
+    </div>
+  </div>
+
+  <div class="apply-actions">
+    <button type="button" class="btn-submit btn-cta-live tmpl-submit" onclick="alert('신청이 완료되었습니다.')">신청 후 바로 입장하기</button>
+  </div>
+</template>
+
+<script>
+/**
+ * 4-2. 세션 제목 자동 생성: [시간] + [테마] + [뽀모도로(해당 시)] + 세션
+ * 90분은 제목에 「1시간 30분」이 아니라 「90분」으로 표기
+ * 좌측 카드: 이모지 + 공백 + 위 문자열 / 우측 상세: 위 문자열 + 공백 + 이모지
+ */
+const SESSION_THEME = {
+  몰입: { emoji: '🌿', label: '몰입' },
+  모닝페이지: { emoji: '📓', label: '모닝페이지' },
+  모닝루틴: { emoji: '🌅', label: '모닝루틴' },
+  홈트: { emoji: '🏋️', label: '홈트' },
+  하루회고: { emoji: '🌙', label: '하루 회고' }
+};
+
+function sessionTitleBase(s) {
+  const meta = SESSION_THEME[s.themeKey];
+  const parts = [s.durationLabel];
+  if (meta.label) parts.push(meta.label);
+  if (s.pomodoro) parts.push('뽀모도로');
+  parts.push('세션');
+  return parts.join(' ');
+}
+
+/** 목록 카드용: 이모지 + 제목 */
+function sessionTitleForList(s) {
+  return SESSION_THEME[s.themeKey].emoji + ' ' + sessionTitleBase(s);
+}
+
+/** 상세 패널용: 제목 + 이모지 */
+function sessionTitleForDetail(s) {
+  return sessionTitleBase(s) + ' ' + SESSION_THEME[s.themeKey].emoji;
+}
+
+/** 시간대별 카드 1·2·3·4·5장 (동일 화면에서 그리드 밀도 확인용) */
+function buildSessions() {
+  const out = [];
+  const themes = ['몰입', '모닝페이지', '모닝루틴', '홈트', '하루회고'];
+  const hostAvatars = ['👩', '🧑', '👧', '👱', '👩‍🦰', '🧑‍💻'];
+  const slots = [
+    { time: '오전 08:00', duration: '08:00 - 09:00' },
+    { time: '오전 10:00', duration: '10:00 - 11:00' },
+    { time: '오후 08:00', duration: '20:00 - 21:00' }
+  ];
+  let idSeq = 1;
+
+  // 2주치(오늘~13일 뒤), 하루 3개 세션 고정 생성
+  for (let absoluteDay = 0; absoluteDay < 14; absoluteDay += 1) {
+    const weekIndex = Math.floor(absoluteDay / 7); // 0: 이번 주, 1: 다음 주
+    const dayIndex = absoluteDay % 7; // 각 주차 내 0~6
+
+    slots.forEach((slot, slotIdx) => {
+      const themeKey = themes[(absoluteDay + slotIdx) % themes.length];
+      const sessionId = `demo-${weekIndex}-${dayIndex}-${slotIdx}-${idSeq}`;
+      idSeq += 1;
+      const current = 1 + ((absoluteDay + slotIdx) % 6);
+      const isClosed = absoluteDay === 0 && slotIdx === 1;
+      out.push({
+        id: sessionId,
+        weekIndex,
+        dayIndex,
+        absoluteDay,
+        time: slot.time,
+        themeKey,
+        durationLabel: '1시간',
+        pomodoro: false,
+        duration: slot.duration,
+        tags: ['💬 채팅전용', SESSION_THEME[themeKey].label || themeKey],
+        hostAv: hostAvatars[(absoluteDay + slotIdx) % hostAvatars.length],
+        host: `호스트 ${idSeq}`,
+        current,
+        max: 8,
+        isLive: absoluteDay === 0 && slotIdx === 0,
+        isClosed
+      });
+    });
+  }
+
+  return out;
+}
+
+const sessions = buildSessions();
+let dashboardWeekOffsetDays = 0;
+
+function findSessionById(sessionId) {
+  return sessions.find((s) => s.id === sessionId);
+}
+
+/** 리스트 순서대로 시간대 그룹 (Object 키 순서 의존 제거) */
+function groupSessionsOrdered(sessionList) {
+  const order = [];
+  const map = {};
+  sessionList.forEach((s) => {
+    if (!map[s.time]) {
+      map[s.time] = [];
+      order.push(s.time);
+    }
+    map[s.time].push(s);
+  });
+  return order.map((t) => [t, map[t]]);
+}
+
+// 세션 HTML 생성 (isLanding · sessionList)
+function generateSessionHTML(isLanding, sessionList) {
+  const list = sessionList || sessions;
+  const groups = groupSessionsOrdered(list);
+  const firstId = list[0] ? list[0].id : null;
+  let html = '';
+  let groupIndex = 0;
+
+  groups.forEach(([time, sessionsInSlot]) => {
+    const isLiveGroup = sessionsInSlot.some((s) => s.isLive);
+    const groupLabel = isLiveGroup
+      ? '<span class="time-group-live-label"><span class="live-dot" aria-hidden="true"></span>실시간</span>'
+      : time;
+
+    html += `<div>
+      <div class="time-group-title" style="margin-top: ${groupIndex === 0 ? '0' : '32px'};">${groupLabel}</div>
+      <div class="card-grid">`;
+
+    sessionsInSlot.forEach((s) => {
+      const activeClass = !isLanding && firstId && s.id === firstId ? 'active' : '';
+      const onClick = isLanding
+        ? `alert('로그인 후 세션을 신청할 수 있습니다.');`
+        : `openApply(event, '${s.id}')`;
+
+      html += `
+        <div class="card ${activeClass}" data-session-id="${s.id}" onclick="${onClick}">
+          <div class="card-head">
+            <div class="card-title">${sessionTitleForList(s)}</div>
+            ${s.isClosed ? '<span class="card-status-badge">마감</span>' : ''}
+          </div>
+          <div class="card-meta"><span>${s.duration}</span></div>
+          <div class="card-badges">
+            ${s.tags.filter((t) => t.includes('채팅') || t.includes('대화')).map((t) => `<span class="badge">${t}</span>`).join('')}
+          </div>
+          <div class="card-footer">
+            <div class="host-info"><div class="host-av">${s.hostAv}</div> ${s.host}</div>
+            <span style="font-size: 13px; color: var(--text-muted); display:flex; align-items:center; gap:4px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              ${s.current}/${s.max}
+            </span>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div></div>`;
+    groupIndex += 1;
+  });
+  return html;
+}
+
+function orderedDayIndices(startDayIndex) {
+  const out = [];
+  for (let i = 0; i < 7; i += 1) out.push((startDayIndex + i) % 7);
+  return out;
+}
+
+function formatDayLabelByIndex(dayIndex, weekOffsetDays) {
+  const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+  const d = new Date();
+  d.setDate(d.getDate() + dayIndex + (weekOffsetDays || 0));
+  return `${d.getMonth() + 1}/${d.getDate()}(${weekdays[d.getDay()]})`;
+}
+
+function sessionsFromDayOnward(dayIndex, weekOffsetDays) {
+  const targetWeekIndex = Math.floor((weekOffsetDays || 0) / 7);
+  const ordered = orderedDayIndices(dayIndex);
+  const list = [];
+  ordered.forEach((di) => {
+    const bucket = sessions.filter((s) => s.weekIndex === targetWeekIndex && s.dayIndex === di);
+    list.push({ dayIndex: di, dayLabel: formatDayLabelByIndex(di, weekOffsetDays), sessions: bucket });
+  });
+  // 마지막 요일까지 항상 스크롤 가능하도록 7일 버킷을 유지한다.
+  return list;
+}
+
+function sessionsByExactDay(dayIndex) {
+  const list = sessions.filter((s) => s.weekIndex === 0 && s.dayIndex === dayIndex);
+  return list.length ? list : sessions.filter((s) => s.weekIndex === 0 && s.dayIndex === 0);
+}
+
+function generateDaySectionHTML(isLanding, daySections) {
+  let html = '';
+  daySections.forEach((section, sectionIdx) => {
+    const isFirst = sectionIdx === 0;
+    html += `<section class="day-session-section ${isFirst ? 'first-day' : ''}" data-day-section="${section.dayIndex}">`;
+    if (!isFirst) {
+      html += `
+        <div class="day-change-divider">
+          <span class="date-copy">${section.dayLabel}</span>
+        </div>
+      `;
+    }
+    html += generateSessionHTML(isLanding, section.sessions);
+    html += `</section>`;
+  });
+  return html;
+}
+
+function getActiveDayIndexInView(viewSection) {
+  const activeTab = viewSection.querySelector('.dash-date-tabs .dash-date-tab.active');
+  if (!activeTab) return 0;
+  return Number(activeTab.dataset.dayIndex || 0);
+}
+
+function setActiveDayTab(viewSection, dayIndex) {
+  const tabs = viewSection.querySelectorAll('.dash-date-tabs .dash-date-tab');
+  tabs.forEach((tab) => tab.classList.remove('active'));
+  const next = viewSection.querySelector(`.dash-date-tabs .dash-date-tab[data-day-index="${dayIndex}"]`);
+  if (next) next.classList.add('active');
+}
+
+function renderWeekTabs(viewSection, weekOffsetDays, direction) {
+  if (!viewSection) return;
+  const tabGroup = viewSection.querySelector('.dash-date-tabs');
+  if (!tabGroup) return;
+  const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+  const base = new Date();
+  base.setDate(base.getDate() + (weekOffsetDays || 0));
+  let html = '';
+  for (let i = 0; i < 7; i += 1) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    const dayText = i === 0 && (weekOffsetDays || 0) === 0 ? '오늘' : weekdays[d.getDay()];
+    html += `<div class="dash-date-tab ${i === 0 ? 'active' : ''}" data-day-index="${i}"><span class="day">${dayText}</span><span class="num">${d.getDate()}</span></div>`;
+  }
+  tabGroup.innerHTML = html;
+  tabGroup.classList.remove('week-tabs-shift-left', 'week-tabs-shift-right');
+  if (direction === 'next') tabGroup.classList.add('week-tabs-shift-left');
+  if (direction === 'prev') tabGroup.classList.add('week-tabs-shift-right');
+}
+
+function animateListSwap(container, nextHtml, direction) {
+  if (!container) return;
+  container.classList.remove('session-list-anim-in');
+  container.classList.add('session-list-anim-out');
+  window.setTimeout(() => {
+    container.innerHTML = nextHtml;
+    container.classList.remove('session-list-anim-out');
+    container.classList.add('session-list-anim-in');
+  }, direction === 'week' ? 170 : 130);
+}
+
+function renderSessionsForView(viewSection, dayIndex, animate) {
+  if (!viewSection) return;
+  const isLanding = viewSection.id === 'view-landing';
+  const targetId = isLanding ? 'landing-session-list-container' : 'dashboard-session-list-container';
+  const container = viewSection.querySelector(`#${targetId}`);
+  let nextHTML = '';
+  let firstSession = null;
+
+  if (isLanding) {
+    const sameDaySessions = sessionsByExactDay(dayIndex);
+    firstSession = sameDaySessions[0] || null;
+    nextHTML = generateSessionHTML(true, sameDaySessions);
+  } else {
+    const daySections = sessionsFromDayOnward(dayIndex, dashboardWeekOffsetDays);
+    firstSession = daySections[0] && daySections[0].sessions[0] ? daySections[0].sessions[0] : null;
+    nextHTML = generateDaySectionHTML(false, daySections);
+  }
+
+  if (!container) return;
+
+  if (animate === false) {
+    container.innerHTML = nextHTML;
+  } else {
+    animateListSwap(container, nextHTML);
+  }
+
+  if (!isLanding && firstSession) {
+    const scrollArea = viewSection.querySelector('.dashboard-scroll-area');
+    if (scrollArea) scrollArea.scrollTop = 0;
+    renderApplyForm('applyFormContentTemplate', firstSession.id, { animate: false });
+  }
+}
+
+function bindDashboardDayScrollSync(viewSection) {
+  if (!viewSection || viewSection.id !== 'view-dashboard') return;
+  const scrollArea = viewSection.querySelector('.dashboard-scroll-area');
+  if (!scrollArea) return;
+
+  if (scrollArea.__daySyncHandler) {
+    scrollArea.removeEventListener('scroll', scrollArea.__daySyncHandler);
+  }
+
+  const handler = () => {
+    const sections = scrollArea.querySelectorAll('.day-session-section[data-day-section]');
+    if (!sections.length) return;
+
+    // 날짜 디바이더가 기준선을 넘는 시점에 바로 요일 탭을 전환한다.
+    const pivot = scrollArea.scrollTop + 550;
+    let current = sections[0];
+    sections.forEach((section) => {
+      const divider = section.querySelector('.day-change-divider');
+      const markerTop = divider ? divider.offsetTop : section.offsetTop;
+      if (markerTop <= pivot) current = section;
+    });
+
+    const dayIndex = Number(current.dataset.daySection || 0);
+    setActiveDayTab(viewSection, dayIndex);
+  };
+
+  scrollArea.__daySyncHandler = handler;
+  scrollArea.addEventListener('scroll', handler, { passive: true });
+  handler();
+}
+
+function bindDateTabs() {
+  document.querySelectorAll('.view-section .dash-date-tabs').forEach((tabGroup) => {
+    const viewSection = tabGroup.closest('.view-section');
+    if (!viewSection) return;
+    if (tabGroup.__tabsBound) return;
+    tabGroup.__tabsBound = true;
+    tabGroup.addEventListener('click', (e) => {
+      const tab = e.target.closest('.dash-date-tab');
+      if (!tab || !tabGroup.contains(tab)) return;
+      const dayIndex = Number(tab.dataset.dayIndex || 0);
+      setActiveDayTab(viewSection, dayIndex);
+      renderSessionsForView(viewSection, dayIndex, true);
+      if (viewSection.id === 'view-dashboard') {
+        window.setTimeout(() => bindDashboardDayScrollSync(viewSection), 190);
+      }
+    });
+  });
+}
+
+function bindDashboardWeekNav(viewSection) {
+  if (!viewSection || viewSection.id !== 'view-dashboard') return;
+  const prev = viewSection.querySelector('.js-dashboard-prev-week');
+  const next = viewSection.querySelector('.js-dashboard-next-week');
+  if (!prev || !next) return;
+  if (!prev.__weekBound) {
+    prev.__weekBound = true;
+    prev.addEventListener('click', () => {
+      if (dashboardWeekOffsetDays <= 0) return;
+      dashboardWeekOffsetDays -= 7;
+      renderWeekTabs(viewSection, dashboardWeekOffsetDays, 'prev');
+      setActiveDayTab(viewSection, 0);
+      renderSessionsForView(viewSection, 0, true);
+      window.setTimeout(() => bindDashboardDayScrollSync(viewSection), 190);
+    });
+  }
+  if (!next.__weekBound) {
+    next.__weekBound = true;
+    next.addEventListener('click', () => {
+      if (dashboardWeekOffsetDays >= 7) return; // 최대 2주(이번 주 + 다음 주)만 허용
+      dashboardWeekOffsetDays += 7;
+      renderWeekTabs(viewSection, dashboardWeekOffsetDays, 'next');
+      setActiveDayTab(viewSection, 0);
+      renderSessionsForView(viewSection, 0, true);
+      window.setTimeout(() => bindDashboardDayScrollSync(viewSection), 190);
+    });
+  }
+}
+
+// DOM이 준비되면 요일별 초기 렌더링 + 탭 바인딩
+document.addEventListener('DOMContentLoaded', () => {
+  const landingView = document.getElementById('view-landing');
+  const dashboardView = document.getElementById('view-dashboard');
+
+  renderWeekTabs(landingView, 0);
+  renderWeekTabs(dashboardView, dashboardWeekOffsetDays);
+  bindDateTabs();
+  bindDashboardWeekNav(dashboardView);
+
+  if (landingView) renderSessionsForView(landingView, getActiveDayIndexInView(landingView), false);
+  if (dashboardView) {
+    renderSessionsForView(dashboardView, getActiveDayIndexInView(dashboardView), false);
+    bindDashboardDayScrollSync(dashboardView);
+  }
+});
+
+function closeHeaderMobileMenu() {
+  document.querySelectorAll('.header-mobile-menu.is-open').forEach((el) => el.classList.remove('is-open'));
+  const bd = document.getElementById('headerMenuBackdrop');
+  if (bd) {
+    bd.classList.remove('is-open');
+    bd.setAttribute('aria-hidden', 'true');
+  }
+  document.querySelectorAll('.header-menu-toggle').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+}
+
+function toggleHeaderMobileMenu(menuId, toggleId) {
+  const panel = document.getElementById(menuId);
+  const btn = document.getElementById(toggleId);
+  const backdrop = document.getElementById('headerMenuBackdrop');
+  if (!panel || !btn) return;
+  const wasOpen = panel.classList.contains('is-open');
+  closeHeaderMobileMenu();
+  if (!wasOpen) {
+    panel.classList.add('is-open');
+    if (backdrop) {
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+    btn.setAttribute('aria-expanded', 'true');
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeHeaderMobileMenu();
+});
+
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('.header-mobile-menu a.header-mobile-link');
+  if (link) closeHeaderMobileMenu();
+});
+
+// 시간대 칩: hover + click 도움말 토글
+document.addEventListener('DOMContentLoaded', () => {
+  const timezoneHints = document.querySelectorAll('.gnb-timezone-hint');
+  timezoneHints.forEach((hint) => {
+    const chip = hint.querySelector('.gnb-timezone-chip');
+    if (!chip) return;
+    chip.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      const willOpen = !hint.classList.contains('is-open');
+      timezoneHints.forEach((h) => {
+        h.classList.remove('is-open');
+        const c = h.querySelector('.gnb-timezone-chip');
+        if (c) c.setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        hint.classList.add('is-open');
+        chip.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.addEventListener('click', () => {
+    timezoneHints.forEach((hint) => {
+      hint.classList.remove('is-open');
+      const chip = hint.querySelector('.gnb-timezone-chip');
+      if (chip) chip.setAttribute('aria-expanded', 'false');
+    });
+  });
+});
+
+// View 전환 로직
+function switchView(view) {
+  closeHeaderMobileMenu();
+  document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+  
+  if (view === 'landing') {
+    document.getElementById('btn-landing').classList.add('active');
+    document.getElementById('view-landing').classList.add('active');
+  } else if (view === 'dashboard') {
+    document.getElementById('btn-dashboard').classList.add('active');
+    document.getElementById('view-dashboard').classList.add('active');
+    // 대시보드 진입 시 항상 "오늘" 시작 상태로 초기화
+    const dashboardView = document.getElementById('view-dashboard');
+    dashboardWeekOffsetDays = 0;
+    renderWeekTabs(dashboardView, dashboardWeekOffsetDays);
+    setActiveDayTab(dashboardView, 0);
+    renderSessionsForView(dashboardView, 0, false);
+    const scrollArea = dashboardView ? dashboardView.querySelector('.dashboard-scroll-area') : null;
+    if (scrollArea) scrollArea.scrollTop = 0;
+    bindDashboardDayScrollSync(dashboardView);
+  }
+  window.scrollTo(0,0);
+}
+
+// 우측 패널 페이드 연속 클릭 대비
+let panelFadeLeaveHandler = null;
+let panelFadeEnterHandler = null;
+let panelFadeOpToken = 0;
+
+function clearPanelFadeHandlers(panel) {
+  if (panelFadeLeaveHandler) {
+    panel.removeEventListener('animationend', panelFadeLeaveHandler);
+    panelFadeLeaveHandler = null;
+  }
+  if (panelFadeEnterHandler) {
+    panel.removeEventListener('animationend', panelFadeEnterHandler);
+    panelFadeEnterHandler = null;
+  }
+}
+
+/** DOM만 갱신 (애니메이션 없음) */
+function populateApplyForm(containerId, sessionId) {
+  const template = document.getElementById('applyFormTemplate');
+  const container = document.getElementById(containerId);
+  if (!container || !template) return false;
+
+  const session = findSessionById(sessionId);
+  if (!session) return false;
+
+  container.innerHTML = '';
+  container.dataset.sessionId = sessionId;
+
+  const clone = template.content.cloneNode(true);
+
+  clone.querySelector('.tmpl-theme').textContent = sessionTitleForDetail(session);
+
+  clone.querySelector('.tmpl-host').textContent = session.host;
+  clone.querySelector('.tmpl-host-av').textContent = session.hostAv;
+
+  const timeMatch = session.duration.match(/^(.+?)\s*-\s*(.+)$/);
+  if (timeMatch) {
+    const startTime = session.time.split(' ')[0] + ' ' + timeMatch[1].trim();
+    const endTime = timeMatch[2].replace(/\s*\([^)]*\)\s*$/, '').trim();
+    clone.querySelector('.tmpl-time').textContent = `오늘 ${startTime} - ${endTime}`;
+  } else {
+    clone.querySelector('.tmpl-time').textContent = `오늘 ${session.time}`;
+  }
+
+  clone.querySelector('.tmpl-attendees').textContent = `${session.current}/${session.max}명`;
+
+  const tagsWrap = clone.querySelector('.tmpl-tags');
+  if (tagsWrap && session.tags) {
+    tagsWrap.innerHTML = session.tags
+      .filter((t) => t.includes('채팅') || t.includes('대화'))
+      .map((t) => `<div class="tag">${t}</div>`)
+      .join('');
+  }
+
+  const submitBtn = clone.querySelector('.tmpl-submit');
+  if (submitBtn) {
+    if (session.isLive) {
+      submitBtn.textContent = '신청 후 바로 입장하기';
+      submitBtn.classList.remove('btn-cta-primary');
+      submitBtn.classList.add('btn-cta-live');
+    } else {
+      submitBtn.textContent = '세션 신청하기';
+      submitBtn.classList.remove('btn-cta-live');
+      submitBtn.classList.add('btn-cta-primary');
+    }
+    submitBtn.setAttribute('onclick', "alert('신청이 완료되었습니다.')");
+  }
+
+  container.appendChild(clone);
+  return true;
+}
+
+/** 데스크톱: 카드 페이드 아웃 → 내용 교체 → 페이드 인 */
+function runDashboardPanelFadeTransition(sessionId) {
+  const panel = document.getElementById('pcPanel');
+  if (!panel) return;
+
+  clearPanelFadeHandlers(panel);
+  panelFadeOpToken += 1;
+  const token = panelFadeOpToken;
+
+  panel.classList.remove('panel-fade-in', 'panel-fade-out');
+  void panel.offsetWidth;
+
+  panelFadeLeaveHandler = function onFadeOutEnd(ev) {
+    if (ev.target !== panel) return;
+    panel.removeEventListener('animationend', panelFadeLeaveHandler);
+    panelFadeLeaveHandler = null;
+    if (token !== panelFadeOpToken) return;
+
+    populateApplyForm('applyFormContentTemplate', sessionId);
+    panel.classList.remove('panel-fade-out');
+    void panel.offsetWidth;
+    panel.classList.add('panel-fade-in');
+
+    panelFadeEnterHandler = function onFadeInEnd(ev2) {
+      if (ev2.target !== panel) return;
+      panel.removeEventListener('animationend', panelFadeEnterHandler);
+      panelFadeEnterHandler = null;
+      if (token !== panelFadeOpToken) return;
+      panel.classList.remove('panel-fade-in');
+    };
+    panel.addEventListener('animationend', panelFadeEnterHandler);
+  };
+
+  panel.classList.add('panel-fade-out');
+  panel.addEventListener('animationend', panelFadeLeaveHandler);
+}
+
+// 폼 렌더링: options.animate === false 이면 즉시 갱신, 데스크톱 상세는 페이드 아웃/인
+function renderApplyForm(containerId, sessionId, options) {
+  const opts = options || {};
+  const usePanelFade =
+    opts.animate !== false &&
+    containerId === 'applyFormContentTemplate' &&
+    window.innerWidth >= 1100;
+
+  if (usePanelFade) {
+    runDashboardPanelFadeTransition(sessionId);
+    return;
+  }
+
+  populateApplyForm(containerId, sessionId);
+}
+
+/** 목표 블록(체크·입력·삭제 한 줄) 전체 제거 — 와이어용 */
+function removeGoalRow(btn) {
+  const row = btn && btn.closest('.goal-active-row');
+  if (row) row.remove();
+}
+
+// 타임블록 토글 함수
+function toggleTbList(el) {
+  const form = el.closest('.apply-form');
+  if(!form) return;
+  const tbList = form.querySelector('.tb-list');
+  const btn = form.querySelector('.toggle-tb');
+  if(tbList && btn) {
+    tbList.classList.toggle('open');
+    const isOpen = tbList.classList.contains('open');
+    btn.innerHTML = isOpen 
+      ? `<span style="display:flex; align-items:center; gap:4px;">접기 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg></span>`
+      : `<span style="display:flex; align-items:center; gap:4px;">상세 보기 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>`;
+  }
+}
+
+// 대시보드 내 카드 클릭 시
+function openApply(event, sessionId) {
+  const activeView = event.currentTarget.closest('.view-section');
+  if (!activeView) return;
+  activeView.querySelectorAll('.card').forEach((c) => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  if (window.innerWidth < 1100) {
+    renderApplyForm('mobileFormContent', sessionId, { animate: false });
+    document.getElementById('overlay').classList.add('show');
+    document.getElementById('mobileModal').classList.add('show');
+  } else {
+    const form = document.getElementById('applyFormContentTemplate');
+    if (form && form.dataset.sessionId === sessionId) return;
+    renderApplyForm('applyFormContentTemplate', sessionId, { animate: true });
+  }
+}
+
+function closeModal() {
+  document.getElementById('overlay')?.classList.remove('show');
+  document.getElementById('mobileModal')?.classList.remove('show');
+}
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 1100) {
+    closeModal();
+  }
+});
+</script>
+</body>
+</html>

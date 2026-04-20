@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>요일 선택 화면 5시안 비교</title>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --bg-surface: #ffffff;
+      --bg-soft: #f1f3f5;
+      --line: #e9ecef;
+      --line-strong: #d0d7de;
+      --text-main: #212529;
+      --text-sub: #6c757d;
+      --brand: #495057;
+      --brand-soft: #dee2e6;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg-page);
+      font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+      color: var(--text-main);
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .desc {
+      margin: 8px 0 0;
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card.full { grid-column: 1 / -1; }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .card p {
+      margin: 0 0 14px;
+      color: var(--text-sub);
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      min-width: 74px;
+      height: 62px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--text-sub);
+      background: transparent;
+      font-size: 12px;
+      transition: all 0.15s ease-in-out;
+    }
+    .tab .num { font-size: 16px; font-weight: 700; color: var(--text-main); }
+
+    /* 1) 소프트 필 + 얇은 라인 */
+    .v1 .tab {
+      border-color: var(--line);
+      background: #fff;
+    }
+    .v1 .tab.active {
+      background: #f5f7f8;
+      border-color: var(--line-strong);
+    }
+
+    /* 2) 텍스트 중심 + 하단 인디케이터 */
+    .v2 .tab {
+      min-width: 64px;
+      height: 58px;
+      border-radius: 10px;
+      border-color: transparent;
+      position: relative;
+    }
+    .v2 .tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 6px;
+      width: 30px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--brand);
+    }
+    .v2 .tab.active .num,
+    .v2 .tab.active { color: var(--brand); }
+
+    /* 3) 세그먼트 배경 위 소프트 선택 */
+    .v3-wrap {
+      background: var(--bg-soft);
+      border-radius: 14px;
+      padding: 6px;
+      display: inline-flex;
+    }
+    .v3 .tab {
+      min-width: 68px;
+      height: 56px;
+      border-radius: 10px;
+      border: none;
+    }
+    .v3 .tab.active {
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(33, 37, 41, 0.08);
+    }
+
+    /* 4) 좌측 악센트 라인만 강조 */
+    .v4 .tab {
+      border-color: var(--line);
+      border-left: 3px solid transparent;
+      border-radius: 10px;
+      align-items: flex-start;
+      padding-left: 12px;
+      min-width: 86px;
+    }
+    .v4 .tab.active {
+      border-left-color: #868e96;
+      background: #fafbfc;
+    }
+
+    /* 5) 미니 캘린더 도트 강조 */
+    .v5 .tab {
+      border-color: var(--line);
+      background: #fff;
+      position: relative;
+    }
+    .v5 .tab .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: transparent;
+      margin-top: 2px;
+    }
+    .v5 .tab.active {
+      border-color: var(--brand-soft);
+      background: #fcfcfd;
+    }
+    .v5 .tab.active .dot { background: #868e96; }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      body { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card full">
+      <h1 class="title">요일 선택 탭 강도 완화 5시안</h1>
+      <p class="desc">기존 "채워진 진한 버튼" 인상을 줄이기 위해, 색 면적보다 라인/텍스트/인디케이터 중심으로 위계를 조정한 비교 화면입니다. 모두 "오늘 13"이 활성 상태입니다.</p>
+    </section>
+
+    <section class="card v1">
+      <h2>시안 1. 소프트 필 + 얇은 라인</h2>
+      <p>기존 구조 유지, 대비만 낮춘 가장 안전한 변경.</p>
+      <div class="tabs">
+        <div class="tab active"><span>오늘</span><span class="num">13</span></div>
+        <div class="tab"><span>화</span><span class="num">14</span></div>
+        <div class="tab"><span>수</span><span class="num">15</span></div>
+        <div class="tab"><span>목</span><span class="num">16</span></div>
+        <div class="tab"><span>금</span><span class="num">17</span></div>
+      </div>
+    </section>
+
+    <section class="card v2">
+      <h2>시안 2. 텍스트 중심 + 밑줄 인디케이터</h2>
+      <p>버튼보다 탭에 가까운 인상. 주목도는 낮추고 가독성은 유지.</p>
+      <div class="tabs">
+        <div class="tab active"><span>오늘</span><span class="num">13</span></div>
+        <div class="tab"><span>화</span><span class="num">14</span></div>
+        <div class="tab"><span>수</span><span class="num">15</span></div>
+        <div class="tab"><span>목</span><span class="num">16</span></div>
+        <div class="tab"><span>금</span><span class="num">17</span></div>
+      </div>
+    </section>
+
+    <section class="card v3">
+      <h2>시안 3. 세그먼트 그룹 + 소프트 선택</h2>
+      <p>주변 그룹을 깔고 선택값은 흰색 카드처럼 떠오르게 처리.</p>
+      <div class="v3-wrap">
+        <div class="tabs">
+          <div class="tab active"><span>오늘</span><span class="num">13</span></div>
+          <div class="tab"><span>화</span><span class="num">14</span></div>
+          <div class="tab"><span>수</span><span class="num">15</span></div>
+          <div class="tab"><span>목</span><span class="num">16</span></div>
+          <div class="tab"><span>금</span><span class="num">17</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card v4">
+      <h2>시안 4. 좌측 라인 강조형</h2>
+      <p>채움 대신 좌측 악센트 라인으로 선택 위계 전달.</p>
+      <div class="tabs">
+        <div class="tab active"><span>오늘</span><span class="num">13</span></div>
+        <div class="tab"><span>화</span><span class="num">14</span></div>
+        <div class="tab"><span>수</span><span class="num">15</span></div>
+        <div class="tab"><span>목</span><span class="num">16</span></div>
+        <div class="tab"><span>금</span><span class="num">17</span></div>
+      </div>
+    </section>
+
+    <section class="card full v5">
+      <h2>시안 5. 캘린더 도트 강조형</h2>
+      <p>선택된 날짜에만 작은 도트를 보여줘 액션성보다 상태성 강조.</p>
+      <div class="tabs">
+        <div class="tab active"><span>오늘</span><span class="num">13</span><span class="dot"></span></div>
+        <div class="tab"><span>화</span><span class="num">14</span><span class="dot"></span></div>
+        <div class="tab"><span>수</span><span class="num">15</span><span class="dot"></span></div>
+        <div class="tab"><span>목</span><span class="num">16</span><span class="dot"></span></div>
+        <div class="tab"><span>금</span><span class="num">17</span><span class="dot"></span></div>
+        <div class="tab"><span>토</span><span class="num">18</span><span class="dot"></span></div>
+        <div class="tab"><span>일</span><span class="num">19</span><span class="dot"></span></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

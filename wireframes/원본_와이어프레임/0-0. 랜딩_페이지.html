@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nevertheless — 랜딩 페이지</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: {
+              page: 'var(--color-bg-page)',
+              surface: 'var(--color-bg-surface)',
+              'surface-hover': 'var(--color-bg-surface-hover)',
+              subtle: 'var(--color-bg-subtle)',
+              'subtle-hover': 'var(--color-bg-subtle-hover)',
+              muted: 'var(--color-bg-muted)',
+              'muted-hover': 'var(--color-bg-muted-hover)',
+              strong: 'var(--color-bg-strong)',
+              'strong-hover': 'var(--color-bg-strong-hover)',
+              inverse: 'var(--color-bg-inverse)',
+            },
+            text: {
+              primary: 'var(--color-text-primary)',
+              secondary: 'var(--color-text-secondary)',
+              tertiary: 'var(--color-text-tertiary)',
+              quaternary: 'var(--color-text-quaternary)',
+              disabled: 'var(--color-text-disabled)',
+              placeholder: 'var(--color-text-placeholder)',
+              inverse: 'var(--color-text-inverse)',
+              'on-brand': 'var(--color-text-on-brand)',
+              'on-live': 'var(--color-text-on-live)',
+              link: 'var(--color-text-link)',
+            },
+            border: {
+              subtle: 'var(--color-border-subtle)',
+              default: 'var(--color-border-default)',
+              emphasis: 'var(--color-border-emphasis)',
+              strong: 'var(--color-border-strong)',
+              focus: 'var(--color-border-focus)',
+              disable: 'var(--color-border-disable)',
+              inverse: 'var(--color-border-inverse)',
+            },
+            brand: {
+              default: 'var(--color-brand-default)',
+              hover: 'var(--color-brand-hover)',
+              active: 'var(--color-brand-active)',
+              text: 'var(--color-brand-text)',
+              subtle: 'var(--color-brand-subtle)',
+            },
+            status: {
+              success: {
+                bg: 'var(--color-status-success-bg)',
+                border: 'var(--color-status-success-border)',
+                solid: 'var(--color-status-success-solid)',
+                text: 'var(--color-status-success-text)',
+              },
+              info: {
+                bg: 'var(--color-status-info-bg)',
+                border: 'var(--color-status-info-border)',
+                solid: 'var(--color-status-info-solid)',
+                text: 'var(--color-status-info-text)',
+              },
+              warning: {
+                bg: 'var(--color-status-warning-bg)',
+                border: 'var(--color-status-warning-border)',
+                solid: 'var(--color-status-warning-solid)',
+                text: 'var(--color-status-warning-text)',
+              },
+              error: {
+                bg: 'var(--color-status-error-bg)',
+                border: 'var(--color-status-error-border)',
+                solid: 'var(--color-status-error-solid)',
+                text: 'var(--color-status-error-text)',
+              }
+            },
+            timeblock: {
+              focus: 'var(--color-timeblock-focus)',
+              break: 'var(--color-timeblock-break)',
+              checkin: 'var(--color-timeblock-checkin)',
+              review: 'var(--color-timeblock-review)'
+            }
+          },
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            none: 'none',
+            sm: 'var(--shadow-sm)',
+            md: 'var(--shadow-md)',
+            lg: 'var(--shadow-lg)',
+            xl: 'var(--shadow-xl)',
+          },
+          screens: {
+            'pc': '1000px'
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer base {
+      :root {
+        /* Colors: Light (Alias) */
+        --color-bg-page: #f8f6f2; /* warm-gray/50 */
+        --color-bg-surface: #ffffff; /* commom/white */
+        --color-bg-surface-hover: #fbfaf7; /* warm-gray/0 */
+        --color-bg-subtle: #fbfaf7; /* warm-gray/0 */
+        --color-bg-subtle-hover: #f2efe9; /* warm-gray/100 */
+        --color-bg-muted: #f2efe9; /* warm-gray/100 */
+        --color-bg-muted-hover: #e4e0d9; /* warm-gray/200 */
+        --color-bg-strong: #ece8e2; /* warm-gray/150 */
+        --color-bg-strong-hover: #d9d2ca; /* warm-gray/250 */
+        --color-bg-inverse: #0c0a09; /* warm-gray/800 */
+
+        --color-text-primary: #141310; /* neutral-gray/800 */
+        --color-text-secondary: #302e27; /* neutral-gray/700 */
+        --color-text-tertiary: #6c685f; /* neutral-gray/500 */
+        --color-text-quaternary: #868279; /* neutral-gray/400 */
+        --color-text-disabled: #9f9b91; /* neutral-gray/350 */
+        --color-text-placeholder: #bab6ad; /* neutral-gray/300 */
+        --color-text-inverse: #ffffff; /* commom/white */
+        --color-text-on-brand: #141310; /* neutral-gray/800 */
+        --color-text-on-live: #ffffff; /* commom/white */
+        --color-text-link: #004986; /* blue/550 */
+
+        --color-border-subtle: #ece9e4; /* neutral-gray/100 */
+        --color-border-default: #d8d4ce; /* neutral-gray/200 */
+        --color-border-emphasis: #cbc7be; /* neutral-gray/250 */
+        --color-border-strong: #bab6ad; /* neutral-gray/300 */
+        --color-border-focus: #9f9b91; /* neutral-gray/350 */
+        --color-border-disable: #ece9e4; /* neutral-gray/100 */
+        --color-border-inverse: #fbfaf7; /* warm-gray/0 */
+
+        --color-brand-default: #ffc800; /* yellow/300 */
+        --color-brand-hover: #ebab00; /* yellow/400 */
+        --color-brand-active: #ce9200; /* yellow/450 */
+        --color-brand-text: #a66d00; /* yellow/550 */
+        --color-brand-subtle: #fff6c6; /* yellow/100 */
+
+        --color-status-success-bg: #f8fff9; /* green/50 */
+        --color-status-success-border: #a9eab8; /* green/200 */
+        --color-status-success-solid: #17ae38; /* green/400 */
+        --color-status-success-text: #16872e; /* green/450 */
+
+        --color-status-info-bg: #e5f6fe; /* blue/50 */
+        --color-status-info-border: #a9d9ee; /* blue/150 */
+        --color-status-info-solid: #077fd5; /* blue/400 */
+        --color-status-info-text: #04579c; /* blue/500 */
+
+        --color-status-warning-bg: #fffbea; /* amber/50 */
+        --color-status-warning-border: #fff0c0; /* amber/100 */
+        --color-status-warning-solid: #a86200; /* amber/650 */
+        --color-status-warning-text: #8a5200; /* amber/700 */
+
+        --color-status-error-bg: #fff0f0; /* red/50 */
+        --color-status-error-border: #ffc0be; /* red/150 */
+        --color-status-error-solid: #e8403e; /* red/300 */
+        --color-status-error-text: #e8403e; /* red/300 */
+
+        --color-timeblock-focus: #a9d9ee; /* blue/150 */
+        --color-timeblock-break: #ffb17a; /* peach/250 */
+        --color-timeblock-checkin: #7bdd90; /* green/250 */
+        --color-timeblock-review: #d5b2f6; /* purple/150 */
+
+        /* Shadows: Light */
+        --shadow-sm: 0 1px 3px rgba(21, 14, 7, 0.08);
+        --shadow-md: 0 2px 10px rgba(21, 14, 7, 0.12);
+        --shadow-lg: 0 8px 32px rgba(21, 14, 7, 0.16);
+        --shadow-xl: 0 16px 48px rgba(21, 14, 7, 0.22);
+      }
+
+      .dark {
+        /* Colors: Dark (Alias) */
+        --color-bg-page: #0c0a09; /* warm-gray/800 */
+        --color-bg-surface: #221f19; /* warm-gray/750 */
+        --color-bg-surface-hover: #383329; /* warm-gray/700 */
+        --color-bg-subtle: #383329; /* warm-gray/700 */
+        --color-bg-subtle-hover: #494237; /* warm-gray/650 */
+        --color-bg-muted: #494237; /* warm-gray/650 */
+        --color-bg-muted-hover: #6b6359; /* warm-gray/550 */
+        --color-bg-strong: #5a5247; /* warm-gray/600 */
+        --color-bg-strong-hover: #7b7369; /* warm-gray/500 */
+        --color-bg-inverse: #f8f6f2; /* warm-gray/50 */
+
+        --color-text-primary: #f4f3f0; /* neutral-gray/50 */
+        --color-text-secondary: #e2dfd8; /* neutral-gray/150 */
+        --color-text-tertiary: #d8d4ce; /* neutral-gray/200 */
+        --color-text-quaternary: #bab6ad; /* neutral-gray/300 */
+        --color-text-disabled: #9f9b91; /* neutral-gray/350 */
+        --color-text-placeholder: #868279; /* neutral-gray/400 */
+        --color-text-inverse: #141310; /* neutral-gray/800 */
+        --color-text-on-brand: #0c0a09; /* warm-gray/800 */
+        --color-text-on-live: #fbfaf7; /* warm-gray/0 */
+        --color-text-link: #8bcef0; /* blue/200 */
+
+        --color-border-subtle: #302e27; /* neutral-gray/700 */
+        --color-border-default: #444239; /* neutral-gray/650 */
+        --color-border-emphasis: #545149; /* neutral-gray/600 */
+        --color-border-strong: #6c685f; /* neutral-gray/500 */
+        --color-border-focus: #f4f3f0; /* neutral-gray/50 */
+        --color-border-disable: #141310; /* neutral-gray/800 */
+        --color-border-inverse: #0c0a09; /* warm-gray/800 */
+
+        --color-brand-default: #ffbe00; /* yellow/350 */
+        --color-brand-hover: #ffd256; /* yellow/250 */
+        --color-brand-active: #ffdd70; /* yellow/200 */
+        --color-brand-text: #ffec83; /* yellow/150 */
+        --color-brand-subtle: #442a08; /* yellow/700 */
+
+        --color-status-success-bg: #02280a; /* green/650 */
+        --color-status-success-border: #084a16; /* green/550 */
+        --color-status-success-solid: #16872e; /* green/450 */
+        --color-status-success-text: #a9eab8; /* green/200 */
+
+        --color-status-info-bg: #002345; /* blue/700 */
+        --color-status-info-border: #00345e; /* blue/650 */
+        --color-status-info-solid: #099be4; /* blue/350 */
+        --color-status-info-text: #8bcef0; /* blue/200 */
+
+        --color-status-warning-bg: #141310; /* neutral-gray/800 (placeholder for amber/980) */
+        --color-status-warning-border: #8a5200; /* amber/700 */
+        --color-status-warning-solid: #a86200; /* amber/650 */
+        --color-status-warning-text: #ffd97a; /* amber/200 */
+
+        --color-status-error-bg: #310b08; /* red/600 */
+        --color-status-error-border: #961718; /* red/450 */
+        --color-status-error-solid: #bf1c1c; /* red/400 */
+        --color-status-error-text: #ffa094; /* red/200 */
+
+        /* Shadows: Dark */
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.40);
+        --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.50);
+        --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.60);
+      }
+    }
+    
+    @layer utilities {
+      .text-display { @apply text-[38px] pc:text-[52px] font-extrabold leading-[1.2] tracking-[-2.8%] pc:tracking-[-3%]; }
+      .text-heading-xl { @apply text-[24px] pc:text-[32px] font-bold leading-[1.35] tracking-[-2.3%] pc:tracking-[-2.5%]; }
+      .text-heading-lg { @apply text-[20px] pc:text-[24px] font-bold leading-[1.35] tracking-[-1.2%] pc:tracking-[-2.3%]; }
+      .text-heading-md { @apply text-[18px] pc:text-[20px] font-semibold leading-[1.4] tracking-normal pc:tracking-[-1.2%]; }
+      .text-heading-sm { @apply text-[16px] pc:text-[18px] font-semibold leading-[1.4] tracking-[-0.6px] pc:tracking-normal; }
+      .text-body-lg { @apply text-[15px] pc:text-[16px] font-medium leading-[1.65] tracking-[1.0%] pc:tracking-[-0.6px]; }
+      .text-body-md { @apply text-[14px] pc:text-[15px] font-medium leading-[1.65] tracking-[1.3%] pc:tracking-[1.0%]; }
+      .text-body-sm { @apply text-[13px] pc:text-[14px] font-medium leading-[1.6] tracking-[1.8%] pc:tracking-[1.3%]; }
+      .text-label { @apply text-[12px] font-medium leading-[1.5] tracking-[2.3%]; }
+      .text-caption { @apply text-[11px] font-medium leading-[1.45] tracking-[2.0%] pc:tracking-[1.0%]; }
+      
+      .text-ko { word-break: keep-all; }
+      
+      .btn-primary { @apply bg-bg-inverse text-text-inverse rounded-lg transition-colors duration-150 ease-in-out; }
+      .btn-brand { @apply bg-brand-default text-text-on-brand rounded-lg hover:bg-brand-hover transition-colors duration-150 ease-in-out; }
+      .btn-secondary { @apply bg-bg-surface text-text-primary border border-border-default rounded-lg hover:shadow-sm transition-all duration-150 ease-in-out; }
+      
+      .card { @apply bg-bg-surface border border-border-subtle rounded-xl p-4 pc:p-6 hover:shadow-md transition-shadow duration-150 ease-in-out; }
+    }
+  </style>
+</head>
+<body class="bg-bg-page text-text-primary font-sans antialiased transition-colors duration-200">
+  
+  <!-- Navigation -->
+  <header class="sticky top-0 z-50 bg-bg-page/90 backdrop-blur-md border-b border-border-subtle transition-colors duration-200">
+    <div class="max-w-[1200px] mx-auto px-4 pc:px-8 h-[60px] flex items-center justify-between">
+      <div class="text-heading-lg text-ko font-extrabold tracking-tight">Nevertheless</div>
+      <nav class="hidden pc:flex gap-6">
+        <a href="#" class="text-body-md text-text-secondary hover:text-brand-text transition-colors duration-150">기능 소개</a>
+        <a href="#" class="text-body-md text-text-secondary hover:text-brand-text transition-colors duration-150">호스트 지원</a>
+        <a href="#" class="text-body-md text-text-secondary hover:text-brand-text transition-colors duration-150">커뮤니티</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="w-10 h-10 rounded-full flex items-center justify-center bg-bg-surface border border-border-subtle hover:bg-bg-surface-hover transition-colors duration-150">
+          <span id="themeIcon" class="text-text-primary text-body-lg">☀️</span>
+        </button>
+        <a href="#" class="text-body-md text-text-primary hidden pc:block">로그인</a>
+        <button class="btn-primary h-[40px] px-4 text-body-sm font-semibold">시작하기</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="pt-16 pb-20 pc:pt-32 pc:pb-40 px-4 pc:px-8 max-w-[1200px] mx-auto text-center flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 bg-brand-subtle text-brand-text px-4 py-2 rounded-full text-label font-bold mb-6 border border-brand-default/20">
+        ✨ ADHD/ADD 맞춤 바디더블링 플랫폼
+      </div>
+      <h1 class="text-heading-xl pc:text-display text-ko mb-6 max-w-[800px]">
+        혼자서는 안 되지만,<br class="hidden pc:block" />
+        같이 있으면 할 수 있어
+      </h1>
+      <p class="text-body-lg text-text-secondary text-ko mb-10 max-w-[600px] mx-auto">
+        시작하기 두려운가요? 판단 없는 따뜻한 공간에서 누군가와 함께 집중해 보세요.
+        카메라를 켜도, 끄고 손만 보여도 괜찮습니다.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+        <button class="btn-primary h-[56px] px-8 text-body-lg font-semibold w-full sm:w-auto shadow-sm">지금 세션 참여하기</button>
+        <button class="btn-secondary h-[56px] px-8 text-body-lg font-semibold w-full sm:w-auto">세션 둘러보기</button>
+      </div>
+    </section>
+
+    <!-- Feature 1: Safe Space -->
+    <section class="py-16 pc:py-24 px-4 pc:px-8 bg-bg-surface border-t border-border-subtle transition-colors duration-200">
+      <div class="max-w-[1200px] mx-auto grid pc:grid-cols-2 gap-12 pc:gap-24 items-center">
+        <div class="order-2 pc:order-1 flex justify-center">
+          <div class="card w-full max-w-[400px] aspect-video flex flex-col justify-center items-center gap-4 bg-bg-page border-border-default">
+            <div class="w-16 h-16 bg-bg-surface rounded-full shadow-md flex items-center justify-center text-2xl border border-border-subtle">🐧</div>
+            <div class="text-heading-md text-ko">판단 없는 따뜻한 공간</div>
+          </div>
+        </div>
+        <div class="order-1 pc:order-2">
+          <h2 class="text-heading-xl text-ko mb-4">완벽하지 않아도 괜찮아요</h2>
+          <p class="text-body-md text-text-secondary text-ko mb-6">
+            캠을 꼭 얼굴에 맞출 필요 없습니다. 책상만 비추거나, 손만 보이게 각도를 조절해도 충분해요.
+            우리는 서로가 자리에 있다는 사실만으로도 든든한 힘을 얻습니다.
+          </p>
+          <ul class="flex flex-col gap-3">
+            <li class="flex items-center gap-3 text-body-md text-ko">
+              <span class="w-6 h-6 rounded-full bg-status-success-bg border border-status-success-border text-status-success-text flex items-center justify-center text-label">✓</span>
+              비디오 각도 자유
+            </li>
+            <li class="flex items-center gap-3 text-body-md text-ko">
+              <span class="w-6 h-6 rounded-full bg-status-success-bg border border-status-success-border text-status-success-text flex items-center justify-center text-label">✓</span>
+              언제든 편하게 쉬어가기
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature 2: Structured Timeblocks -->
+    <section class="py-16 pc:py-24 px-4 pc:px-8 max-w-[1200px] mx-auto">
+      <div class="grid pc:grid-cols-2 gap-12 pc:gap-24 items-center">
+        <div>
+          <h2 class="text-heading-xl text-ko mb-4">흐름을 잡아주는 타임블록</h2>
+          <p class="text-body-md text-text-secondary text-ko mb-6">
+            체크인으로 시작해 집중과 휴식을 반복하고, 리뷰로 마무리합니다. 
+            시간의 흐름이 명확히 보여서 산만해질 틈을 줄여줍니다.
+          </p>
+          
+          <div class="flex flex-col gap-4 mt-8">
+            <div class="flex items-center gap-4">
+              <div class="w-3 h-3 rounded-full bg-timeblock-checkin shadow-sm"></div>
+              <div class="text-body-md text-ko font-semibold w-20">체크인</div>
+              <div class="text-body-sm text-text-secondary text-ko">오늘의 목표 나누기</div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-3 h-3 rounded-full bg-timeblock-focus shadow-sm"></div>
+              <div class="text-body-md text-ko font-semibold w-20">집중</div>
+              <div class="text-body-sm text-text-secondary text-ko">각자의 할 일에 몰입</div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-3 h-3 rounded-full bg-timeblock-break shadow-sm"></div>
+              <div class="text-body-md text-ko font-semibold w-20">휴식</div>
+              <div class="text-body-sm text-text-secondary text-ko">잠깐 숨 고르기</div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-3 h-3 rounded-full bg-timeblock-review shadow-sm"></div>
+              <div class="text-body-md text-ko font-semibold w-20">리뷰</div>
+              <div class="text-body-sm text-text-secondary text-ko">달성한 내용 회고하기</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-center">
+          <div class="card w-full max-w-[400px] border-border-default">
+            <div class="text-heading-sm mb-4">현재 세션 진행도</div>
+            <!-- Timeblock Bar -->
+            <div class="h-3 w-full flex rounded-full overflow-hidden bg-bg-muted border border-border-subtle">
+              <div class="bg-timeblock-checkin w-[10%]"></div>
+              <div class="bg-timeblock-focus w-[40%]"></div>
+              <div class="bg-timeblock-break w-[15%]"></div>
+              <div class="bg-timeblock-focus w-[25%] opacity-30"></div>
+              <div class="bg-timeblock-review w-[10%] opacity-30"></div>
+            </div>
+            <div class="flex justify-between mt-2">
+              <div class="text-label text-text-tertiary tabular-nums">00:00</div>
+              <div class="text-label text-brand-text font-bold tabular-nums">Focus 24:12</div>
+              <div class="text-label text-text-tertiary tabular-nums">50:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature 3: Milestones -->
+    <section class="py-16 pc:py-24 px-4 pc:px-8 bg-bg-surface border-t border-border-subtle text-center transition-colors duration-200">
+      <h2 class="text-heading-xl text-ko mb-4">작은 성취가 모여 큰 변화로</h2>
+      <p class="text-body-md text-text-secondary text-ko mb-12 max-w-[600px] mx-auto">
+        세션을 완료할 때마다 마일스톤이 쌓입니다. 
+        자신만의 속도로 차곡차곡 쌓아가는 기록을 통해 성취감을 느껴보세요.
+      </p>
+      
+      <div class="max-w-[800px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="card flex flex-col items-center justify-center p-8 border-border-default">
+          <div class="text-display tabular-nums text-text-primary mb-2">10</div>
+          <div class="text-body-md text-ko font-semibold text-text-secondary">작은 시작</div>
+        </div>
+        <div class="card flex flex-col items-center justify-center p-8 border-brand-default bg-brand-subtle">
+          <div class="text-display tabular-nums text-brand-text mb-2">50</div>
+          <div class="text-body-md text-brand-text font-semibold">꾸준한 걸음</div>
+        </div>
+        <div class="card flex flex-col items-center justify-center p-8 border-border-default">
+          <div class="text-display tabular-nums text-text-primary mb-2">100</div>
+          <div class="text-body-md text-ko font-semibold text-text-secondary">단단한 습관</div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Final CTA -->
+    <section class="py-20 pc:py-32 px-4 pc:px-8 text-center max-w-[800px] mx-auto">
+      <h2 class="text-heading-xl text-ko mb-6">지금 바로 함께할 누군가를 찾아보세요</h2>
+      <p class="text-body-lg text-text-secondary text-ko mb-10">
+        준비물이 완벽하지 않아도 괜찮습니다. 자리에 앉는 것부터가 훌륭한 시작입니다.
+      </p>
+      <button class="btn-primary h-[56px] px-10 text-body-lg font-bold shadow-md hover:shadow-lg">
+        무료로 시작하기
+      </button>
+    </section>
+  </main>
+
+  <footer class="bg-bg-surface border-t border-border-subtle py-12 px-4 pc:px-8 mt-auto transition-colors duration-200">
+    <div class="max-w-[1200px] mx-auto flex flex-col pc:flex-row justify-between items-center gap-6">
+      <div class="text-heading-md font-bold">Nevertheless</div>
+      <div class="text-body-sm text-text-tertiary text-ko">
+        © 2026 Nevertheless. All rights reserved. | 바디더블링 서비스
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const htmlElement = document.documentElement;
+
+    // Check system preference
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      htmlElement.classList.add('dark');
+      themeIcon.textContent = '🌙';
+    }
+
+    themeToggle.addEventListener('click', () => {
+      htmlElement.classList.toggle('dark');
+      if (htmlElement.classList.contains('dark')) {
+        themeIcon.textContent = '🌙';
+      } else {
+        themeIcon.textContent = '☀️';
+      }
+    });
+  </script>
+</body>
+</html>

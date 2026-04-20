@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Select / Dropdown - 웜 뉴트럴 디자인 시스템</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: {
+              page: '#f8f6f2',
+              surface: '#ffffff',
+              'surface-hover': '#efeeec',
+              subtle: '#f2efe9',
+            },
+            border: {
+              default: '#d3cec9',
+              strong: '#aaa49f',
+              focus: '#7b7671',
+              disable: '#efeeec',
+              subtle: '#ece9e4',
+            },
+            text: {
+              primary: '#141310',
+              secondary: '#302e27',
+              tertiary: '#6c6660',
+              disabled: '#938d87',
+              placeholder: '#aaa49f',
+            },
+            status: {
+              error: {
+                'border-strong': '#e03838',
+                text: '#b91818',
+              }
+            }
+          },
+          fontFamily: {
+            sans: ['Pretendard', 'system-ui', 'sans-serif'],
+          },
+          fontSize: {
+            'body-md': ['15px', '1.65'],
+            'body-sm': ['14px', '1.6'],
+          },
+          borderRadius: {
+            'lg': '8px',
+            'xl': '12px',
+          },
+          boxShadow: {
+            'md': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', sans-serif;
+      background-color: #f8f6f2; /* bg-page */
+      color: #141310; /* text-primary */
+      word-break: keep-all; /* text-ko */
+    }
+    .text-ko { word-break: keep-all; }
+  </style>
+</head>
+<body class="p-10">
+  <div class="max-w-2xl mx-auto space-y-12">
+    <div>
+      <h1 class="text-2xl font-bold mb-2">Select / Dropdown Components</h1>
+      <p class="text-text-secondary mb-8 text-ko">네버더레스 디자인 시스템이 적용된 셀렉트 컴포넌트의 6가지 상태입니다.</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-x-12 gap-y-10">
+      
+      <!-- 1. 기본 (Default) -->
+      <div>
+        <label class="block text-body-sm text-text-secondary mb-2 font-semibold">1. 기본 (Default)</label>
+        <div class="relative w-full">
+          <button type="button" class="w-full flex items-center justify-between px-4 py-[14px] rounded-lg border border-border-default bg-bg-surface transition-colors duration-150 ease-in-out cursor-pointer">
+            <span class="text-body-md text-text-placeholder text-ko">선택해주세요</span>
+            <svg class="w-5 h-5 text-text-tertiary transition-transform duration-150 ease-in-out" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. 호버 (Hover) -->
+      <div>
+        <label class="block text-body-sm text-text-secondary mb-2 font-semibold">2. 호버 (Hover)</label>
+        <div class="relative w-full">
+          <button type="button" class="w-full flex items-center justify-between px-4 py-[14px] rounded-lg border border-border-strong bg-bg-surface transition-colors duration-150 ease-in-out cursor-pointer">
+            <span class="text-body-md text-text-placeholder text-ko">선택해주세요</span>
+            <svg class="w-5 h-5 text-text-tertiary transition-transform duration-150 ease-in-out" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 열린버전 (Open) -->
+      <div>
+        <label class="block text-body-sm text-text-secondary mb-2 font-semibold">3. 열린버전 (Open)</label>
+        <div class="relative w-full">
+          <button type="button" class="w-full flex items-center justify-between px-4 py-[14px] rounded-lg border border-border-focus bg-bg-surface transition-colors duration-150 ease-in-out cursor-pointer">
+            <span class="text-body-md text-text-placeholder text-ko">선택해주세요</span>
+            <svg class="w-5 h-5 text-text-tertiary transition-transform duration-150 ease-in-out rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          
+          <div class="absolute z-10 w-full mt-2 bg-bg-surface border border-border-subtle rounded-xl shadow-md py-2">
+            <button class="w-full flex items-center px-4 py-2.5 text-body-md text-text-secondary hover:bg-bg-surface-hover text-ko transition-colors duration-150 ease-in-out">
+              포커스 세션 (50분)
+            </button>
+            <button class="w-full flex items-center px-4 py-2.5 text-body-md text-text-primary bg-bg-subtle font-semibold text-ko transition-colors duration-150 ease-in-out">
+              루틴 세션 (25분)
+            </button>
+            <button class="w-full flex items-center px-4 py-2.5 text-body-md text-text-secondary hover:bg-bg-surface-hover text-ko transition-colors duration-150 ease-in-out">
+              자유 세션
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 선택됨 (Selected) -->
+      <div>
+        <label class="block text-body-sm text-text-secondary mb-2 font-semibold">4. 선택됨 (Selected)</label>
+        <div class="relative w-full">
+          <button type="button" class="w-full flex items-center justify-between px-4 py-[14px] rounded-lg border border-border-default bg-bg-surface transition-colors duration-150 ease-in-out cursor-pointer hover:border-border-strong">
+            <span class="text-body-md text-text-primary text-ko">루틴 세션 (25분)</span>
+            <svg class="w-5 h-5 text-text-tertiary transition-transform duration-150 ease-in-out" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5. 비활성화 (Disabled) -->
+      <div>
+        <label class="block text-body-sm text-text-secondary mb-2 font-semibold">5. 비활성화 (Disabled)</label>
+        <div class="relative w-full">
+          <button type="button" disabled class="w-full flex items-center justify-between px-4 py-[14px] rounded-lg border border-border-disable bg-bg-subtle transition-colors duration-150 ease-in-out cursor-not-allowed">
+            <span class="text-body-md text-text-disabled text-ko">선택불가</span>
+            <svg class="w-5 h-5 text-text-disabled transition-transform duration-150 ease-in-out" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. 오류버전 (Error) -->
+      <div>
+        <label class="block text-body-sm text-text-secondary mb-2 font-semibold">6. 오류버전 (Error)</label>
+        <div class="relative w-full">
+          <button type="button" class="w-full flex items-center justify-between px-4 py-[14px] rounded-lg border border-status-error-border-strong bg-bg-surface transition-colors duration-150 ease-in-out cursor-pointer">
+            <span class="text-body-md text-text-placeholder text-ko">필수 선택 항목입니다</span>
+            <svg class="w-5 h-5 text-text-tertiary transition-transform duration-150 ease-in-out" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <p class="mt-1.5 text-body-sm text-status-error-text text-ko px-1">옵션을 하나 이상 선택해주세요.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>

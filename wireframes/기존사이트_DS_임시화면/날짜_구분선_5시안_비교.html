@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>날짜 구분선 5시안 비교</title>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --surface: #ffffff;
+      --line: #e9ecef;
+      --line-strong: #d5dbe3;
+      --text-main: #212529;
+      --text-sub: #6c757d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg-page);
+      font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+      color: var(--text-main);
+    }
+    .page { max-width: 1080px; margin: 0 auto; display: grid; gap: 14px; }
+    .title-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    h1 { margin: 0; font-size: 24px; }
+    .sub { margin: 8px 0 0; font-size: 14px; color: var(--text-sub); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 15px; }
+    .card p { margin: 0 0 12px; font-size: 12px; color: var(--text-sub); }
+
+    .mock-session {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    /* v1 */
+    .divider-v1 { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+    .divider-v1::before, .divider-v1::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+    .divider-v1 span { font-size: 13px; color: var(--text-sub); padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
+
+    /* v2 */
+    .divider-v2 {
+      margin: 12px 0;
+      border-left: 3px solid #adb5bd;
+      padding: 4px 0 4px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    /* v3 */
+    .divider-v3 {
+      margin: 12px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .divider-v3::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #adb5bd;
+    }
+
+    /* v4 */
+    .divider-v4 {
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .divider-v4 .date { font-weight: 700; color: #495057; }
+    .divider-v4 .line { flex: 1; height: 1px; background: linear-gradient(to right, #e9ecef, #ced4da); }
+
+    /* v5 */
+    .divider-v5 {
+      margin: 12px 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #495057;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      padding-top: 8px;
+      border-top: 1px dashed #ced4da;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      body { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="title-card">
+      <h1>날짜 구분선 5시안</h1>
+      <p class="sub">오늘 구간 이후, 다음 날짜 시작 지점에서만 보인다고 가정한 비교 화면입니다.</p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>시안 1. 중앙 Pill + 양쪽 라인</h2>
+        <p>지금 적용안과 유사, 가장 무난한 균형형.</p>
+        <div class="mock-session">🌿 1시간 몰입 세션 · 23:00 - 24:00</div>
+        <div class="divider-v1"><span>4/16(목)</span></div>
+        <div class="mock-session">📓 1시간 모닝페이지 세션 · 00:30 - 01:30</div>
+      </article>
+
+      <article class="card">
+        <h2>시안 2. 좌측 포인트 바</h2>
+        <p>카드 그룹 섹션 헤더처럼 읽히는 구조.</p>
+        <div class="mock-session">🌿 1시간 몰입 세션 · 23:00 - 24:00</div>
+        <div class="divider-v2">4/16(목)</div>
+        <div class="mock-session">📓 1시간 모닝페이지 세션 · 00:30 - 01:30</div>
+      </article>
+
+      <article class="card">
+        <h2>시안 3. 도트 + 텍스트</h2>
+        <p>가장 미니멀, 리스트 흐름을 거의 방해하지 않음.</p>
+        <div class="mock-session">🌿 1시간 몰입 세션 · 23:00 - 24:00</div>
+        <div class="divider-v3">4/16(목)</div>
+        <div class="mock-session">📓 1시간 모닝페이지 세션 · 00:30 - 01:30</div>
+      </article>
+
+      <article class="card">
+        <h2>시안 4. 라벨 + 진행 라인</h2>
+        <p>정보 구조가 또렷하고 시간 흐름 느낌이 강함.</p>
+        <div class="mock-session">🌿 1시간 몰입 세션 · 23:00 - 24:00</div>
+        <div class="divider-v4"><span class="date">4/16(목)</span><span class="line"></span></div>
+        <div class="mock-session">📓 1시간 모닝페이지 세션 · 00:30 - 01:30</div>
+      </article>
+
+      <article class="card" style="grid-column: 1 / -1;">
+        <h2>시안 5. 상단 점선 + 소문자 라벨형</h2>
+        <p>텍스트 중심 UI에 어울리는 미니멀 구분.</p>
+        <div class="mock-session">🌿 1시간 몰입 세션 · 23:00 - 24:00</div>
+        <div class="divider-v5">4/16(목)</div>
+        <div class="mock-session">📓 1시간 모닝페이지 세션 · 00:30 - 01:30</div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

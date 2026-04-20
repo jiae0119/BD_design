@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nevertheless DS Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: {
+              page: 'var(--color-bg-page)',
+              surface: 'var(--color-bg-surface)',
+              'surface-hover': 'var(--color-bg-surface-hover)',
+              subtle: 'var(--color-bg-subtle)',
+              'subtle-hover': 'var(--color-bg-subtle-hover)',
+              muted: 'var(--color-bg-muted)',
+              'muted-hover': 'var(--color-bg-muted-hover)',
+              strong: 'var(--color-bg-strong)',
+              'strong-hover': 'var(--color-bg-strong-hover)',
+              inverse: 'var(--color-bg-inverse)',
+            },
+            text: {
+              primary: 'var(--color-text-primary)',
+              secondary: 'var(--color-text-secondary)',
+              tertiary: 'var(--color-text-tertiary)',
+              quaternary: 'var(--color-text-quaternary)',
+              disabled: 'var(--color-text-disabled)',
+              placeholder: 'var(--color-text-placeholder)',
+              inverse: 'var(--color-text-inverse)',
+              'on-brand': 'var(--color-text-on-brand)',
+              'on-live': 'var(--color-text-on-live)',
+              link: 'var(--color-text-link)',
+            },
+            border: {
+              subtle: 'var(--color-border-subtle)',
+              default: 'var(--color-border-default)',
+              emphasis: 'var(--color-border-emphasis)',
+              strong: 'var(--color-border-strong)',
+              focus: 'var(--color-border-focus)',
+              disable: 'var(--color-border-disable)',
+              inverse: 'var(--color-border-inverse)',
+            },
+            brand: {
+              default: 'var(--color-brand-default)',
+              hover: 'var(--color-brand-hover)',
+              active: 'var(--color-brand-active)',
+              text: 'var(--color-brand-text)',
+              subtle: 'var(--color-brand-subtle)',
+            },
+            status: {
+              success: { bg: 'var(--color-status-success-bg)', border: 'var(--color-status-success-border)', solid: 'var(--color-status-success-solid)', text: 'var(--color-status-success-text)' },
+              info: { bg: 'var(--color-status-info-bg)', border: 'var(--color-status-info-border)', solid: 'var(--color-status-info-solid)', text: 'var(--color-status-info-text)' },
+              warning: { bg: 'var(--color-status-warning-bg)', border: 'var(--color-status-warning-border)', solid: 'var(--color-status-warning-solid)', text: 'var(--color-status-warning-text)' },
+              error: { bg: 'var(--color-status-error-bg)', border: 'var(--color-status-error-border)', solid: 'var(--color-status-error-solid)', text: 'var(--color-status-error-text)' }
+            },
+            timeblock: { focus: 'var(--color-timeblock-focus)', break: 'var(--color-timeblock-break)', checkin: 'var(--color-timeblock-checkin)', review: 'var(--color-timeblock-review)' },
+            video: {
+              bg: '#0b0a0aff',
+              'bar-bg': '#0d0c0bd9',
+              'ctrl-bg': '#ffffff1f',
+              'ctrl-mute-bg': '#d52929cc',
+              'nameplate-bg': '#0d0c0b8c',
+              'speaking-ring': '#5ab771ff',
+            }
+          },
+          fontFamily: { sans: ['"Pretendard Variable"', 'system-ui', 'sans-serif'] },
+          boxShadow: {
+            none: 'none',
+            sm: 'var(--shadow-sm)',
+            md: 'var(--shadow-md)',
+            lg: 'var(--shadow-lg)',
+            xl: 'var(--shadow-xl)',
+          },
+          screens: { 'pc': '1000px' }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer base {
+      :root {
+        --color-bg-page: #f8f6f2;
+        --color-bg-surface: #ffffff;
+        --color-bg-surface-hover: #fbfaf7;
+        --color-bg-subtle: #fbfaf7;
+        --color-bg-subtle-hover: #f2efe9;
+        --color-bg-muted: #f2efe9;
+        --color-bg-muted-hover: #e4e0d9;
+        --color-bg-strong: #ece8e2;
+        --color-bg-strong-hover: #d9d2ca;
+        --color-bg-inverse: #0c0a09;
+
+        --color-text-primary: #141310;
+        --color-text-secondary: #302e27;
+        --color-text-tertiary: #6c685f;
+        --color-text-quaternary: #868279;
+        --color-text-disabled: #9f9b91;
+        --color-text-placeholder: #bab6ad;
+        --color-text-inverse: #ffffff;
+        --color-text-on-brand: #141310;
+        --color-text-on-live: #ffffff;
+        --color-text-link: #004986;
+
+        --color-border-subtle: #ece9e4;
+        --color-border-default: #d8d4ce;
+        --color-border-emphasis: #cbc7be;
+        --color-border-strong: #bab6ad;
+        --color-border-focus: #9f9b91;
+        --color-border-disable: #ece9e4;
+        --color-border-inverse: #fbfaf7;
+
+        --color-brand-default: #ffc800;
+        --color-brand-hover: #ebab00;
+        --color-brand-active: #ce9200;
+        --color-brand-text: #a66d00;
+        --color-brand-subtle: #fff6c6;
+
+        --color-status-success-bg: #f8fff9; --color-status-success-border: #a9eab8; --color-status-success-solid: #17ae38; --color-status-success-text: #16872e;
+        --color-status-info-bg: #e5f6fe; --color-status-info-border: #a9d9ee; --color-status-info-solid: #077fd5; --color-status-info-text: #04579c;
+        --color-status-warning-bg: #fffbea; --color-status-warning-border: #fff0c0; --color-status-warning-solid: #a86200; --color-status-warning-text: #8a5200;
+        --color-status-error-bg: #fff0f0; --color-status-error-border: #ffc0be; --color-status-error-solid: #e8403e; --color-status-error-text: #e8403e;
+
+        --color-timeblock-focus: #a9d9ee;
+        --color-timeblock-break: #ffb17a;
+        --color-timeblock-checkin: #7bdd90;
+        --color-timeblock-review: #d5b2f6;
+
+        --shadow-sm: 0 1px 3px rgba(21, 14, 7, 0.08);
+        --shadow-md: 0 2px 10px rgba(21, 14, 7, 0.12);
+        --shadow-lg: 0 8px 32px rgba(21, 14, 7, 0.16);
+        --shadow-xl: 0 16px 48px rgba(21, 14, 7, 0.22);
+      }
+
+      .dark {
+        --color-bg-page: #0c0a09;
+        --color-bg-surface: #221f19;
+        --color-bg-surface-hover: #383329;
+        --color-bg-subtle: #383329;
+        --color-bg-subtle-hover: #494237;
+        --color-bg-muted: #494237;
+        --color-bg-muted-hover: #6b6359;
+        --color-bg-strong: #5a5247;
+        --color-bg-strong-hover: #7b7369;
+        --color-bg-inverse: #f8f6f2;
+
+        --color-text-primary: #f4f3f0;
+        --color-text-secondary: #e2dfd8;
+        --color-text-tertiary: #d8d4ce;
+        --color-text-quaternary: #bab6ad;
+        --color-text-disabled: #9f9b91;
+        --color-text-placeholder: #868279;
+        --color-text-inverse: #141310;
+        --color-text-on-brand: #0c0a09;
+        --color-text-on-live: #fbfaf7;
+        --color-text-link: #8bcef0;
+
+        --color-border-subtle: #302e27;
+        --color-border-default: #444239;
+        --color-border-emphasis: #545149;
+        --color-border-strong: #6c685f;
+        --color-border-focus: #f4f3f0;
+        --color-border-disable: #141310;
+        --color-border-inverse: #0c0a09;
+
+        --color-brand-default: #ffbe00;
+        --color-brand-hover: #ffd256;
+        --color-brand-active: #ffdd70;
+        --color-brand-text: #ffec83;
+        --color-brand-subtle: #442a08;
+
+        --color-status-success-bg: #02280a; --color-status-success-border: #084a16; --color-status-success-solid: #16872e; --color-status-success-text: #a9eab8;
+        --color-status-info-bg: #002345; --color-status-info-border: #00345e; --color-status-info-solid: #099be4; --color-status-info-text: #8bcef0;
+        --color-status-warning-bg: #141310; --color-status-warning-border: #8a5200; --color-status-warning-solid: #a86200; --color-status-warning-text: #ffd97a;
+        --color-status-error-bg: #310b08; --color-status-error-border: #961718; --color-status-error-solid: #bf1c1c; --color-status-error-text: #ffa094;
+
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30);
+        --shadow-md: 0 2px 10px rgba(0, 0, 0, 0.40);
+        --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.50);
+        --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.60);
+      }
+    }
+    
+    @layer utilities {
+      .text-display { @apply text-[38px] pc:text-[52px] font-extrabold leading-[1.2] tracking-[-2.8%] pc:tracking-[-3%]; }
+      .text-heading-xl { @apply text-[24px] pc:text-[32px] font-bold leading-[1.35] tracking-[-2.3%] pc:tracking-[-2.5%]; }
+      .text-heading-lg { @apply text-[20px] pc:text-[24px] font-bold leading-[1.35] tracking-[-1.2%] pc:tracking-[-2.3%]; }
+      .text-heading-md { @apply text-[18px] pc:text-[20px] font-semibold leading-[1.4] tracking-normal pc:tracking-[-1.2%]; }
+      .text-heading-sm { @apply text-[16px] pc:text-[18px] font-semibold leading-[1.4] tracking-[-0.6px] pc:tracking-normal; }
+      .text-body-lg { @apply text-[15px] pc:text-[16px] font-medium leading-[1.65] tracking-[1.0%] pc:tracking-[-0.6px]; }
+      .text-body-md { @apply text-[14px] pc:text-[15px] font-medium leading-[1.65] tracking-[1.3%] pc:tracking-[1.0%]; }
+      .text-body-sm { @apply text-[13px] pc:text-[14px] font-medium leading-[1.6] tracking-[1.8%] pc:tracking-[1.3%]; }
+      .text-label { @apply text-[12px] font-medium leading-[1.5] tracking-[2.3%]; }
+      .text-caption { @apply text-[11px] font-medium leading-[1.45] tracking-[2.0%] pc:tracking-[1.0%]; }
+      
+      .text-ko { word-break: keep-all; }
+      
+      /* Buttons */
+      .btn-primary { @apply bg-bg-inverse text-text-inverse transition-colors duration-150 ease-in-out; }
+      .btn-secondary { @apply bg-bg-surface text-text-primary border border-border-default transition-all duration-150 ease-in-out; }
+      .btn-brand { @apply bg-brand-default text-text-on-brand transition-colors duration-150 ease-in-out hover:bg-brand-hover active:bg-brand-active; }
+      .btn-live { @apply bg-status-success-solid text-text-on-live transition-colors duration-150 ease-in-out hover:opacity-90; }
+      .btn-danger-line { @apply bg-transparent text-status-error-solid border border-status-error-solid transition-colors duration-150 ease-in-out hover:bg-status-error-bg; }
+      .btn-danger-fill { @apply bg-status-error-solid text-white transition-colors duration-150 ease-in-out hover:opacity-90; }
+      .btn-ghost { @apply bg-transparent text-text-primary transition-colors duration-150 ease-in-out hover:bg-bg-subtle-hover; }
+
+      /* Button Sizes */
+      .btn-xl { @apply h-[56px] px-[24px] text-body-lg font-semibold rounded-lg; }
+      .btn-lg { @apply h-[48px] px-[20px] text-body-md font-semibold min-w-[120px] rounded-lg; }
+      .btn-md { @apply h-[40px] px-[16px] text-body-sm font-semibold min-w-[80px] rounded-lg; }
+      .btn-sm { @apply h-[32px] px-[12px] text-label font-medium min-w-[60px] rounded-lg; }
+    }
+  </style>
+</head>
+<body class="bg-bg-page text-text-primary font-sans antialiased">
+  <header class="bg-bg-surface border-b border-border-subtle p-6 flex justify-between items-center sticky top-0 z-50">
+    <div>
+      <h1 class="text-heading-xl text-ko">Nevertheless Design System</h1>
+      <p class="text-body-sm text-text-secondary mt-2">v2.0 Dashboard - Color, Typography, Components</p>
+    </div>
+    <button onclick="document.documentElement.classList.toggle('dark')" class="btn-secondary btn-md rounded-full shadow-sm hover:shadow-md">
+      다크모드 토글
+    </button>
+  </header>
+
+  <main class="p-8 max-w-[1200px] mx-auto flex flex-col gap-16">
+
+    <!-- 1. Color Palette & Semantic -->
+    <section>
+      <h2 class="text-heading-lg mb-6 border-b border-border-subtle pb-2">1. Color System</h2>
+      
+      <div class="mb-8">
+        <h3 class="text-heading-md mb-4">Brand Colors</h3>
+        <div class="grid grid-cols-5 gap-4">
+          <div class="bg-brand-default h-24 rounded-lg flex items-end p-3 font-bold text-text-on-brand shadow-sm">brand-default</div>
+          <div class="bg-brand-hover h-24 rounded-lg flex items-end p-3 font-bold text-text-on-brand shadow-sm">brand-hover</div>
+          <div class="bg-brand-active h-24 rounded-lg flex items-end p-3 font-bold text-white shadow-sm">brand-active</div>
+          <div class="bg-brand-text h-24 rounded-lg flex items-end p-3 font-bold text-white shadow-sm">brand-text</div>
+          <div class="bg-brand-subtle h-24 rounded-lg flex items-end p-3 font-bold text-brand-text shadow-sm border border-brand-default/20">brand-subtle</div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <h3 class="text-heading-md mb-4">Backgrounds</h3>
+        <div class="grid grid-cols-5 gap-4">
+          <div class="bg-bg-page border border-border-subtle h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold">bg-page</div>
+          <div class="bg-bg-surface border border-border-subtle h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold">bg-surface</div>
+          <div class="bg-bg-surface-hover border border-border-subtle h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold">bg-surface-hover</div>
+          <div class="bg-bg-subtle border border-border-subtle h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold">bg-subtle</div>
+          <div class="bg-bg-muted border border-border-subtle h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold">bg-muted</div>
+          <div class="bg-bg-strong border border-border-subtle h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold">bg-strong</div>
+          <div class="bg-bg-inverse h-24 rounded-lg flex items-end p-3 text-body-sm font-semibold text-text-inverse">bg-inverse</div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <h3 class="text-heading-md mb-4">Text & Borders</h3>
+        <div class="grid grid-cols-2 gap-8">
+          <div class="bg-bg-surface p-6 rounded-xl border border-border-subtle flex flex-col gap-3">
+            <div class="text-text-primary text-body-lg font-bold">text-primary (Neutral 800)</div>
+            <div class="text-text-secondary text-body-md">text-secondary (Neutral 700)</div>
+            <div class="text-text-tertiary text-body-sm">text-tertiary (Neutral 500)</div>
+            <div class="text-text-quaternary text-caption">text-quaternary (Neutral 400)</div>
+            <div class="text-text-disabled text-caption">text-disabled</div>
+            <div class="text-text-link text-body-md underline">text-link</div>
+          </div>
+          <div class="bg-bg-surface p-6 rounded-xl border border-border-subtle flex flex-col gap-4">
+            <div class="border border-border-subtle p-3 rounded-lg text-body-sm text-text-tertiary text-center">border-subtle</div>
+            <div class="border border-border-default p-3 rounded-lg text-body-sm text-text-secondary text-center">border-default</div>
+            <div class="border border-border-emphasis p-3 rounded-lg text-body-sm text-text-primary text-center">border-emphasis</div>
+            <div class="border border-border-strong p-3 rounded-lg text-body-sm text-text-primary font-bold text-center">border-strong</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <h3 class="text-heading-md mb-4">Status & Functional Colors</h3>
+        <div class="grid grid-cols-4 gap-4">
+          <!-- Success -->
+          <div class="flex flex-col gap-2">
+            <div class="bg-status-success-bg border border-status-success-border text-status-success-text p-3 rounded-lg text-center font-bold">Success / Live</div>
+            <div class="bg-status-success-solid text-white p-3 rounded-lg text-center font-bold">Solid</div>
+          </div>
+          <!-- Info -->
+          <div class="flex flex-col gap-2">
+            <div class="bg-status-info-bg border border-status-info-border text-status-info-text p-3 rounded-lg text-center font-bold">Info / Focus</div>
+            <div class="bg-status-info-solid text-white p-3 rounded-lg text-center font-bold">Solid</div>
+          </div>
+          <!-- Warning -->
+          <div class="flex flex-col gap-2">
+            <div class="bg-status-warning-bg border border-status-warning-border text-status-warning-text p-3 rounded-lg text-center font-bold">Warning / Host</div>
+            <div class="bg-status-warning-solid text-white p-3 rounded-lg text-center font-bold">Solid</div>
+          </div>
+          <!-- Error -->
+          <div class="flex flex-col gap-2">
+            <div class="bg-status-error-bg border border-status-error-border text-status-error-text p-3 rounded-lg text-center font-bold">Error / Closing</div>
+            <div class="bg-status-error-solid text-white p-3 rounded-lg text-center font-bold">Solid</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <h3 class="text-heading-md mb-4">Timeblock Colors</h3>
+        <div class="flex h-8 rounded-full overflow-hidden w-full max-w-[600px] border border-border-subtle shadow-sm">
+          <div class="bg-timeblock-checkin w-1/5 flex items-center justify-center text-[10px] font-bold text-white shadow-inner">Check-in</div>
+          <div class="bg-timeblock-focus w-2/5 flex items-center justify-center text-[10px] font-bold text-white shadow-inner">Focus</div>
+          <div class="bg-timeblock-break w-1/5 flex items-center justify-center text-[10px] font-bold text-white shadow-inner">Break</div>
+          <div class="bg-timeblock-review w-1/5 flex items-center justify-center text-[10px] font-bold text-white shadow-inner">Review</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Typography -->
+    <section>
+      <h2 class="text-heading-lg mb-6 border-b border-border-subtle pb-2">2. Typography</h2>
+      <div class="bg-bg-surface p-8 rounded-xl border border-border-subtle flex flex-col gap-6">
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Display</div>
+          <div class="text-display tabular-nums">08:42</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Heading XL</div>
+          <div class="text-heading-xl text-ko">혼자서는 안 되지만, 같이 있으면 할 수 있어</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Heading LG</div>
+          <div class="text-heading-lg text-ko">섹션 제목이 들어갑니다</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Heading MD</div>
+          <div class="text-heading-md text-ko">카드 제목 또는 서브 타이틀</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Heading SM</div>
+          <div class="text-heading-sm text-ko">작은 블록 제목</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Body LG</div>
+          <div class="text-body-lg text-ko">조금 큰 본문입니다. 강조할 때 쓰입니다.</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Body MD</div>
+          <div class="text-body-md text-ko">가장 기본이 되는 본문 텍스트입니다. 편안하게 읽히도록 자간이 양수입니다.</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Body SM</div>
+          <div class="text-body-sm text-ko text-text-secondary">보조 설명이나 짧은 안내 문구에 쓰입니다.</div>
+        </div>
+        <div class="flex items-baseline gap-4 border-b border-border-subtle pb-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Label</div>
+          <div class="text-label text-ko">배지 라벨</div>
+        </div>
+        <div class="flex items-baseline gap-4">
+          <div class="w-32 text-text-tertiary text-body-sm">Caption</div>
+          <div class="text-caption text-text-quaternary text-ko">최하위 메타데이터</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. UI Components -->
+    <section>
+      <h2 class="text-heading-lg mb-6 border-b border-border-subtle pb-2">3. Components</h2>
+      
+      <!-- Buttons -->
+      <div class="mb-10">
+        <h3 class="text-heading-md mb-4">Buttons (Variants & Sizes)</h3>
+        <div class="flex flex-col gap-6 bg-bg-surface p-8 rounded-xl border border-border-subtle">
+          <div class="flex flex-wrap items-center gap-4">
+            <button class="btn-primary btn-lg hover:bg-bg-inverse/90">Primary</button>
+            <button class="btn-secondary btn-lg hover:bg-bg-surface-hover">Secondary</button>
+            <button class="btn-brand btn-lg">Brand CTA</button>
+            <button class="btn-live btn-lg text-ko">● Live 입판</button>
+            <button class="btn-danger-line btn-lg">Danger Line</button>
+            <button class="btn-danger-fill btn-lg">Danger Fill</button>
+            <button class="btn-ghost btn-lg">Ghost</button>
+          </div>
+          <div class="flex flex-wrap items-end gap-4 border-t border-border-subtle pt-6">
+            <button class="btn-brand btn-xl">Size XL (56px)</button>
+            <button class="btn-brand btn-lg">Size LG (48px)</button>
+            <button class="btn-brand btn-md">Size MD (40px)</button>
+            <button class="btn-brand btn-sm">Size SM (32px)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="mb-10">
+        <h3 class="text-heading-md mb-4">Badges (Pill, Outlined, Solid)</h3>
+        <div class="bg-bg-surface p-8 rounded-xl border border-border-subtle flex flex-wrap gap-4">
+          <!-- Pill -->
+          <div class="bg-status-success-bg text-status-success-text text-label rounded-full px-3 py-1 font-semibold flex items-center gap-1">
+            <span class="w-1.5 h-1.5 bg-status-success-solid rounded-full animate-pulse"></span> Live
+          </div>
+          <div class="bg-status-warning-bg text-status-warning-text text-label rounded-full px-3 py-1 font-semibold">Host</div>
+          <div class="bg-status-info-bg text-status-info-text text-label rounded-full px-3 py-1 font-semibold">First</div>
+          
+          <!-- Outlined -->
+          <div class="border border-status-error-border text-status-error-text text-label rounded-full px-3 py-1 font-semibold">Closing</div>
+          <div class="border border-border-default text-text-secondary text-label rounded-full px-3 py-1 font-semibold">Neutral</div>
+          
+          <!-- Solid -->
+          <div class="bg-bg-inverse text-white text-label rounded-full px-3 py-1 font-semibold">Solid Badge</div>
+        </div>
+      </div>
+
+      <!-- Cards & Elevations -->
+      <div class="mb-10">
+        <h3 class="text-heading-md mb-4">Cards & Elevation (Shadows)</h3>
+        <div class="grid grid-cols-1 pc:grid-cols-4 gap-6">
+          <div class="bg-bg-page border border-border-subtle p-6 rounded-xl shadow-none text-center flex flex-col justify-center h-40">
+            <div class="font-bold text-body-md">Level 0</div>
+            <div class="text-caption text-text-secondary mt-1">shadow-none</div>
+          </div>
+          <div class="bg-bg-surface border border-border-subtle p-6 rounded-xl shadow-sm text-center flex flex-col justify-center h-40">
+            <div class="font-bold text-body-md">Level 1</div>
+            <div class="text-caption text-text-secondary mt-1">shadow-sm<br>(토글, 칩)</div>
+          </div>
+          <div class="bg-bg-surface border border-border-subtle p-6 rounded-xl shadow-md text-center flex flex-col justify-center h-40 cursor-pointer transition-shadow duration-150 ease-in-out hover:shadow-lg">
+            <div class="font-bold text-body-md">Level 2 (Hover)</div>
+            <div class="text-caption text-text-secondary mt-1">shadow-md<br>(카드 Hover)</div>
+          </div>
+          <div class="bg-bg-surface border border-border-subtle p-6 rounded-2xl shadow-lg text-center flex flex-col justify-center h-40 relative">
+            <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-default text-text-on-brand text-caption px-2 py-0.5 rounded-full font-bold">rounded-2xl</div>
+            <div class="font-bold text-body-md">Level 3</div>
+            <div class="text-caption text-text-secondary mt-1">shadow-lg<br>(모달, 바텀시트)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Room Overlay Colors -->
+      <div class="mb-10">
+        <h3 class="text-heading-md mb-4">Video Room Overlays</h3>
+        <div class="p-8 rounded-xl relative overflow-hidden" style="background: url('https://picsum.photos/seed/picsum/800/400') center/cover;">
+          <div class="absolute inset-0" style="background-color: var(--color-video-bg);"></div>
+          
+          <div class="relative z-10 flex flex-col items-center gap-6">
+            <div class="flex gap-4">
+              <div class="relative w-40 h-32 rounded-xl overflow-hidden ring-2 ring-offset-2 ring-offset-[#0b0a0a]" style="background: url('https://picsum.photos/seed/face1/200/200') center/cover; --tw-ring-color: var(--color-video-speaking-ring);">
+                <div class="absolute bottom-2 left-2 text-white text-[11px] px-2 py-0.5 rounded-md flex items-center gap-1.5 backdrop-blur-md" style="background-color: var(--color-video-nameplate-bg);">
+                  <span class="w-1.5 h-1.5 bg-green-400 rounded-full"></span> 사용자 1
+                </div>
+                <div class="absolute top-2 right-2 w-6 h-6 rounded-full flex items-center justify-center text-xs backdrop-blur-md text-white" style="background-color: var(--color-video-ctrl-mute-bg);">🔇</div>
+              </div>
+              <div class="relative w-40 h-32 rounded-xl overflow-hidden" style="background: url('https://picsum.photos/seed/face2/200/200') center/cover;">
+                <div class="absolute bottom-2 left-2 text-white text-[11px] px-2 py-0.5 rounded-md backdrop-blur-md" style="background-color: var(--color-video-nameplate-bg);">
+                  사용자 2
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full max-w-md h-14 rounded-xl flex items-center justify-center gap-3 backdrop-blur-lg border border-white/10" style="background-color: var(--color-video-bar-bg);">
+              <button class="w-10 h-10 rounded-lg flex items-center justify-center text-white text-lg transition-colors" style="background-color: var(--color-video-ctrl-bg); hover:background-color: rgba(255,255,255,0.2);">🎤</button>
+              <button class="w-10 h-10 rounded-lg flex items-center justify-center text-white text-lg transition-colors" style="background-color: var(--color-video-ctrl-bg);">📷</button>
+              <button class="px-4 h-10 rounded-lg flex items-center justify-center text-white text-sm font-bold bg-red-600 hover:bg-red-700 ml-4 transition-colors">나가기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</body>
+</html>

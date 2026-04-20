@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세션 생성 플로우 예시</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --text-main: #212529;
+    --text-sub: #495057;
+    --text-muted: #868e96;
+    --border: #e9ecef;
+    --primary: #111827;
+    --checkin: #69db7c;
+    --focus: #4dabf7;
+    --break: #ffd43b;
+    --review: #b197fc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    padding: 28px 18px 40px;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .title {
+    font-size: 24px;
+    font-weight: 800;
+    margin: 0 0 10px;
+  }
+  .desc {
+    margin: 0 0 22px;
+    color: var(--text-sub);
+    line-height: 1.55;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 16px;
+    align-items: start;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .step-title {
+    margin: 0 0 14px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-sub);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.selected {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+  }
+  .chip.locked {
+    cursor: default;
+    opacity: .55;
+  }
+  .inline-note {
+    background: #f8f9fa;
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .timeline-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .bar {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #edf1f5;
+    margin-bottom: 10px;
+  }
+  .seg { height: 100%; }
+  .legend {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 7px;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+  .legend .left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .total {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+  .name {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="title">세션 생성 플로우 예시 (신규 기획안)</h1>
+    <p class="desc">몰입(기본)은 자유 설정, 그 외 테마는 프리셋 시간표/구조/모드를 고정하는 예시입니다. 오른쪽 패널은 선택 즉시 타임라인을 보여줍니다.</p>
+
+    <section class="grid">
+      <div class="card">
+        <h2 class="step-title">세션을 어떻게 구성할까요?</h2>
+
+        <div class="field">
+          <label class="label">테마</label>
+          <div class="chip-row" id="themeRow"></div>
+        </div>
+
+        <div class="field">
+          <label class="label">세션 시간</label>
+          <div class="chip-row" id="durationRow"></div>
+        </div>
+
+        <div class="field">
+          <label class="label">구조</label>
+          <div class="chip-row" id="structureRow"></div>
+        </div>
+
+        <div class="field">
+          <label class="label">세션 모드</label>
+          <div class="chip-row" id="modeRow"></div>
+        </div>
+
+        <div class="inline-note" id="ruleHint"></div>
+      </div>
+
+      <aside class="card">
+        <h3 class="timeline-title">실시간 구성 프리뷰</h3>
+        <div class="bar" id="timelineBar"></div>
+        <ul class="legend" id="timelineList"></ul>
+        <div class="total" id="totalText"></div>
+        <div class="name" id="sessionName">세션 이름 미리보기</div>
+      </aside>
+    </section>
+  </main>
+
+<script>
+  const themeMeta = {
+    focus: { label: "몰입", emoji: "🌿" },
+    morning_page: { label: "모닝페이지", emoji: "📓" },
+    morning_routine: { label: "모닝루틴", emoji: "🌅" },
+    daily_review: { label: "하루 회고", emoji: "🌙" },
+    reading: { label: "독서", emoji: "📚" },
+    housework: { label: "집안일", emoji: "🧹" }
+  };
+
+  const durationLabels = { 30: "30분", 60: "1시간", 90: "90분", 120: "2시간", 180: "3시간" };
+  const segmentColor = { checkin: "var(--checkin)", focus: "var(--focus)", break: "var(--break)", review: "var(--review)" };
+  const segmentLabel = { checkin: "체크인/소개", focus: "메인 활동", break: "휴식", review: "회고/공유" };
+
+  const presets = {
+    morning_page: {
+      allowedDurations: [30],
+      structure: "classic",
+      mode: "video",
+      schedules: { 30: [{ type: "checkin", minutes: 2, text: "세션 소개" }, { type: "focus", minutes: 25, text: "모닝페이지 작성" }, { type: "review", minutes: 3, text: "회고 및 공유" }] }
+    },
+    morning_routine: {
+      allowedDurations: [60],
+      structure: "classic",
+      mode: "video",
+      schedules: { 60: [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 50, text: "모닝 루틴" }, { type: "review", minutes: 5, text: "회고 및 축하" }] }
+    },
+    daily_review: {
+      allowedDurations: [30],
+      structure: "classic",
+      mode: "video",
+      schedules: { 30: [{ type: "checkin", minutes: 2, text: "세션 소개" }, { type: "focus", minutes: 25, text: "하루 회고" }, { type: "review", minutes: 3, text: "회고 및 공유" }] }
+    },
+    reading: {
+      allowedDurations: [60, 90, 120],
+      structure: "classic",
+      mode: "video",
+      schedules: {
+        60: [{ type: "checkin", minutes: 5, text: "독서 목표 공유" }, { type: "focus", minutes: 50, text: "독서" }, { type: "review", minutes: 5, text: "회고 및 공유" }],
+        90: [{ type: "checkin", minutes: 5, text: "독서 목표 공유" }, { type: "focus", minutes: 40, text: "독서" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 35, text: "독서" }, { type: "review", minutes: 5, text: "회고 및 공유" }],
+        120: [{ type: "checkin", minutes: 5, text: "독서 목표 공유" }, { type: "focus", minutes: 50, text: "독서" }, { type: "break", minutes: 10, text: "휴식" }, { type: "focus", minutes: 50, text: "독서" }, { type: "review", minutes: 5, text: "회고 및 공유" }]
+      }
+    },
+    housework: {
+      allowedDurations: [60, 90, 120],
+      structure: "classic",
+      mode: "video",
+      schedules: {
+        60: [{ type: "checkin", minutes: 5, text: "집안일 목표 공유" }, { type: "focus", minutes: 50, text: "집안일" }, { type: "review", minutes: 5, text: "자랑 및 축하" }],
+        90: [{ type: "checkin", minutes: 5, text: "집안일 목표 공유" }, { type: "focus", minutes: 80, text: "집안일" }, { type: "review", minutes: 5, text: "자랑 및 축하" }],
+        120: [{ type: "checkin", minutes: 5, text: "집안일 목표 공유" }, { type: "focus", minutes: 50, text: "집안일" }, { type: "break", minutes: 10, text: "휴식" }, { type: "focus", minutes: 50, text: "집안일" }, { type: "review", minutes: 5, text: "자랑 및 축하" }]
+      }
+    }
+  };
+
+  const state = { theme: "focus", duration: 60, structure: "classic", mode: "video" };
+
+  const themes = [
+    { key: "focus", label: "몰입(기본)" },
+    { key: "morning_page", label: "모닝페이지" },
+    { key: "morning_routine", label: "모닝루틴" },
+    { key: "daily_review", label: "하루 회고" },
+    { key: "reading", label: "독서" },
+    { key: "housework", label: "집안일" }
+  ];
+
+  function getFocusSchedule(duration, structure) {
+    if (structure === "pomodoro") {
+      if (duration === 60) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 25, text: "집중 1" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 20, text: "집중 2" }, { type: "review", minutes: 5, text: "회고" }];
+      if (duration === 90) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 25, text: "집중 1" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 25, text: "집중 2" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 20, text: "집중 3" }, { type: "review", minutes: 5, text: "회고" }];
+      if (duration === 120) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 25, text: "집중 1" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 25, text: "집중 2" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 25, text: "집중 3" }, { type: "break", minutes: 5, text: "휴식" }, { type: "focus", minutes: 25, text: "집중 4" }, { type: "review", minutes: 5, text: "회고" }];
+    }
+    if (duration === 30) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 20, text: "집중" }, { type: "review", minutes: 5, text: "회고" }];
+    if (duration === 60) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 50, text: "집중" }, { type: "review", minutes: 5, text: "회고" }];
+    if (duration === 90) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 80, text: "집중" }, { type: "review", minutes: 5, text: "회고" }];
+    if (duration === 120) return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 50, text: "집중 1" }, { type: "break", minutes: 10, text: "휴식" }, { type: "focus", minutes: 50, text: "집중 2" }, { type: "review", minutes: 5, text: "회고" }];
+    return [{ type: "checkin", minutes: 5, text: "체크인" }, { type: "focus", minutes: 50, text: "집중 1" }, { type: "break", minutes: 10, text: "휴식" }, { type: "focus", minutes: 50, text: "집중 2" }, { type: "break", minutes: 10, text: "휴식" }, { type: "focus", minutes: 50, text: "집중 3" }, { type: "review", minutes: 5, text: "회고" }];
+  }
+
+  function isPresetTheme() {
+    return state.theme !== "focus";
+  }
+
+  function getCurrentSchedule() {
+    if (!isPresetTheme()) return getFocusSchedule(state.duration, state.structure);
+    const preset = presets[state.theme];
+    return preset.schedules[state.duration] || [];
+  }
+
+  function buildName() {
+    const meta = themeMeta[state.theme];
+    const timeLabel = durationLabels[state.duration];
+    const structurePart = state.structure === "pomodoro" ? "뽀모도로 " : "";
+    return `${meta.emoji} ${timeLabel} ${meta.label} ${structurePart}세션`.replace(/\s+/g, " ").trim();
+  }
+
+  function renderChips() {
+    const themeRow = document.getElementById("themeRow");
+    const durationRow = document.getElementById("durationRow");
+    const structureRow = document.getElementById("structureRow");
+    const modeRow = document.getElementById("modeRow");
+
+    themeRow.innerHTML = themes.map(t => `<button class="chip ${state.theme === t.key ? "selected" : ""}" data-theme="${t.key}">${t.label}</button>`).join("");
+
+    const preset = presets[state.theme];
+    const allowed = isPresetTheme() ? preset.allowedDurations : [30, 60, 90, 120, 180];
+    durationRow.innerHTML = [30, 60, 90, 120, 180].map(d => {
+      const disabled = !allowed.includes(d);
+      const cls = ["chip", state.duration === d ? "selected" : "", disabled ? "locked" : ""].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-duration="${d}" ${disabled ? "disabled" : ""}>${durationLabels[d]}</button>`;
+    }).join("");
+
+    const lockedStructure = isPresetTheme();
+    structureRow.innerHTML = [
+      { key: "classic", label: "일반" },
+      { key: "pomodoro", label: "🍅 뽀모도로" }
+    ].map(s => {
+      const selected = state.structure === s.key;
+      const disabled = lockedStructure;
+      const cls = ["chip", selected ? "selected" : "", disabled ? "locked" : ""].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-structure="${s.key}" ${disabled ? "disabled" : ""}>${s.label}</button>`;
+    }).join("");
+
+    const lockedMode = isPresetTheme();
+    modeRow.innerHTML = [
+      { key: "video", label: "🗣️ 대화+채팅" },
+      { key: "chat", label: "💬 채팅 전용" }
+    ].map(m => {
+      const selected = state.mode === m.key;
+      const disabled = lockedMode && m.key !== "video";
+      const cls = ["chip", selected ? "selected" : "", disabled ? "locked" : ""].filter(Boolean).join(" ");
+      return `<button class="${cls}" data-mode="${m.key}" ${disabled ? "disabled" : ""}>${m.label}</button>`;
+    }).join("");
+  }
+
+  function renderHint() {
+    const hint = document.getElementById("ruleHint");
+    if (isPresetTheme()) {
+      hint.textContent = "선택한 테마는 프리셋 세션입니다. 시간표와 구조는 자동 적용되고, 모드는 대화+채팅으로 고정됩니다.";
+    } else {
+      hint.textContent = "몰입(기본)은 시간/구조/모드를 자유롭게 선택할 수 있습니다.";
+    }
+  }
+
+  function renderTimeline() {
+    const schedule = getCurrentSchedule();
+    const total = schedule.reduce((sum, s) => sum + s.minutes, 0);
+    const bar = document.getElementById("timelineBar");
+    const list = document.getElementById("timelineList");
+    const totalText = document.getElementById("totalText");
+    const name = document.getElementById("sessionName");
+
+    bar.innerHTML = schedule.map(s => `<div class="seg" style="width:${(s.minutes / total) * 100}%;background:${segmentColor[s.type]}"></div>`).join("");
+    list.innerHTML = schedule.map(s => `
+      <li>
+        <span class="left"><span class="dot" style="background:${segmentColor[s.type]}"></span>${s.text}</span>
+        <strong>${s.minutes}분</strong>
+      </li>`).join("");
+    totalText.textContent = `합계 ${total}분`;
+    name.textContent = buildName();
+  }
+
+  function syncPresetDefaults() {
+    if (!isPresetTheme()) return;
+    const preset = presets[state.theme];
+    if (!preset.allowedDurations.includes(state.duration)) {
+      state.duration = preset.allowedDurations[0];
+    }
+    state.structure = preset.structure;
+    state.mode = preset.mode;
+  }
+
+  function renderAll() {
+    syncPresetDefaults();
+    renderChips();
+    renderHint();
+    renderTimeline();
+  }
+
+  document.addEventListener("click", (e) => {
+    const themeBtn = e.target.closest("[data-theme]");
+    const durBtn = e.target.closest("[data-duration]");
+    const structBtn = e.target.closest("[data-structure]");
+    const modeBtn = e.target.closest("[data-mode]");
+
+    if (themeBtn) state.theme = themeBtn.dataset.theme;
+    if (durBtn && !durBtn.disabled) state.duration = Number(durBtn.dataset.duration);
+    if (structBtn && !structBtn.disabled) state.structure = structBtn.dataset.structure;
+    if (modeBtn && !modeBtn.disabled) state.mode = modeBtn.dataset.mode;
+    if (themeBtn || durBtn || structBtn || modeBtn) renderAll();
+  });
+
+  renderAll();
+</script>
+</body>
+</html>

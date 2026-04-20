@@ -96,6 +96,8 @@
 - **Semantic**: 52개 (Light / Dark — Primitive·Semantic alias 체인을 **모드 이름**으로 따라간 resolved hex)
 - **Component**: 96개 (동일 방식 Light / Dark resolved)
 
+**Primitive 팔레트 조정 로그:** `red`·`purple`·`blue`·`green`·`yellow`·`peach` + `warm-gray`·`cool-gray` 계열을 칙칙함 완화/웜톤 정렬 목적으로 조정함. 그레이 축은 **클로드의 yellow-warm neutral**과 기존 NV의 **orange-warm neutral** 사이 중간 지점으로 이동(채도는 낮게 유지, hue만 미세 이동). Figma Variables와 맞춘 뒤 이 스냅샷을 다시 덤프할 것.
+
 슬래시(`/`)는 CSS에서 `var(--bg\/surface)`처럼 이스케이프될 수 있습니다. 아래 Hex는 Figma `use_figma`에서 **8자리**(`#RRGGBBAA`)로 덤프한 값입니다(알파 `ff` = 불투명).
 
 ### 3.1 Primitive (palette) — 119
@@ -111,116 +113,116 @@
 | `amber/600` | #c47800ff |
 | `amber/650` | #a86200ff |
 | `amber/700` | #8a5200ff |
-| `blue/100` | #c4e8f8ff |
-| `blue/200` | #a9d9eeff |
-| `blue/250` | #86c8e5ff |
-| `blue/300` | #6ab8d8ff |
-| `blue/350` | #53a9c9ff |
-| `blue/400` | #2a9dc3ff |
-| `blue/450` | #0b8db6ff |
-| `blue/500` | #007fa8ff |
-| `blue/50` | #e5f6feff |
-| `blue/600` | #006288ff |
-| `blue/700` | #004d6eff |
-| `blue/750` | #00405cff |
-| `blue/800` | #003951ff |
-| `blue/900` | #002c40ff |
-| `blue/950` | #001b28ff |
-| `cool-gray/0` | #fbfbfbff |
-| `cool-gray/1000` | #3d3d3dff |
-| `cool-gray/100` | #f5f4f3ff |
-| `cool-gray/1100` | #333333ff |
-| `cool-gray/1200` | #242424ff |
-| `cool-gray/1300` | #171717ff |
-| `cool-gray/200` | #efefefff |
-| `cool-gray/300` | #ecececff |
-| `cool-gray/400` | #dfdfdfff |
-| `cool-gray/500` | #c1c1c1ff |
-| `cool-gray/50` | #f7f7f7ff |
-| `cool-gray/600` | #a5a5a5ff |
-| `cool-gray/700` | #8b8b8bff |
-| `cool-gray/800` | #6f6f6fff |
-| `cool-gray/900` | #555555ff |
-| `green/100` | #cbf0d3ff |
-| `green/200` | #b0e3bcff |
-| `green/250` | #9fd8abff |
-| `green/25` | #f8fff9ff |
-| `green/300` | #8ccc9cff |
-| `green/350` | #77c28bff |
-| `green/400` | #65ba7aff |
-| `green/500` | #43a761ff |
-| `green/50` | #e9faecff |
-| `green/550` | #29904fff |
-| `green/600` | #1b7a35ff |
-| `green/700` | #0c5d25ff |
-| `green/800` | #014514ff |
-| `green/900` | #082e13ff |
-| `green/950` | #061d0aff |
-| `peach/100` | #ffeee0ff |
-| `peach/200` | #ffe8d5ff |
-| `peach/300` | #ffd4b0ff |
-| `peach/400` | #ffb87aff |
-| `peach/500` | #fda656ff |
-| `peach/50` | #fff4ecff |
-| `peach/600` | #ff8d30ff |
-| `peach/700` | #ee6c00ff |
-| `purple/100` | #e6dbfbff |
-| `purple/200` | #d8c8f6ff |
-| `purple/300` | #c6afedff |
-| `purple/400` | #b89ae4ff |
-| `purple/500` | #9c77cdff |
-| `purple/50` | #f0eaffff |
-| `purple/550` | #8d65beff |
-| `purple/600` | #7e52afff |
-| `purple/700` | #603b8bff |
-| `purple/750` | #4e3072ff |
-| `purple/800` | #3e285bff |
-| `purple/900` | #241835ff |
-| `purple/950` | #110c1aff |
-| `red/100` | #ffe0e0ff |
-| `red/200` | #ffc0beff |
-| `red/250` | #ffa094ff |
-| `red/350` | #f47a79ff |
-| `red/400` | #e8403eff |
-| `red/500` | #d52929ff |
-| `red/50` | #fff0f0ff |
-| `red/600` | #bf1c1cff |
-| `red/700` | #961718ff |
-| `red/800` | #6c0509ff |
-| `red/900` | #3e1310ff |
-| `red/950` | #270a08ff |
+| `blue/100` | #bae6f7ff |
+| `blue/200` | #9dd5ecff |
+| `blue/250` | #76c4e3ff |
+| `blue/300` | #55b4d6ff |
+| `blue/350` | #40a6c8ff |
+| `blue/400` | #159cc1ff |
+| `blue/450` | #008bb3ff |
+| `blue/500` | #007da5ff |
+| `blue/50` | #e0f5fdff |
+| `blue/600` | #006086ff |
+| `blue/700` | #004b6cff |
+| `blue/750` | #003e5aff |
+| `blue/800` | #00374fff |
+| `blue/900` | #002a3eff |
+| `blue/950` | #001a26ff |
+| `cool-gray/0` | #fafaf9ff |
+| `cool-gray/1000` | #3d3934ff |
+| `cool-gray/100` | #f3f2f0ff |
+| `cool-gray/1100` | #33302cff |
+| `cool-gray/1200` | #25221fff |
+| `cool-gray/1300` | #181512ff |
+| `cool-gray/200` | #eeece9ff |
+| `cool-gray/300` | #e8e6e2ff |
+| `cool-gray/400` | #dbd7d2ff |
+| `cool-gray/500` | #bcb7b1ff |
+| `cool-gray/50` | #f6f5f4ff |
+| `cool-gray/600` | #a19b95ff |
+| `cool-gray/700` | #87817bff |
+| `cool-gray/800` | #6d6761ff |
+| `cool-gray/900` | #544f49ff |
+| `green/100` | #c4edc9ff |
+| `green/200` | #a5e0b4ff |
+| `green/250` | #94d5a3ff |
+| `green/25` | #f5fdf7ff |
+| `green/300` | #82ca93ff |
+| `green/350` | #6dbf82ff |
+| `green/400` | #5ab771ff |
+| `green/500` | #38a457ff |
+| `green/50` | #e3f8e8ff |
+| `green/550` | #248d47ff |
+| `green/600` | #187732ff |
+| `green/700` | #0a5a23ff |
+| `green/800` | #014213ff |
+| `green/900` | #072c12ff |
+| `green/950` | #051c09ff |
+| `peach/100` | #fff0e6ff |
+| `peach/200` | #ffecd8ff |
+| `peach/300` | #ffd5a8ff |
+| `peach/400` | #ffb56fff |
+| `peach/500` | #fca24eff |
+| `peach/50` | #fff7f0ff |
+| `peach/600` | #ff8824ff |
+| `peach/700` | #f06700ff |
+| `purple/100` | #e0d5faff |
+| `purple/200` | #d0c0f5ff |
+| `purple/300` | #bca4ebff |
+| `purple/400` | #ae8fe1ff |
+| `purple/500` | #9468c9ff |
+| `purple/50` | #eee8ffff |
+| `purple/550` | #8656baff |
+| `purple/600` | #7743abff |
+| `purple/700` | #5c3385ff |
+| `purple/750` | #4a286cff |
+| `purple/800` | #3b2254ff |
+| `purple/900` | #221632ff |
+| `purple/950` | #100a18ff |
+| `red/100` | #ffe3e2ff |
+| `red/200` | #ffc4c1ff |
+| `red/250` | #ffa699ff |
+| `red/350` | #ee6e6dff |
+| `red/400` | #e03838ff |
+| `red/500` | #cf2424ff |
+| `red/50` | #fff2f1ff |
+| `red/600` | #b91818ff |
+| `red/700` | #901515ff |
+| `red/800` | #6a0408ff |
+| `red/900` | #3c1210ff |
+| `red/950` | #260907ff |
 | `warm-gray/0` | #ffffffff |
-| `warm-gray/100` | #e4e2dfff |
-| `warm-gray/150` | #d3cec9ff |
-| `warm-gray/200` | #c8c2bcff |
-| `warm-gray/300` | #aaa49fff |
-| `warm-gray/350` | #938d87ff |
-| `warm-gray/400` | #7b7671ff |
-| `warm-gray/500` | #6c6660ff |
-| `warm-gray/50` | #faf9faff |
-| `warm-gray/550` | #5a544fff |
-| `warm-gray/600` | #4a4540ff |
-| `warm-gray/700` | #38342fff |
-| `warm-gray/70` | #efeeecff |
-| `warm-gray/800` | #2e2b28ff |
-| `warm-gray/850` | #262320ff |
-| `warm-gray/900` | #1c1a18ff |
-| `warm-gray/950` | #151311ff |
-| `warm-gray/990` | #0b0a0aff |
-| `yellow/100` | #fff3c6ff |
-| `yellow/200` | #ffe590ff |
-| `yellow/300` | #ffd456ff |
-| `yellow/400` | #ffbe00ff |
-| `yellow/500` | #ebab00ff |
-| `yellow/50` | #fffbeeff |
-| `yellow/600` | #ce9200ff |
-| `yellow/650` | #bb7e01ff |
-| `yellow/700` | #a66d00ff |
-| `yellow/750` | #905c05ff |
-| `yellow/800` | #7c4e00ff |
-| `yellow/900` | #613700ff |
-| `yellow/950` | #442a08ff |
-| `yellow/980` | #362200ff |
+| `warm-gray/100` | #e3dfd8ff |
+| `warm-gray/150` | #d2cbc3ff |
+| `warm-gray/200` | #c6bfb7ff |
+| `warm-gray/300` | #a8a197ff |
+| `warm-gray/350` | #928a80ff |
+| `warm-gray/400` | #7a7268ff |
+| `warm-gray/500` | #6a6258ff |
+| `warm-gray/50` | #faf9f6ff |
+| `warm-gray/550` | #595146ff |
+| `warm-gray/600` | #484136ff |
+| `warm-gray/700` | #373228ff |
+| `warm-gray/70` | #efece7ff |
+| `warm-gray/800` | #2d2924ff |
+| `warm-gray/850` | #25211dff |
+| `warm-gray/900` | #1d1915ff |
+| `warm-gray/950` | #16130fff |
+| `warm-gray/990` | #0c0a09ff |
+| `yellow/100` | #ffeebdff |
+| `yellow/200` | #ffe080ff |
+| `yellow/300` | #ffd033ff |
+| `yellow/400` | #ffbf0aff |
+| `yellow/500` | #eaa800ff |
+| `yellow/50` | #fff9e6ff |
+| `yellow/600` | #cd8f00ff |
+| `yellow/650` | #b97b01ff |
+| `yellow/700` | #a46b00ff |
+| `yellow/750` | #8e5a04ff |
+| `yellow/800` | #7a4c00ff |
+| `yellow/900` | #5f3500ff |
+| `yellow/950` | #422808ff |
+| `yellow/980` | #342000ff |
 
 ### 3.2 Semantic (Light / Dark resolved) — 52
 
@@ -238,39 +240,39 @@
 | `border/inverse` | #ffffffff | #0b0a0aff |
 | `border/strong` | #aaa49fff | #4a4540ff |
 | `border/subtle` | #e4e2dfff | #242424ff |
-| `brand/active` | #ce9200ff | #ffe590ff |
-| `brand/default` | #ffbe00ff | #ffbe00ff |
-| `brand/hover` | #ebab00ff | #ffd456ff |
-| `brand/subtle` | #fff3c6ff | #362200ff |
-| `brand/text` | #a66d00ff | #ffe590ff |
+| `brand/active` | #cd8f00ff | #ffe080ff |
+| `brand/default` | #ffbf0aff | #ffbf0aff |
+| `brand/hover` | #eaa800ff | #ffd033ff |
+| `brand/subtle` | #ffeebdff | #342000ff |
+| `brand/text` | #a46b00ff | #ffe080ff |
 | `interactive/bg-inverse-hover` | #38342fff | #e4e2dfff |
 | `interactive/track-border` | #aaa49fff | #6c6660ff |
 | `interactive/track-disabled` | #d3cec9ff | #38342fff |
 | `interactive/track-off` | #c8c2bcff | #4a4540ff |
-| `status/error/bg` | #fff0f0ff | #3e1310ff |
-| `status/error/border-strong` | #e8403eff | #d52929ff |
-| `status/error/border` | #ffc0beff | #961718ff |
-| `status/error/icon` | #bf1c1cff | #ffa094ff |
-| `status/error/solid` | #e8403eff | #bf1c1cff |
-| `status/error/text` | #bf1c1cff | #ffa094ff |
-| `status/info/bg` | #e5f6feff | #002c40ff |
-| `status/info/border-strong` | #006288ff | #0b8db6ff |
-| `status/info/border` | #a9d9eeff | #003951ff |
-| `status/info/solid` | #0b8db6ff | #0b8db6ff |
-| `status/info/text` | #006288ff | #86c8e5ff |
-| `status/success/bg` | #e9faecff | #082e13ff |
-| `status/success/border-strong` | #1b7a35ff | #29904fff |
-| `status/success/border` | #b0e3bcff | #014514ff |
-| `status/success/solid` | #29904fff | #29904fff |
-| `status/success/text` | #1b7a35ff | #9fd8abff |
-| `status/warning/bg` | #fffbeaff | #362200ff |
+| `status/error/bg` | #fff2f1ff | #3c1210ff |
+| `status/error/border-strong` | #e03838ff | #cf2424ff |
+| `status/error/border` | #ffc4c1ff | #901515ff |
+| `status/error/icon` | #b91818ff | #ffa699ff |
+| `status/error/solid` | #e03838ff | #b91818ff |
+| `status/error/text` | #b91818ff | #ffa699ff |
+| `status/info/bg` | #e0f5fdff | #002a3eff |
+| `status/info/border-strong` | #006086ff | #008bb3ff |
+| `status/info/border` | #9dd5ecff | #00374fff |
+| `status/info/solid` | #008bb3ff | #008bb3ff |
+| `status/info/text` | #006086ff | #76c4e3ff |
+| `status/success/bg` | #e3f8e8ff | #072c12ff |
+| `status/success/border-strong` | #187732ff | #248d47ff |
+| `status/success/border` | #a5e0b4ff | #014213ff |
+| `status/success/solid` | #248d47ff | #248d47ff |
+| `status/success/text` | #187732ff | #94d5a3ff |
+| `status/warning/bg` | #fffbeaff | #342000ff |
 | `status/warning/border-strong` | #c47800ff | #a86200ff |
 | `status/warning/border` | #fff0c0ff | #8a5200ff |
 | `status/warning/solid` | #a86200ff | #a86200ff |
 | `status/warning/text` | #8a5200ff | #ffd97aff |
 | `text/disabled` | #938d87ff | #938d87ff |
 | `text/inverse` | #ffffffff | #0b0a0aff |
-| `text/link` | #006288ff | #86c8e5ff |
+| `text/link` | #006086ff | #76c4e3ff |
 | `text/on-brand` | #151311ff | #151311ff |
 | `text/on-live` | #ffffffff | #ffffffff |
 | `text/placeholder` | #aaa49fff | #7b7671ff |
@@ -283,47 +285,47 @@
 
 | Token | Light | Dark |
 |-------|-------|------|
-| `badge/chat/outlined-bg` | #e5f6feff | #002c40ff |
-| `badge/chat/outlined-border` | #a9d9eeff | #004d6eff |
-| `badge/chat/outlined-text` | #006288ff | #86c8e5ff |
-| `badge/chat/pill-bg` | #e5f6feff | #002c40ff |
-| `badge/chat/pill-text` | #006288ff | #86c8e5ff |
-| `badge/chat/solid-bg` | #53a9c9ff | #53a9c9ff |
+| `badge/chat/outlined-bg` | #e0f5fdff | #002a3eff |
+| `badge/chat/outlined-border` | #9dd5ecff | #004b6cff |
+| `badge/chat/outlined-text` | #006086ff | #76c4e3ff |
+| `badge/chat/pill-bg` | #e0f5fdff | #002a3eff |
+| `badge/chat/pill-text` | #006086ff | #76c4e3ff |
+| `badge/chat/solid-bg` | #40a6c8ff | #40a6c8ff |
 | `badge/chat/solid-text-on` | #ffffffff | #ffffffff |
-| `badge/closing/outlined-bg` | #ffeee0ff | #3e1310ff |
-| `badge/closing/outlined-border` | #ffd4b0ff | #6c0509ff |
-| `badge/closing/outlined-text` | #ee6c00ff | #ffc0beff |
-| `badge/closing/pill-bg` | #ffeee0ff | #3e1310ff |
-| `badge/closing/pill-text` | #ee6c00ff | #ffc0beff |
-| `badge/closing/solid-bg` | #ee6c00ff | #d52929ff |
+| `badge/closing/outlined-bg` | #fff0e6ff | #3c1210ff |
+| `badge/closing/outlined-border` | #ffd5a8ff | #6a0408ff |
+| `badge/closing/outlined-text` | #f06700ff | #ffc4c1ff |
+| `badge/closing/pill-bg` | #fff0e6ff | #3c1210ff |
+| `badge/closing/pill-text` | #f06700ff | #ffc4c1ff |
+| `badge/closing/solid-bg` | #f06700ff | #cf2424ff |
 | `badge/closing/solid-text-on` | #ffffffff | #ffffffff |
-| `badge/female/outlined-bg` | #f0eaffff | #241835ff |
-| `badge/female/outlined-border` | #d8c8f6ff | #3e285bff |
-| `badge/female/outlined-text` | #7e52afff | #c6afedff |
-| `badge/female/pill-bg` | #f0eaffff | #241835ff |
-| `badge/female/pill-text` | #7e52afff | #c6afedff |
-| `badge/female/solid-bg` | #7e52afff | #7e52afff |
+| `badge/female/outlined-bg` | #eee8ffff | #221632ff |
+| `badge/female/outlined-border` | #d0c0f5ff | #3b2254ff |
+| `badge/female/outlined-text` | #7743abff | #bca4ebff |
+| `badge/female/pill-bg` | #eee8ffff | #221632ff |
+| `badge/female/pill-text` | #7743abff | #bca4ebff |
+| `badge/female/solid-bg` | #7743abff | #7743abff |
 | `badge/female/solid-text-on` | #ffffffff | #ffffffff |
-| `badge/first/outlined-bg` | #e5f6feff | #002c40ff |
-| `badge/first/outlined-border` | #86c8e5ff | #006288ff |
-| `badge/first/outlined-text` | #006288ff | #a9d9eeff |
-| `badge/first/pill-bg` | #e5f6feff | #002c40ff |
-| `badge/first/pill-text` | #006288ff | #a9d9eeff |
-| `badge/first/solid-bg` | #86c8e5ff | #6ab8d8ff |
+| `badge/first/outlined-bg` | #e0f5fdff | #002a3eff |
+| `badge/first/outlined-border` | #76c4e3ff | #006086ff |
+| `badge/first/outlined-text` | #006086ff | #9dd5ecff |
+| `badge/first/pill-bg` | #e0f5fdff | #002a3eff |
+| `badge/first/pill-text` | #006086ff | #9dd5ecff |
+| `badge/first/solid-bg` | #76c4e3ff | #55b4d6ff |
 | `badge/first/solid-text-on` | #151311ff | #151311ff |
-| `badge/host/outlined-bg` | #fff3c6ff | #262320ff |
-| `badge/host/outlined-border` | #ffd456ff | #a66d00ff |
-| `badge/host/outlined-text` | #a66d00ff | #ffe590ff |
-| `badge/host/pill-bg` | #fffbeeff | #2e2b28ff |
-| `badge/host/pill-text` | #a66d00ff | #ffe590ff |
-| `badge/host/solid-bg` | #ffd456ff | #a66d00ff |
-| `badge/host/solid-text-on` | #151311ff | #fff3c6ff |
-| `badge/live/outlined-bg` | #e9faecff | #082e13ff |
-| `badge/live/outlined-border` | #b0e3bcff | #0c5d25ff |
-| `badge/live/outlined-text` | #1b7a35ff | #8ccc9cff |
-| `badge/live/pill-bg` | #e9faecff | #082e13ff |
-| `badge/live/pill-text` | #1b7a35ff | #8ccc9cff |
-| `badge/live/solid-bg` | #43a761ff | #43a761ff |
+| `badge/host/outlined-bg` | #ffeebdff | #262320ff |
+| `badge/host/outlined-border` | #ffd033ff | #a46b00ff |
+| `badge/host/outlined-text` | #a46b00ff | #ffe080ff |
+| `badge/host/pill-bg` | #fff9e6ff | #2e2b28ff |
+| `badge/host/pill-text` | #a46b00ff | #ffe080ff |
+| `badge/host/solid-bg` | #ffd033ff | #a46b00ff |
+| `badge/host/solid-text-on` | #151311ff | #ffeebdff |
+| `badge/live/outlined-bg` | #e3f8e8ff | #072c12ff |
+| `badge/live/outlined-border` | #a5e0b4ff | #0a5a23ff |
+| `badge/live/outlined-text` | #187732ff | #82ca93ff |
+| `badge/live/pill-bg` | #e3f8e8ff | #072c12ff |
+| `badge/live/pill-text` | #187732ff | #82ca93ff |
+| `badge/live/solid-bg` | #38a457ff | #38a457ff |
 | `badge/live/solid-text-on` | #ffffffff | #ffffffff |
 | `badge/neutral/outlined-bg` | #efeeecff | #2e2b28ff |
 | `badge/neutral/outlined-border` | #d3cec9ff | #4a4540ff |
@@ -332,51 +334,51 @@
 | `badge/neutral/pill-text` | #5a544fff | #c8c2bcff |
 | `badge/neutral/solid-bg` | #4a4540ff | #6c6660ff |
 | `badge/neutral/solid-text-on` | #ffffffff | #faf9faff |
-| `banner/blue/bg` | #e5f6feff | #002c40ff |
-| `banner/blue/border` | #a9d9eeff | #004d6eff |
-| `banner/blue/desc` | #006288ff | #86c8e5ff |
-| `banner/blue/title` | #004d6eff | #a9d9eeff |
-| `banner/green/bg` | #f8fff9ff | #082e13ff |
-| `banner/green/border` | #b0e3bcff | #014514ff |
-| `banner/green/desc` | #1b7a35ff | #8ccc9cff |
-| `banner/green/title` | #0c5d25ff | #b0e3bcff |
-| `banner/red/bg` | #fff0f0ff | #3e1310ff |
-| `banner/red/border` | #ffc0beff | #6c0509ff |
-| `banner/red/desc` | #bf1c1cff | #ffa094ff |
-| `banner/red/title` | #961718ff | #ffc0beff |
-| `banner/yellow/bg` | #fffbeeff | #362200ff |
-| `banner/yellow/border` | #ffe590ff | #8a5200ff |
-| `banner/yellow/desc` | #a66d00ff | #e8a000ff |
-| `banner/yellow/title` | #7c4e00ff | #ffe590ff |
-| `milestone/hero-bg/p100` | #fff3c6ff | #362200ff |
-| `milestone/hero-bg/p10` | #e9faecff | #082e13ff |
-| `milestone/hero-bg/p50` | #e5f6feff | #002c40ff |
-| `milestone/ring/p100` | #ffe590ff | #7c4e00ff |
-| `milestone/ring/p10` | #b0e3bcff | #0c5d25ff |
-| `milestone/ring/p50` | #a9d9eeff | #004d6eff |
+| `banner/blue/bg` | #e0f5fdff | #002a3eff |
+| `banner/blue/border` | #9dd5ecff | #004b6cff |
+| `banner/blue/desc` | #006086ff | #76c4e3ff |
+| `banner/blue/title` | #004b6cff | #9dd5ecff |
+| `banner/green/bg` | #f5fdf7ff | #072c12ff |
+| `banner/green/border` | #a5e0b4ff | #014213ff |
+| `banner/green/desc` | #187732ff | #82ca93ff |
+| `banner/green/title` | #0a5a23ff | #a5e0b4ff |
+| `banner/red/bg` | #fff2f1ff | #3c1210ff |
+| `banner/red/border` | #ffc4c1ff | #6a0408ff |
+| `banner/red/desc` | #b91818ff | #ffa699ff |
+| `banner/red/title` | #901515ff | #ffc4c1ff |
+| `banner/yellow/bg` | #fff9e6ff | #342000ff |
+| `banner/yellow/border` | #ffe080ff | #8a5200ff |
+| `banner/yellow/desc` | #a46b00ff | #e8a000ff |
+| `banner/yellow/title` | #7a4c00ff | #ffe080ff |
+| `milestone/hero-bg/p100` | #ffeebdff | #342000ff |
+| `milestone/hero-bg/p10` | #e3f8e8ff | #072c12ff |
+| `milestone/hero-bg/p50` | #e0f5fdff | #002a3eff |
+| `milestone/ring/p100` | #ffe080ff | #7a4c00ff |
+| `milestone/ring/p10` | #a5e0b4ff | #0a5a23ff |
+| `milestone/ring/p50` | #9dd5ecff | #004b6cff |
 | `session/card/bg` | #ffffffff | #1c1a18ff |
 | `session/card/border` | #d3cec9ff | #38342fff |
-| `session/focus/bg` | #e5f6feff | #002c40ff |
-| `session/focus/border` | #a9d9eeff | #003951ff |
-| `session/focus/dot` | #2a9dc3ff | #2a9dc3ff |
-| `session/focus/text` | #006288ff | #86c8e5ff |
-| `session/live/bg` | #e9faecff | #082e13ff |
-| `session/live/border-strong` | #1b7a35ff | #65ba7aff |
-| `session/live/border` | #43a761ff | #1b7a35ff |
-| `session/live/cta` | #1b7a35ff | #77c28bff |
-| `session/live/dot` | #1b7a35ff | #b0e3bcff |
-| `session/live/text` | #1b7a35ff | #b0e3bcff |
-| `timeblock/break` | #ffb87aff | #ffb87aff |
-| `timeblock/checkin` | #8ccc9cff | #8ccc9cff |
-| `timeblock/focus` | #86c8e5ff | #86c8e5ff |
-| `timeblock/review` | #c6afedff | #c6afedff |
+| `session/focus/bg` | #e0f5fdff | #002a3eff |
+| `session/focus/border` | #9dd5ecff | #00374fff |
+| `session/focus/dot` | #159cc1ff | #159cc1ff |
+| `session/focus/text` | #006086ff | #76c4e3ff |
+| `session/live/bg` | #e3f8e8ff | #072c12ff |
+| `session/live/border-strong` | #187732ff | #5ab771ff |
+| `session/live/border` | #38a457ff | #187732ff |
+| `session/live/cta` | #187732ff | #6dbf82ff |
+| `session/live/dot` | #187732ff | #a5e0b4ff |
+| `session/live/text` | #187732ff | #a5e0b4ff |
+| `timeblock/break` | #ffb56fff | #ffb56fff |
+| `timeblock/checkin` | #82ca93ff | #82ca93ff |
+| `timeblock/focus` | #76c4e3ff | #76c4e3ff |
+| `timeblock/review` | #bca4ebff | #bca4ebff |
 | `timeblock/text` | #151311ff | #1c1a18ff |
 | `video/bar-bg` | #0d0c0bd9 | #0d0c0bd9 |
 | `video/bg` | #0b0a0aff | #0b0a0aff |
 | `video/ctrl-bg` | #ffffff1f | #ffffff1f |
 | `video/ctrl-mute-bg` | #d52929cc | #d52929cc |
 | `video/nameplate-bg` | #0d0c0b8c | #0d0c0b8c |
-| `video/speaking-ring` | #65ba7aff | #65ba7aff |
+| `video/speaking-ring` | #5ab771ff | #5ab771ff |
 | `video/tile-bg` | #1c1a18ff | #1c1a18ff |
 | `video/tile-border` | #262320ff | #262320ff |
 

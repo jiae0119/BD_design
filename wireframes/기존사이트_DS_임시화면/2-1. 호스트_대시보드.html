@@ -191,7 +191,7 @@
   .dashboard-container {
     max-width: 960px;
     margin: 0 auto;
-    padding: 24px;
+    padding: 20px 24px 24px;
     display: flex;
     flex-direction: column;
   }
@@ -201,31 +201,71 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    margin-top: 12px !important;
     margin-bottom: 24px;
     flex-wrap: wrap;
   }
-  .page-title-cluster { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .page-title-main {
+  .page-title-cluster {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .host-profile-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    background-color: #efe4c7;
+    background-image: url('../../host.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+  .host-profile-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .host-profile-title {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
   }
-  .page-title {
+  .host-profile-name {
     font-size: 26px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--text-main);
     letter-spacing: -0.02em;
+    line-height: 1.1;
   }
-  .page-sub {
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--text-muted);
-  }
-  .page-timezone {
-    font-size: 13px;
+  .host-role-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: fit-content;
+    width: fit-content;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--text-muted);
+    color: #fff;
+    background: #ff9d00;
     white-space: nowrap;
+    vertical-align: top;
+    line-height: 18px;
+  }
+  .host-profile-sub {
+    font-size: 16px;
+    font-weight: 400;
+    color: #495057;
+    line-height: 1.35;
   }
 
   .btn-primary-dark {
@@ -251,10 +291,10 @@
     margin-bottom: 28px;
   }
   .summary-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: #f0f1f4;
+    border: none;
     border-radius: var(--radius-card);
-    padding: 20px 22px;
+    padding: 16px 20px;
     transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
   }
   .summary-card:hover {
@@ -263,7 +303,7 @@
     border-color: #adb5bd;
   }
   .summary-val {
-    font-size: 32px;
+    font-size: 24px;
     font-weight: 800;
     line-height: 1;
     margin-bottom: 6px;
@@ -272,13 +312,14 @@
     gap: 4px;
     color: var(--text-main);
   }
-  .summary-unit { font-size: 16px; font-weight: 600; color: var(--text-sub); }
-  .summary-label { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+  .summary-unit { font-size: 14px; font-weight: 600; color: var(--text-sub); }
+  .summary-label { font-size: 14px; font-weight: 500; color: var(--text-muted); }
 
   /* 탭 */
   .tab-bar {
     display: flex;
     border-bottom: 1px solid var(--border);
+    margin-top: 12px;
     margin-bottom: 20px;
     gap: 4px;
   }
@@ -316,7 +357,7 @@
   .tab.active .tab-count { background: var(--primary); color: #fff; }
 
   .tab-pane { display: none; }
-  .tab-pane.active { display: flex; flex-direction: column; gap: 16px; }
+  .tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
   .tab-pane.is-entering .session-item {
     animation: paneCardIn 360ms ease-out both;
     animation-delay: calc(var(--card-stagger, 0) * 45ms);
@@ -636,8 +677,9 @@
     background: #f1f3f5;
     flex-direction: column;
     gap: 16px;
+    overflow: hidden;
+    will-change: height, opacity, transform, padding;
   }
-  .session-item.expanded .session-detail { display: flex; }
 
   .detail-body {
     display: grid;
@@ -705,19 +747,23 @@
   .nv-badge.female { background: #f3e8ff; color: #6b21a8; }
 
   .section-divider {
-    font-size: 13px;
-    font-weight: 800;
+    font-size: 16px;
+    font-weight: 700;
     color: var(--text-sub);
     padding: 8px 0 4px;
     display: flex;
     align-items: center;
     gap: 10px;
   }
+  .section-gap-after {
+    margin-bottom: 16px;
+  }
   .section-divider::after {
     content: '';
     flex: 1;
     height: 1px;
     background: var(--border);
+    display: none;
   }
 
   .live-dot {
@@ -739,7 +785,7 @@
     gap: 8px;
     flex-shrink: 0;
     color: #15803d;
-    font-weight: 800;
+    font-weight: 700;
   }
 
   /* 모달 */
@@ -765,7 +811,7 @@
     flex-direction: column;
     gap: 20px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.15);
-    animation: modal-in 0.28s cubic-bezier(0.22, 1, 0.45, 1);
+    animation: modal-in 0.36s cubic-bezier(0.22, 1, 0.45, 1);
   }
   @keyframes modal-in {
     from { transform: translateY(16px); opacity: 0; }
@@ -849,9 +895,21 @@
     font-weight: 600;
     color: var(--text-sub);
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
   .modal-btn-cancel:hover { background: var(--bg-page); border-color: #adb5bd; color: var(--text-main); }
+  .modal-btn-danger {
+    padding: 14px 20px;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--danger-border);
+    background: var(--surface);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--danger);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .modal-btn-danger:hover { background: var(--danger-bg); border-color: #fca5a5; }
   .modal-btn-save {
     flex: 1;
     padding: 14px;
@@ -860,11 +918,523 @@
     background: var(--primary);
     color: #fff;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     transition: background 0.2s;
   }
   .modal-btn-save:hover { background: #333; }
+  .modal-btn-danger-fill {
+    flex: 1;
+    padding: 14px;
+    border-radius: var(--radius-btn);
+    border: none;
+    background: var(--danger);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .modal-btn-danger-fill:hover { background: #b91c1c; }
+  .edit-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .edit-modal-right-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .edit-modal-btn {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-sub);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .edit-modal-btn:hover {
+    background: var(--bg-page);
+    border-color: #d6dbe3;
+    color: var(--text-main);
+  }
+  .edit-modal-btn.save {
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    min-width: 74px;
+  }
+  .edit-modal-btn.save:hover { background: #333; }
+  .edit-modal-btn.danger {
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .edit-modal-btn.danger:hover {
+    background: var(--danger-bg);
+    border-color: #fca5a5;
+    color: #b91c1c;
+  }
+  .modal-cancel-desc {
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.6;
+  }
+  .cancel-session-header {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .cancel-session-header-line {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--primary);
+    flex-shrink: 0;
+    align-self: stretch;
+    margin-top: 2px;
+  }
+  .cancel-session-header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .cancel-session-header-time {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--text-sub);
+  }
+  .cancel-confirm-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.35;
+  }
+  .cancel-step2 {
+    gap: 24px !important;
+  }
+  .cancel-session-name-row {
+    display: inline-flex;
+    align-items: center;
+  }
+  .reason-dropdown {
+    position: relative;
+    width: 100%;
+  }
+  .reason-dropdown-trigger {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 14px;
+    color: var(--text-main);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .reason-dropdown.open .reason-dropdown-trigger {
+    border-color: #adb5bd;
+    box-shadow: 0 0 0 3px rgba(33, 37, 41, 0.08);
+  }
+  .reason-dropdown-trigger:hover {
+    border-color: #adb5bd;
+    background: var(--bg-page);
+  }
+  .reason-dropdown-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-main);
+  }
+  .reason-dropdown-caret {
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    transition: transform 0.2s;
+    margin-left: 12px;
+  }
+  .reason-dropdown.open .reason-dropdown-caret {
+    transform: rotate(180deg);
+  }
+  .reason-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+    padding: 6px;
+    z-index: 30;
+  }
+  .reason-dropdown.open .reason-dropdown-menu {
+    display: block;
+  }
+  .reason-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    border-radius: 7px;
+    padding: 10px 10px;
+    font-size: 13px;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .reason-option:hover {
+    background: var(--bg-page);
+    color: var(--text-main);
+  }
+  .reason-option.selected {
+    background: rgba(33, 37, 41, 0.08);
+    color: var(--text-main);
+    font-weight: 600;
+  }
+  .cancel-reason-note {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .cancel-alert-box {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #FFF8F0;
+    border: 1px solid #FDE0C0;
+    font-size: 13px;
+    color: #BE6A00;
+    line-height: 1.55;
+  }
+  .cancel-alert-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .cancel-alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .cancel-alert-copy {
+    display: block;
+    color: #BE6A00;
+    line-height: 1.55;
+  }
+  .cancel-alert-copy strong {
+    font-weight: 600;
+  }
+  .cancel-reason-preview {
+    margin-top: 0;
+    margin-bottom: -12px;
+    color: var(--text-sub);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .cancel-reason-preview .cancel-reason-label {
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+  .cancel-step2-actions .modal-btn-cancel {
+    min-width: 92px;
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 10px;
+  }
+  .cancel-step2-actions {
+    margin-top: 8px;
+  }
+  .cancel-step2-actions .modal-btn-danger-fill {
+    height: 48px;
+    border-radius: 10px;
+  }
+  .toast-stack {
+    position: fixed;
+    right: 16px;
+    bottom: 26px;
+    z-index: 10100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast-item {
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: rgba(45, 52, 62, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: toastIn 180ms ease-out forwards;
+  }
+  .toast-item.toast-out {
+    animation: toastOut 160ms ease-in forwards;
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(8px); }
+  }
+
+  .create-modal {
+    max-width: 540px;
+    gap: 24px;
+    border-radius: 22px;
+    padding: 26px;
+  }
+  .create-modal-head {
+    display: block;
+    width: 100%;
+  }
+  .create-modal-title-wrap {
+    width: 100%;
+    max-width: none;
+    flex: 0 0 100%;
+  }
+  .create-progress {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 0;
+    width: 100%;
+    min-width: 100%;
+  }
+  .create-progress-seg {
+    height: 5px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    transition: background 0.2s;
+  }
+  .create-progress-seg.active {
+    background: #1f2937;
+  }
+  .create-step-card {
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .create-step-card.active {
+    display: flex;
+  }
+  .create-step-card.enter-fade {
+    animation: createStepFadeIn 220ms ease-out;
+  }
+  .create-step-card.exit-fade {
+    animation: createStepFadeOut 140ms ease-in forwards;
+  }
+  @keyframes createStepFadeIn {
+    from { opacity: 0.2; }
+    to { opacity: 1; }
+  }
+  @keyframes createStepFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0.2; }
+  }
+  .create-step-q {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .create-choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .create-choice-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text-sub);
+    padding: 16px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .create-choice-card strong {
+    font-size: 14px;
+    color: var(--text-main);
+  }
+  .create-choice-card.selected {
+    border-color: var(--primary);
+    background: #f8f9fa;
+  }
+  .create-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .create-chip {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-sub);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+  }
+  .create-chip.selected {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+  }
+  .create-field-grid.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .create-col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .create-end-input[disabled] {
+    background: #f1f3f5;
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .create-auto-title {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-page);
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.45;
+  }
+  .create-inline-note {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .create-summary-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-page);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .create-summary-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .create-summary-meta {
+    font-size: 14px;
+    color: var(--text-sub);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .create-modal-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .create-modal-footer .modal-btn-cancel {
+    min-width: 0;
+    flex: 1;
+    height: 54px;
+    border: none;
+    background: #e5e7eb;
+    color: #1f2937;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .create-modal-footer .modal-btn-save {
+    min-width: 0;
+    flex: 1;
+    height: 54px;
+    border-radius: 10px;
+    background: #111827;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .create-step-card .modal-field {
+    gap: 10px;
+  }
+  .create-step-card .modal-field + .modal-field {
+    margin-top: -4px;
+  }
+  .create-modal-footer .modal-btn-save:disabled {
+    background: #d1d5db;
+    color: #9ca3af;
+    cursor: default;
+  }
+  .create-modal-footer .modal-btn-save:disabled:hover {
+    background: #d1d5db;
+  }
+  .create-input-trigger {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-page);
+    font-size: 15px;
+    color: var(--text-main);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .create-input-trigger:hover {
+    border-color: #adb5bd;
+    background: var(--surface);
+  }
+  .create-input-trigger .reason-dropdown-label {
+    color: var(--text-main);
+  }
+  .create-input-trigger .reason-dropdown-label.placeholder {
+    color: var(--text-muted);
+  }
+  .create-input-trigger .reason-dropdown-caret {
+    margin-left: 10px;
+  }
 
   .site-footer {
     margin-top: auto;
@@ -883,7 +1453,31 @@
   }
 
   @media (max-width: 640px) {
-    .dashboard-container { padding: 16px; }
+    .dashboard-container { padding: 8px 16px 16px; }
+    .page-title-row {
+      align-items: flex-start;
+      margin-top: 8px !important;
+      margin-bottom: 18px;
+    }
+    .page-title-cluster {
+      gap: 10px;
+    }
+    .host-profile-avatar {
+      width: 44px;
+      height: 44px;
+      font-size: 26px;
+    }
+    .host-profile-name {
+      font-size: 28px;
+    }
+    .host-role-badge {
+      height: 18px;
+      padding: 0 7px;
+      font-size: 11px;
+    }
+    .host-profile-sub {
+      font-size: 15px;
+    }
     .summary-grid { grid-template-columns: 1fr; gap: 12px; }
     .summary-val { font-size: 28px; }
     .session-card { padding: 12px; gap: 0; }
@@ -895,6 +1489,15 @@
     .detail-body { grid-template-columns: 1fr; }
     .tab { padding: 10px 12px; font-size: 14px; }
     .modal-disabled-row { grid-template-columns: 1fr; }
+    .toast-stack {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      align-items: center;
+    }
+    .create-field-grid.two {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
@@ -935,12 +1538,16 @@
 <main class="dashboard-container">
   <div class="page-title-row">
     <div class="page-title-cluster">
-      <div class="page-title-main">
-        <h1 class="page-title">호스트 대시보드</h1>
-        <span class="page-timezone">Asia/Seoul</span>
+      <div class="host-profile-avatar" aria-hidden="true"></div>
+      <div class="host-profile-text">
+        <div class="host-profile-title">
+          <h1 class="host-profile-name">김버디</h1>
+          <span class="host-role-badge">호스트</span>
+        </div>
+        <p class="host-profile-sub">열정적인 IT 개발자</p>
       </div>
     </div>
-    <button type="button" class="btn-primary-dark">+ 새 세션 만들기</button>
+    <button type="button" class="btn-primary-dark" onclick="openCreateSessionModal()">+ 새 세션 만들기</button>
   </div>
 
   <div class="summary-grid">
@@ -968,7 +1575,7 @@
 
     <div class="section-divider"><span class="time-group-live-label"><span class="live-dot" aria-hidden="true"></span>진행 중</span></div>
 
-    <article class="session-item live-card" id="item-live">
+    <article class="session-item live-card section-gap-after" id="item-live">
       <div class="session-card">
         <div class="session-card-info">
           <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
@@ -1029,7 +1636,7 @@
 
     <div class="section-divider">오늘</div>
 
-    <article class="session-item" id="item-s1">
+    <article class="session-item section-gap-after" id="item-s1">
       <div class="session-card">
         <div class="session-card-info">
           <div class="session-card-title">🌅 2시간 모닝루틴 뽀모도로 세션</div>
@@ -1138,9 +1745,60 @@
       </div>
     </article>
 
+    <article class="session-item section-gap-after" id="item-s2b">
+      <div class="session-card">
+        <div class="session-card-info">
+          <div class="session-card-title">🧘 40분 저녁 리셋 스트레칭 세션</div>
+          <div class="session-card-meta">
+            <span>내일 20:00-20:40</span>
+            <div class="tb-mini" aria-hidden="true">
+              <div class="s" style="background:var(--block-checkin);width:12%"></div>
+              <div class="s" style="background:var(--block-focus);width:76%"></div>
+              <div class="s" style="background:var(--block-review);width:12%"></div>
+            </div>
+            <span>2/6명</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="act-btn" onclick="openEditModal('item-s2b','🧘 40분 저녁 리셋 스트레칭 세션','업무 후 몸과 집중을 가볍게 정리하는 40분 스트레칭 세션이에요.','내일 20:00-20:40')">편집</button>
+          <button type="button" class="act-btn danger">취소</button>
+          <button type="button" class="card-expand-btn" onclick="toggleDetail('item-s2b')" aria-label="상세 펼치기">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="session-detail">
+        <div class="detail-body">
+          <div class="detail-block">
+            <div class="detail-block-label">참가 신청자</div>
+            <div class="participant-list">
+              <div class="participant-row"><div class="participant-avatar">🐼</div><span class="participant-name">서하린</span><span class="participant-time">신청 완료</span></div>
+              <div class="participant-row"><div class="participant-avatar">🦔</div><span class="participant-name">오민석</span><span class="participant-time">신청 완료</span></div>
+            </div>
+          </div>
+          <div class="detail-block">
+            <div class="detail-block-label">타임블록</div>
+            <div class="detail-tb-bar">
+              <div class="tb-seg" style="background:var(--block-checkin);width:12.5%"></div>
+              <div class="tb-seg" style="background:var(--block-focus);width:75%"></div>
+              <div class="tb-seg" style="background:var(--block-review);width:12.5%"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>체크인 · 5분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>스트레칭 · 30분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-review)"></div>정리 · 5분</div>
+            </div>
+          </div>
+        </div>
+        <div class="detail-attrs">
+          <span class="nv-badge chatonly">💬 채팅전용</span>
+        </div>
+      </div>
+    </article>
+
     <div class="section-divider">이번 주</div>
 
-    <article class="session-item" id="item-s3">
+    <article class="session-item section-gap-after" id="item-s3">
       <div class="session-card">
         <div class="session-card-info">
           <div class="session-card-title">🌙 30분 하루 회고 세션</div>
@@ -1492,33 +2150,219 @@
     <h2 class="modal-title" id="editModalTitle">세션 편집</h2>
 
     <div class="modal-field">
-      <label class="modal-label" for="editDesc">세션 설명</label>
+      <label class="modal-label" for="editDesc">세션 설명 (200자 이내)</label>
       <textarea class="modal-textarea" id="editDesc" rows="4" placeholder="참가자에게 보여질 세션 설명이에요"></textarea>
     </div>
 
-    <div class="modal-disabled-row">
-      <div class="modal-disabled-field">
-        <span class="modal-label">세션 이름</span>
-        <div class="modal-disabled-wrap">
-          <span class="lock-tooltip">생성 후 변경할 수 없어요</span>
-          <input class="modal-disabled-input" id="editName" type="text" readonly aria-readonly="true">
+    <div class="edit-modal-actions">
+      <button type="button" class="edit-modal-btn danger" onclick="openSessionCancelModal()">세션 취소하기</button>
+      <div class="edit-modal-right-actions">
+        <button type="button" class="edit-modal-btn" onclick="closeEditModal()">닫기</button>
+        <button type="button" class="edit-modal-btn save" onclick="saveEdit()">저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cancelSessionModalOverlay" onclick="closeCancelModalOnBg(event)" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cancelSessionModalTitle" onclick="event.stopPropagation()">
+    <div id="cancelStep1" style="display:flex;flex-direction:column;gap:20px;">
+      <h2 class="cancel-confirm-title" id="cancelSessionModalTitle">세션을 취소할까요?</h2>
+      <div class="cancel-session-header">
+        <div class="cancel-session-header-line"></div>
+        <div>
+          <div class="cancel-session-header-title" id="cs-name">세션 이름</div>
+          <div class="cancel-session-header-time" id="cs-time"></div>
         </div>
       </div>
-      <div class="modal-disabled-field">
-        <span class="modal-label">시작 시간</span>
-        <div class="modal-disabled-wrap">
-          <span class="lock-tooltip">생성 후 변경할 수 없어요</span>
-          <input class="modal-disabled-input" id="editTime" type="text" readonly aria-readonly="true">
+      <div class="modal-field">
+        <label class="modal-label" for="cancelReasonTrigger">취소 사유</label>
+        <div class="reason-dropdown" id="cancelReasonDropdown">
+          <button type="button" class="reason-dropdown-trigger" id="cancelReasonTrigger" onclick="toggleCancelReasonMenu()">
+            <span class="reason-dropdown-label" id="cancelReasonLabel">사유를 선택해주세요</span>
+            <span class="reason-dropdown-caret" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+          <div class="reason-dropdown-menu" id="cancelReasonMenu">
+            <button type="button" class="reason-option" data-reason-value="personal" data-reason-label="개인 사정으로 진행이 어려워요" onclick="selectCancelReason('personal','개인 사정으로 진행이 어려워요')">개인 사정으로 진행이 어려워요</button>
+            <button type="button" class="reason-option" data-reason-value="low" data-reason-label="참가자가 너무 적어요" onclick="selectCancelReason('low','참가자가 너무 적어요')">참가자가 너무 적어요</button>
+            <button type="button" class="reason-option" data-reason-value="tech" data-reason-label="기술적 문제가 생겼어요" onclick="selectCancelReason('tech','기술적 문제가 생겼어요')">기술적 문제가 생겼어요</button>
+            <button type="button" class="reason-option" data-reason-value="change" data-reason-label="세션 내용을 변경하고 싶어요" onclick="selectCancelReason('change','세션 내용을 변경하고 싶어요')">세션 내용을 변경하고 싶어요</button>
+            <button type="button" class="reason-option" data-reason-value="other" data-reason-label="직접 입력" onclick="selectCancelReason('other','직접 입력')">직접 입력</button>
+          </div>
+        </div>
+        <p class="cancel-reason-note">취소 사유는 신청자 알림에 함께 전달돼요.</p>
+        <textarea class="modal-textarea" id="cancelCustom" rows="3" placeholder="취소 사유를 입력해주세요" style="display:none;" oninput="updateCancelNextButtonState()"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn-cancel" onclick="closeCancelSessionModal()">돌아가기</button>
+        <button type="button" class="modal-btn-save" id="cancelNextBtn" onclick="goToCancelConfirm()" disabled style="opacity:.35;cursor:default;">다음</button>
+      </div>
+    </div>
+    <div id="cancelStep2" class="cancel-step2" style="display:none;flex-direction:column;">
+      <h2 class="cancel-confirm-title">정말 취소할까요?</h2>
+      <div class="cancel-session-header">
+        <div class="cancel-session-header-line"></div>
+        <div>
+          <div class="cancel-session-name-row">
+            <div class="cancel-session-header-title" id="confirm-name">세션 이름</div>
+          </div>
+          <div class="cancel-session-header-time" id="confirm-time"></div>
+        </div>
+      </div>
+      <div class="cancel-reason-preview">
+        <span class="cancel-reason-label">취소 사유:</span> <span id="confirm-reason">-</span>
+      </div>
+      <div class="cancel-alert-box">
+        <div class="cancel-alert-line">
+          <span class="cancel-alert-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+              <path d="M11.12 3.5C11.51 2.83 12.49 2.83 12.88 3.5L21.45 18.2C21.84 18.88 21.35 19.72 20.57 19.72H3.43C2.65 19.72 2.16 18.88 2.55 18.2L11.12 3.5Z" fill="#FFA33F"/>
+              <path d="M12 8.1V13.2" stroke="#FFF8F0" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="16.25" r="1.2" fill="#FFF8F0"/>
+            </svg>
+          </span>
+          <span class="cancel-alert-copy">
+            <strong id="confirm-count">0명</strong>의 신청자에게 사유와 함께 취소 알림이 발송돼요.<br>이 작업은 되돌릴 수 없어요.
+          </span>
+        </div>
+      </div>
+      <div class="modal-footer cancel-step2-actions">
+        <button type="button" class="modal-btn-cancel" onclick="backToCancelReason()">돌아가기</button>
+        <button type="button" class="modal-btn-danger-fill" onclick="confirmSessionCancel()">취소하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="createSessionModalOverlay" onclick="closeCreateModalOnBg(event)" role="presentation">
+  <div class="modal create-modal" role="dialog" aria-modal="true" aria-label="세션 생성 단계 모달" onclick="event.stopPropagation()">
+    <div class="create-modal-head">
+      <div class="create-modal-title-wrap">
+        <div class="create-progress" aria-hidden="true">
+          <span class="create-progress-seg active" data-create-seg="1"></span>
+          <span class="create-progress-seg" data-create-seg="2"></span>
+          <span class="create-progress-seg" data-create-seg="3"></span>
         </div>
       </div>
     </div>
 
-    <div class="modal-footer">
-      <button type="button" class="modal-btn-cancel" onclick="closeEditModal()">취소</button>
-      <button type="button" class="modal-btn-save" onclick="saveEdit()">저장하기</button>
+    <div class="create-step-card active" id="createStep1">
+      <div class="create-step-q">세션을 어떻게 구성할까요?</div>
+      <div class="modal-field">
+        <label class="modal-label">테마</label>
+        <div class="create-chip-row" id="createThemeRow">
+          <button type="button" class="create-chip" data-create-value="focus" onclick="selectCreateChip('theme','focus',this)">몰입(기본)</button>
+          <button type="button" class="create-chip" data-create-value="morning_page" onclick="selectCreateChip('theme','morning_page',this)">모닝 페이지</button>
+          <button type="button" class="create-chip" data-create-value="morning_routine" onclick="selectCreateChip('theme','morning_routine',this)">모닝 루틴</button>
+          <button type="button" class="create-chip" data-create-value="daily_review" onclick="selectCreateChip('theme','daily_review',this)">하루 회고</button>
+          <button type="button" class="create-chip" data-create-value="reading" onclick="selectCreateChip('theme','reading',this)">독서</button>
+          <button type="button" class="create-chip" data-create-value="housework" onclick="selectCreateChip('theme','housework',this)">집안일</button>
+          <button type="button" class="create-chip" data-create-value="home_workout" onclick="selectCreateChip('theme','home_workout',this)">홈트</button>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">세션 시간</label>
+        <div class="create-chip-row" id="createDurationRow">
+          <button type="button" class="create-chip" data-create-value="30" onclick="selectCreateChip('duration','30',this)">30분</button>
+          <button type="button" class="create-chip" data-create-value="60" onclick="selectCreateChip('duration','60',this)">1시간</button>
+          <button type="button" class="create-chip" data-create-value="90" onclick="selectCreateChip('duration','90',this)">90분</button>
+          <button type="button" class="create-chip" data-create-value="120" onclick="selectCreateChip('duration','120',this)">2시간</button>
+          <button type="button" class="create-chip" data-create-value="180" onclick="selectCreateChip('duration','180',this)">3시간</button>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">구조</label>
+        <div class="create-chip-row" id="createStructureRow">
+          <button type="button" class="create-chip" data-create-value="classic" onclick="selectCreateChip('structure','classic',this)">일반</button>
+          <button type="button" class="create-chip" data-create-value="pomodoro" onclick="selectCreateChip('structure','pomodoro',this)">🍅 뽀모도로</button>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">세션 모드</label>
+        <div class="create-chip-row" id="createModeRow">
+          <button type="button" class="create-chip" data-create-value="video" onclick="selectCreateChip('mode','video',this)">🗣️ 대화+채팅</button>
+          <button type="button" class="create-chip" data-create-value="chat" onclick="selectCreateChip('mode','chat',this)">💬 채팅 전용</button>
+        </div>
+      </div>
+      <div class="create-auto-title" id="createAutoTitle">선택한 구성으로 세션 제목이 자동 생성돼요</div>
+    </div>
+
+    <div class="create-step-card" id="createStep2">
+      <div class="create-step-q">언제 세션을 진행할까요?</div>
+      <div class="create-col-stack">
+        <div class="create-field-grid two">
+          <div class="modal-field">
+            <label class="modal-label" for="createDate">날짜</label>
+            <input class="modal-input" id="createDate" type="date" value="" onchange="updateCreateSummary();updateCreateNextButtonState()">
+          </div>
+          <div class="modal-field">
+            <label class="modal-label">참여 인원</label>
+            <div class="reason-dropdown" id="createParticipantsDropdown">
+              <button type="button" class="create-input-trigger" id="createParticipantsTrigger" onclick="toggleCreateParticipantsMenu()">
+                <span class="reason-dropdown-label placeholder" id="createParticipantsLabel">참여 인원을 선택해 주세요</span>
+                <span class="reason-dropdown-caret" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              </button>
+              <div class="reason-dropdown-menu" id="createParticipantsMenu">
+                <button type="button" class="reason-option" data-participant-value="4" onclick="selectCreateParticipants('4')">4명</button>
+                <button type="button" class="reason-option" data-participant-value="6" onclick="selectCreateParticipants('6')">6명</button>
+                <button type="button" class="reason-option" data-participant-value="8" onclick="selectCreateParticipants('8')">8명</button>
+                <button type="button" class="reason-option" data-participant-value="10" onclick="selectCreateParticipants('10')">10명</button>
+                <button type="button" class="reason-option" data-participant-value="12" onclick="selectCreateParticipants('12')">12명</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="create-field-grid two">
+          <div class="modal-field">
+            <label class="modal-label" for="createTime">시작 시간</label>
+            <input class="modal-input" id="createTime" type="time" value="" onchange="updateCreateEndTime()">
+          </div>
+          <div class="modal-field">
+            <label class="modal-label" for="createEndTime">종료 시간</label>
+            <input class="modal-input create-end-input" id="createEndTime" type="time" value="" disabled>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="create-step-card" id="createStep3">
+      <div class="create-step-q">거의 다 됐어요!</div>
+      <div class="create-summary-box">
+        <div class="create-summary-title" id="createSummaryTitle">🌅 2시간 모닝루틴 뽀모도로 세션</div>
+        <div class="create-summary-meta" id="createSummaryMeta"></div>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label" for="createDesc">세션 설명</label>
+        <textarea class="modal-textarea" id="createDesc" rows="3" placeholder="참가자에게 보여줄 세션 소개를 입력해 주세요"></textarea>
+      </div>
+      <div class="modal-field">
+        <label class="modal-label">배경음악</label>
+        <div class="create-chip-row" id="createMusicRow">
+          <button type="button" class="create-chip" data-create-value="none" onclick="selectCreateChip('music','none',this)">없음</button>
+          <button type="button" class="create-chip" data-create-value="cafe" onclick="selectCreateChip('music','cafe',this)">카페</button>
+          <button type="button" class="create-chip" data-create-value="rain" onclick="selectCreateChip('music','rain',this)">빗소리</button>
+          <button type="button" class="create-chip" data-create-value="wave" onclick="selectCreateChip('music','wave',this)">파도</button>
+          <button type="button" class="create-chip" data-create-value="noise" onclick="selectCreateChip('music','noise',this)">백색소음</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="create-modal-footer">
+      <button type="button" class="modal-btn-cancel" onclick="handleCreatePrev()" id="createPrevBtn">이전</button>
+      <button type="button" class="modal-btn-save" onclick="handleCreateNext()" id="createNextBtn">다음</button>
     </div>
   </div>
 </div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
 
 <script>
   function closeHeaderMobileMenu() {
@@ -1552,6 +2396,8 @@
     if (e.key === 'Escape') {
       closeHeaderMobileMenu();
       closeEditModal();
+      closeCancelSessionModal();
+      closeCreateSessionModal();
     }
   });
 
@@ -1598,16 +2444,106 @@
   }
 
   function toggleDetail(id) {
-    document.getElementById(id).classList.toggle('expanded');
+    const item = document.getElementById(id);
+    if (!item) return;
+    const detail = item.querySelector('.session-detail');
+    if (!detail || detail.dataset.animating === 'true') return;
+
+    const isOpening = !item.classList.contains('expanded');
+    detail.dataset.animating = 'true';
+    const clearInlineStyles = () => {
+      detail.style.height = '';
+      detail.style.opacity = '';
+      detail.style.transform = '';
+      detail.style.paddingTop = '';
+      detail.style.paddingBottom = '';
+      detail.style.overflow = '';
+      detail.style.transition = '';
+    };
+
+    if (isOpening) {
+      detail.style.display = 'flex';
+      detail.style.height = 'auto';
+      detail.style.paddingTop = '18px';
+      detail.style.paddingBottom = '22px';
+      const targetHeight = detail.scrollHeight + 2;
+
+      detail.style.height = '0px';
+      detail.style.opacity = '0';
+      detail.style.transform = 'translateY(-4px)';
+      detail.style.paddingTop = '0px';
+      detail.style.paddingBottom = '0px';
+      detail.style.overflow = 'hidden';
+      detail.style.transition = 'none';
+      void detail.offsetHeight;
+
+      detail.style.transition = 'height 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1), padding 320ms cubic-bezier(0.22, 1, 0.36, 1)';
+      detail.style.height = `${targetHeight}px`;
+      detail.style.opacity = '1';
+      detail.style.transform = 'translateY(0)';
+      detail.style.paddingTop = '18px';
+      detail.style.paddingBottom = '22px';
+
+      const onOpenEnd = (event) => {
+        if (event.propertyName !== 'height') return;
+        detail.removeEventListener('transitionend', onOpenEnd);
+        item.classList.add('expanded');
+        clearInlineStyles();
+        detail.style.height = 'auto';
+        detail.dataset.animating = 'false';
+      };
+      detail.addEventListener('transitionend', onOpenEnd);
+      return;
+    }
+
+    const startHeight = detail.scrollHeight + 2;
+    detail.style.height = `${startHeight}px`;
+    detail.style.opacity = '1';
+    detail.style.transform = 'translateY(0)';
+    detail.style.paddingTop = '18px';
+    detail.style.paddingBottom = '22px';
+    detail.style.overflow = 'hidden';
+    detail.style.transition = 'none';
+    void detail.offsetHeight;
+
+    detail.style.transition = 'height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+    detail.style.height = '0px';
+    detail.style.opacity = '0';
+    detail.style.transform = 'translateY(-4px)';
+    detail.style.paddingTop = '0px';
+    detail.style.paddingBottom = '0px';
+
+    const onCloseEnd = (event) => {
+      if (event.propertyName !== 'height') return;
+      detail.removeEventListener('transitionend', onCloseEnd);
+      detail.style.display = 'none';
+      clearInlineStyles();
+      detail.dataset.animating = 'false';
+      item.classList.remove('expanded');
+    };
+    detail.addEventListener('transitionend', onCloseEnd);
   }
 
   let currentEditId = null;
+  let currentEditName = '';
+  let currentEditTime = '';
+  let currentEditParticipants = 0;
+  let selectedCancelReason = '';
+  let selectedCancelReasonLabel = '';
 
   function openEditModal(itemId, name, desc, time) {
     currentEditId = itemId;
-    document.getElementById('editName').value = name;
+    currentEditName = name;
+    currentEditTime = time;
+    const item = document.getElementById(itemId);
+    const participantSummaryEl = item ? item.querySelector('.session-card-participants') : null;
+    const participantsText = participantSummaryEl
+      ? (participantSummaryEl.querySelector(':scope > span:last-child')?.textContent || participantSummaryEl.textContent || '')
+      : '';
+    const participantsMatch = participantsText.match(/신청\s*(\d+)\s*\/\s*\d+명/);
+    currentEditParticipants = participantsMatch ? Number(participantsMatch[1]) : 0;
     document.getElementById('editDesc').value = desc;
-    document.getElementById('editTime').value = time;
+    document.getElementById('cancelSessionModalOverlay').classList.remove('show');
     document.getElementById('editModalOverlay').classList.add('show');
   }
 
@@ -1616,13 +2552,435 @@
     currentEditId = null;
   }
 
+  const CREATE_THEME_MAP = {
+    focus: { emoji: '🌿', label: '몰입' },
+    morning_page: { emoji: '📓', label: '모닝페이지' },
+    morning_routine: { emoji: '🌅', label: '모닝루틴' },
+    home_workout: { emoji: '🏋️', label: '홈트' },
+    daily_review: { emoji: '🌙', label: '하루 회고' },
+    housework: { emoji: '🧹', label: '집안일' },
+    reading: { emoji: '📚', label: '독서' }
+  };
+  const CREATE_DURATION_MAP = {
+    '30': '30분',
+    '60': '1시간',
+    '90': '90분',
+    '120': '2시간',
+    '180': '3시간'
+  };
+  let createStep = 1;
+  let createStepAnimating = false;
+  const createState = {
+    theme: '',
+    duration: '',
+    structure: '',
+    mode: '',
+    music: '',
+    participants: '',
+    title: ''
+  };
+
+  function resetCreateState() {
+    createStepAnimating = false;
+    createStep = 1;
+    createState.theme = '';
+    createState.duration = '';
+    createState.structure = '';
+    createState.mode = '';
+    createState.music = '';
+    createState.participants = '';
+    createState.title = '';
+    document.getElementById('createDate').value = '';
+    document.getElementById('createTime').value = '';
+    document.getElementById('createEndTime').value = '';
+    document.getElementById('createParticipantsLabel').textContent = '참여 인원을 선택해 주세요';
+    document.getElementById('createParticipantsLabel').classList.add('placeholder');
+    document.querySelectorAll('#createParticipantsMenu .reason-option').forEach((option) => {
+      option.classList.remove('selected');
+    });
+    closeCreateParticipantsMenu();
+    document.getElementById('createDesc').value = '';
+    updateCreateChipSelections();
+    updateCreateAutoTitle();
+    updateCreateEndTime();
+    updateCreateSummary();
+    setCreateStepInstant(1);
+    updateCreateStepUI();
+    updateCreateNextButtonState();
+  }
+
+  function openCreateSessionModal() {
+    resetCreateState();
+    document.getElementById('createSessionModalOverlay').classList.add('show');
+  }
+
+  function closeCreateSessionModal() {
+    document.getElementById('createSessionModalOverlay').classList.remove('show');
+  }
+
+  function closeCreateModalOnBg(e) {
+    if (e.target === document.getElementById('createSessionModalOverlay')) closeCreateSessionModal();
+  }
+
+  function setCreateStepInstant(step) {
+    document.querySelectorAll('.create-step-card').forEach((card, idx) => {
+      card.classList.remove('enter-fade', 'exit-fade');
+      card.classList.toggle('active', idx + 1 === step);
+    });
+  }
+
+  function animateCreateStepChange(nextStep) {
+    if (createStepAnimating || nextStep === createStep) return;
+    const currentCard = document.getElementById(`createStep${createStep}`);
+    const nextCard = document.getElementById(`createStep${nextStep}`);
+    if (!currentCard || !nextCard) {
+      createStep = nextStep;
+      updateCreateStepUI();
+      return;
+    }
+
+    createStepAnimating = true;
+
+    const onExitEnd = () => {
+      currentCard.removeEventListener('animationend', onExitEnd);
+      currentCard.classList.remove('active', 'enter-fade', 'exit-fade');
+
+      createStep = nextStep;
+      updateCreateStepUI();
+      nextCard.classList.add('active', 'enter-fade');
+    };
+
+    const onEnterEnd = () => {
+      nextCard.classList.remove('enter-fade', 'exit-fade');
+      createStepAnimating = false;
+      nextCard.removeEventListener('animationend', onEnterEnd);
+    };
+
+    currentCard.addEventListener('animationend', onExitEnd, { once: true });
+    nextCard.addEventListener('animationend', onEnterEnd);
+    currentCard.classList.add('exit-fade');
+  }
+
+  function updateCreateStepUI() {
+    document.querySelectorAll('.create-progress-seg').forEach((seg) => {
+      const segStep = Number(seg.dataset.createSeg || '0');
+      seg.classList.toggle('active', segStep <= createStep);
+    });
+    const prevBtn = document.getElementById('createPrevBtn');
+    const nextBtn = document.getElementById('createNextBtn');
+    prevBtn.textContent = '이전';
+    nextBtn.textContent = createStep === 3 ? '세션 만들기' : '다음';
+    updateCreateNextButtonState();
+  }
+
+  function selectCreateChip(group, value, button) {
+    createState[group] = value;
+    const row = button.closest('.create-chip-row');
+    if (row) {
+      row.querySelectorAll('.create-chip').forEach((chip) => chip.classList.remove('selected'));
+    }
+    button.classList.add('selected');
+    if (group === 'theme' || group === 'duration' || group === 'structure' || group === 'mode') {
+      updateCreateAutoTitle();
+      if (group === 'duration') updateCreateEndTime();
+      updateCreateSummary();
+    }
+    if (group === 'music') {
+      updateCreateSummary();
+    }
+    updateCreateNextButtonState();
+  }
+
+  function updateCreateEndTime() {
+    const startRaw = document.getElementById('createTime').value || '07:00';
+    const [startHour, startMinute] = startRaw.split(':').map(Number);
+    const durationMinutes = Number(createState.duration || '120');
+    if (!document.getElementById('createTime').value || !createState.duration) {
+      document.getElementById('createEndTime').value = '';
+      updateCreateNextButtonState();
+      return;
+    }
+    if (Number.isNaN(startHour) || Number.isNaN(startMinute) || Number.isNaN(durationMinutes)) return;
+
+    const startTotal = startHour * 60 + startMinute;
+    const endTotal = startTotal + durationMinutes;
+    const endHour = Math.floor((endTotal % (24 * 60)) / 60);
+    const endMinute = endTotal % 60;
+    const endText = `${String(endHour).padStart(2, '0')}:${String(endMinute).padStart(2, '0')}`;
+    document.getElementById('createEndTime').value = endText;
+    updateCreateSummary();
+    updateCreateNextButtonState();
+  }
+
+  function toggleCreateParticipantsMenu() {
+    const dropdown = document.getElementById('createParticipantsDropdown');
+    if (!dropdown) return;
+    dropdown.classList.toggle('open');
+  }
+
+  function closeCreateParticipantsMenu() {
+    const dropdown = document.getElementById('createParticipantsDropdown');
+    if (!dropdown) return;
+    dropdown.classList.remove('open');
+  }
+
+  function selectCreateParticipants(value) {
+    createState.participants = value;
+    const label = document.getElementById('createParticipantsLabel');
+    label.textContent = `${value}명`;
+    label.classList.remove('placeholder');
+    document.querySelectorAll('#createParticipantsMenu .reason-option').forEach((option) => {
+      option.classList.toggle('selected', option.dataset.participantValue === value);
+    });
+    closeCreateParticipantsMenu();
+    updateCreateSummary();
+    updateCreateNextButtonState();
+  }
+
+  document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('createParticipantsDropdown');
+    if (!dropdown) return;
+    if (!dropdown.contains(e.target)) {
+      closeCreateParticipantsMenu();
+    }
+  });
+
+  function updateCreateNextButtonState() {
+    const nextBtn = document.getElementById('createNextBtn');
+    if (!nextBtn) return;
+    let canProceed = true;
+    if (createStep === 1) {
+      canProceed = !!(createState.theme && createState.duration && createState.structure && createState.mode);
+    } else if (createStep === 2) {
+      const date = document.getElementById('createDate').value;
+      const start = document.getElementById('createTime').value;
+      const end = document.getElementById('createEndTime').value;
+      canProceed = !!(date && start && end && createState.participants);
+    }
+    nextBtn.disabled = !canProceed;
+  }
+
+  function updateCreateChipSelections() {
+    const rows = [
+      ['createThemeRow', 'theme'],
+      ['createDurationRow', 'duration'],
+      ['createStructureRow', 'structure'],
+      ['createModeRow', 'mode'],
+      ['createMusicRow', 'music']
+    ];
+    rows.forEach(([rowId, key]) => {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      row.querySelectorAll('.create-chip').forEach((chip) => chip.classList.remove('selected'));
+      const selected = Array.from(row.querySelectorAll('.create-chip')).find((chip) => {
+        const handler = chip.getAttribute('onclick') || '';
+        return handler.includes(`'${key}'`) && handler.includes(`'${createState[key]}'`);
+      });
+      if (selected) selected.classList.add('selected');
+    });
+  }
+
+  function updateCreateAutoTitle() {
+    const allRequired = createState.theme && createState.duration && createState.structure;
+    if (!allRequired) {
+      createState.title = '';
+      document.getElementById('createAutoTitle').textContent = '선택한 구성으로 세션 제목이 자동 생성돼요';
+      document.getElementById('createSummaryTitle').textContent = '세션 제목 미리보기';
+      return;
+    }
+    const themeInfo = CREATE_THEME_MAP[createState.theme] || { emoji: '', label: '' };
+    const duration = CREATE_DURATION_MAP[createState.duration] || '';
+    const structure = createState.structure === 'pomodoro' ? '뽀모도로' : '';
+    const title = [duration, themeInfo.label, structure, '세션'].filter(Boolean).join(' ');
+    const fullTitle = `${themeInfo.emoji} ${title}`.trim();
+    createState.title = fullTitle;
+    document.getElementById('createAutoTitle').textContent = createState.title;
+    document.getElementById('createSummaryTitle').textContent = createState.title;
+  }
+
+  function updateCreateSummary() {
+    const date = document.getElementById('createDate').value || '-';
+    const startTime = document.getElementById('createTime').value || '--:--';
+    const endTime = document.getElementById('createEndTime').value || '--:--';
+    const participants = createState.participants ? `${createState.participants}명` : '-';
+    const mode = createState.mode === 'video'
+      ? '대화+채팅'
+      : (createState.mode === 'chat' ? '채팅 전용' : '-');
+    document.getElementById('createSummaryMeta').innerHTML = `
+      <span>📅 ${date} ${startTime} - ${endTime}</span>
+      <span>공개 · 참여 인원 ${participants} · ${mode}</span>
+    `;
+  }
+
+  function handleCreatePrev() {
+    if (createStepAnimating) return;
+    if (createStep === 1) {
+      closeCreateSessionModal();
+      return;
+    }
+    animateCreateStepChange(createStep - 1);
+  }
+
+  function handleCreateNext() {
+    if (createStepAnimating) return;
+    if (createStep < 3) {
+      updateCreateSummary();
+      animateCreateStepChange(createStep + 1);
+      return;
+    }
+    closeCreateSessionModal();
+    showToast('새 세션이 생성되었습니다');
+  }
+
   function closeModalOnBg(e) {
     if (e.target === document.getElementById('editModalOverlay')) closeEditModal();
   }
 
+  function openSessionCancelModal() {
+    if (!currentEditId) return;
+    document.getElementById('cs-name').textContent = currentEditName;
+    document.getElementById('cs-time').textContent = currentEditTime;
+    selectedCancelReason = '';
+    selectedCancelReasonLabel = '';
+    document.getElementById('cancelReasonLabel').textContent = '사유를 선택해주세요';
+    document.getElementById('cancelReasonDropdown').classList.remove('open');
+    document.querySelectorAll('#cancelReasonMenu .reason-option').forEach((option) => {
+      option.classList.remove('selected');
+    });
+    document.getElementById('cancelCustom').value = '';
+    document.getElementById('cancelCustom').style.display = 'none';
+    document.getElementById('cancelStep1').style.display = 'flex';
+    document.getElementById('cancelStep2').style.display = 'none';
+    const nextBtn = document.getElementById('cancelNextBtn');
+    nextBtn.disabled = true;
+    nextBtn.style.opacity = '.35';
+    nextBtn.style.cursor = 'default';
+    document.getElementById('editModalOverlay').classList.remove('show');
+    document.getElementById('cancelSessionModalOverlay').classList.add('show');
+  }
+
+  function closeCancelSessionModal() {
+    closeCancelReasonMenu();
+    document.getElementById('cancelSessionModalOverlay').classList.remove('show');
+    if (currentEditId) {
+      document.getElementById('editModalOverlay').classList.add('show');
+    }
+  }
+
+  function closeCancelModalOnBg(e) {
+    if (e.target === document.getElementById('cancelSessionModalOverlay')) closeCancelSessionModal();
+  }
+
+  function toggleCancelReasonMenu() {
+    const dropdown = document.getElementById('cancelReasonDropdown');
+    if (!dropdown) return;
+    dropdown.classList.toggle('open');
+  }
+
+  function closeCancelReasonMenu() {
+    const dropdown = document.getElementById('cancelReasonDropdown');
+    if (!dropdown) return;
+    dropdown.classList.remove('open');
+  }
+
+  function selectCancelReason(value, label) {
+    selectedCancelReason = value;
+    selectedCancelReasonLabel = label;
+    document.getElementById('cancelReasonLabel').textContent = label;
+    document.querySelectorAll('#cancelReasonMenu .reason-option').forEach((option) => {
+      option.classList.toggle('selected', option.dataset.reasonValue === value);
+    });
+    document.getElementById('cancelCustom').style.display = value === 'other' ? 'block' : 'none';
+    closeCancelReasonMenu();
+    updateCancelNextButtonState();
+  }
+
+  function updateCancelNextButtonState() {
+    const reason = selectedCancelReason;
+    const customReason = document.getElementById('cancelCustom').value.trim();
+    const canProceed = !!reason && (reason !== 'other' || customReason.length > 0);
+    const btn = document.getElementById('cancelNextBtn');
+    btn.disabled = !canProceed;
+    btn.style.opacity = canProceed ? '1' : '.35';
+    btn.style.cursor = canProceed ? 'pointer' : 'default';
+  }
+
+  function transitionCancelSteps(fromEl, toEl, direction = 'forward') {
+    if (!fromEl || !toEl) return;
+    fromEl.style.display = 'none';
+    toEl.style.display = 'flex';
+  }
+
+  function goToCancelConfirm() {
+    const reason = selectedCancelReason;
+    if (!reason) return;
+    const customReason = document.getElementById('cancelCustom').value.trim();
+    const confirmReason = reason === 'other'
+      ? (customReason || '직접 입력')
+      : selectedCancelReasonLabel;
+
+    document.getElementById('confirm-name').textContent = currentEditName;
+    document.getElementById('confirm-time').textContent = currentEditTime;
+    document.getElementById('confirm-count').textContent = `${currentEditParticipants}명`;
+    document.getElementById('confirm-reason').textContent = confirmReason;
+    transitionCancelSteps(
+      document.getElementById('cancelStep1'),
+      document.getElementById('cancelStep2'),
+      'forward'
+    );
+  }
+
+  function backToCancelReason() {
+    transitionCancelSteps(
+      document.getElementById('cancelStep2'),
+      document.getElementById('cancelStep1'),
+      'backward'
+    );
+  }
+
+  function confirmSessionCancel() {
+    if (!currentEditId) return;
+    closeCancelReasonMenu();
+    document.getElementById('editModalOverlay').classList.remove('show');
+    document.getElementById('cancelSessionModalOverlay').classList.remove('show');
+    currentEditId = null;
+    currentEditName = '';
+    currentEditTime = '';
+    currentEditParticipants = 0;
+
+    const cancelledTabBtn = document.querySelector(".tab-bar .tab[onclick*=\"'cancelled'\"]");
+    if (cancelledTabBtn) cancelledTabBtn.click();
+    showToast('세션이 취소되었습니다');
+  }
+
+  document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('cancelReasonDropdown');
+    if (!dropdown) return;
+    if (!dropdown.contains(e.target)) {
+      closeCancelReasonMenu();
+    }
+  });
+
   function saveEdit() {
     if (!currentEditId) return;
     closeEditModal();
+    showToast('변경 사항이 저장되었습니다');
+  }
+
+  function showToast(message) {
+    const stack = document.getElementById('toastStack');
+    if (!stack) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast-item';
+    toast.textContent = message;
+    stack.appendChild(toast);
+
+    window.setTimeout(() => {
+      toast.classList.add('toast-out');
+      window.setTimeout(() => {
+        toast.remove();
+      }, 180);
+    }, 1800);
   }
 
   function injectCardThemeBadges() {
@@ -1762,13 +3120,15 @@
         avatarEl.textContent = avatar.textContent.trim() || '🙂';
         avatars.appendChild(avatarEl);
       });
-      participantSummary.appendChild(avatars);
 
       const participantText = document.createElement('span');
       const match = participantsRaw.match(/(\d+)\s*\/\s*(\d+)명/);
       participantText.textContent = match
-        ? `신청 ${match[1]}명 · 정원 ${match[2]}명`
-        : (participantsRaw || '신청 0명 · 정원 0명');
+        ? `신청 ${match[1]}/${match[2]}명`
+        : (participantsRaw || '신청 0/0명');
+      if (avatars.childElementCount > 0) {
+        participantSummary.appendChild(avatars);
+      }
       participantSummary.appendChild(participantText);
       footer.appendChild(participantSummary);
 

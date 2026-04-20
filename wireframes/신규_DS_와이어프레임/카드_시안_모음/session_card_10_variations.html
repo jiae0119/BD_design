@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세션 카드 디자인 10종 시안</title>
+<style>
+  :root {
+    --bg-page: #f8f6f2; 
+    --bg-surface: #ffffff;
+    --bg-subtle: #f2efe9;
+    --border-subtle: #ece9e4; 
+    --border-default: #d3cec9;
+    --text-primary: #141310; 
+    --text-secondary: #302e27; 
+    --text-tertiary: #6c6660; 
+    --brand-default: #ffbf0a; 
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 999px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    padding: 60px 40px;
+    line-height: 1.5;
+  }
+
+  .header {
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    text-align: center;
+  }
+  .header h1 { font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+  .header p { font-size: 16px; color: var(--text-tertiary); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .showcase-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .showcase-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ==================================
+     Card 1: Clean & Essential (기본 미니멀)
+     ================================== */
+  .card-1 {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+    transition: box-shadow 0.2s;
+  }
+  .card-1:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .card-1 .badges { display: flex; gap: 6px; }
+  .card-1 .badge { background: var(--bg-subtle); color: var(--text-secondary); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .card-1 .title { font-size: 18px; font-weight: 700; }
+  .card-1 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .card-1 .host { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; }
+  .card-1 .host-av { width: 24px; height: 24px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .card-1 .count { font-size: 14px; color: var(--text-tertiary); font-weight: 500; }
+
+  /* ==================================
+     Card 2: Host-Centric (호스트 아바타 강조형)
+     ================================== */
+  .card-2 {
+    background: var(--bg-surface);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex; gap: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+  .card-2 .host-large { width: 56px; height: 56px; border-radius: 50%; background: #fef08a; font-size: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .card-2 .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card-2 .title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .card-2 .badges { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; font-weight: 500; }
+  .card-2 .footer { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); }
+
+  /* ==================================
+     Card 3: Typography Driven (타이포그래피 / 텍스트 중심)
+     ================================== */
+  .card-3 {
+    background: transparent;
+    border-bottom: 2px solid var(--text-primary);
+    padding: 16px 0;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-3 .top-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-tertiary); letter-spacing: 0.5px; }
+  .card-3 .title { font-size: 22px; font-weight: 800; line-height: 1.3; color: var(--text-primary); }
+  .card-3 .host { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+
+  /* ==================================
+     Card 4: Outline / Brutalist (라인 강조형)
+     ================================== */
+  .card-4 {
+    background: var(--bg-surface);
+    border: 2px solid var(--text-primary);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--text-primary);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .card-4:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--text-primary); }
+  .card-4 .badges { display: flex; gap: 8px; }
+  .card-4 .badge { border: 1px solid var(--text-primary); font-size: 11px; font-weight: 800; padding: 2px 8px; text-transform: uppercase; }
+  .card-4 .title { font-size: 18px; font-weight: 800; }
+  .card-4 .footer { display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed var(--text-primary); padding-top: 12px; margin-top: auto; }
+  .card-4 .host { font-weight: 700; font-size: 14px; }
+  .card-4 .count { font-weight: 700; font-size: 14px; }
+
+  /* ==================================
+     Card 5: Minimal Dots (점과 선 기반)
+     ================================== */
+  .card-5 {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card-5 .title { font-size: 17px; font-weight: 700; }
+  .card-5 .badges { display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary); align-items: center; }
+  .card-5 .badges span { display: flex; align-items: center; gap: 4px; }
+  .card-5 .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .card-5 .dot.blue { background: #3b82f6; }
+  .card-5 .dot.red { background: #ef4444; }
+  .card-5 .footer { display: flex; justify-content: space-between; margin-top: 12px; color: var(--text-tertiary); font-size: 13px; }
+
+  /* ==================================
+     Card 6: Accent Left Border (좌측 포인트 라인형)
+     ================================== */
+  .card-6 {
+    background: var(--bg-surface);
+    border-radius: var(--radius-md);
+    border-left: 6px solid var(--brand-default);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    padding: 20px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-6 .title { font-size: 18px; font-weight: 700; }
+  .card-6 .badges { font-size: 13px; color: var(--brand-text); font-weight: 600; margin-bottom: 8px; }
+  .card-6 .footer { display: flex; align-items: center; gap: 16px; font-size: 14px; color: var(--text-secondary); }
+  .card-6 .divider { width: 1px; height: 12px; background: var(--border-default); }
+
+  /* ==================================
+     Card 7: Split Container (상하 분할형)
+     ================================== */
+  .card-7 {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .card-7 .top { padding: 20px; background: var(--bg-surface); }
+  .card-7 .title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+  .card-7 .badges { display: flex; gap: 6px; }
+  .card-7 .badge { border: 1px solid var(--border-default); border-radius: var(--radius-full); padding: 4px 12px; font-size: 12px; font-weight: 500; color: var(--text-tertiary); }
+  .card-7 .bottom { padding: 16px 20px; background: var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; }
+
+  /* ==================================
+     Card 8: Floating Soft (입체감 / 둥근 모서리형)
+     ================================== */
+  .card-8 {
+    background: var(--bg-surface);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 12px 32px rgba(21,14,7,0.06);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 16px;
+    position: relative;
+    border: 1px solid #fff;
+  }
+  .card-8 .badges { display: flex; gap: 8px; }
+  .card-8 .badge { background: #f3f0ff; color: #6b46c1; padding: 6px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; }
+  .card-8 .badge.alt { background: #ffe4e6; color: #e11d48; }
+  .card-8 .title { font-size: 19px; font-weight: 800; }
+  .card-8 .footer { display: flex; justify-content: space-between; align-items: center; }
+  .card-8 .host { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .card-8 .host-icon { font-size: 20px; }
+  .card-8 .count { background: var(--bg-page); padding: 6px 12px; border-radius: var(--radius-full); font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+
+  /* ==================================
+     Card 9: Dark / Inverted (다크 포인트형)
+     ================================== */
+  .card-9 {
+    background: #1e1e1e;
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .card-9 .badges { font-size: 12px; color: #a0aec0; font-weight: 600; letter-spacing: 0.5px; }
+  .card-9 .title { font-size: 18px; font-weight: 700; color: #ffffff; }
+  .card-9 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .card-9 .host { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #cbd5e1; }
+  .card-9 .host-av { width: 28px; height: 28px; border-radius: 50%; background: #4a5568; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .card-9 .count { font-size: 14px; color: #ffbf0a; font-weight: 700; }
+
+  /* ==================================
+     Card 10: Horizontal Ticket (가로 티켓형)
+     ================================== */
+  .card-10 {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-lg);
+    display: flex;
+    overflow: hidden;
+  }
+  .card-10 .left {
+    padding: 20px;
+    flex: 1;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .card-10 .title { font-size: 17px; font-weight: 700; }
+  .card-10 .host { font-size: 13px; color: var(--text-secondary); font-weight: 500; display: flex; align-items: center; gap: 6px;}
+  .card-10 .right {
+    width: 100px;
+    border-left: 2px dashed var(--border-subtle);
+    background: var(--bg-subtle);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 16px;
+  }
+  .card-10 .count-num { font-size: 20px; font-weight: 800; color: var(--brand-text); }
+  .card-10 .count-label { font-size: 11px; color: var(--text-tertiary); font-weight: 600; }
+  .card-10 .badge-icon { font-size: 18px; }
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>세션 카드 디자인 10종 아이디어</h1>
+  <p>시간, 타임블록 등 부가 정보를 제외하고 "제목 / 뱃지 / 호스트 / 신청자수" 에만 집중한 카드 레이아웃 시안입니다.</p>
+</div>
+
+<div class="grid">
+
+  <!-- 1 -->
+  <div class="showcase-item">
+    <div class="showcase-label">1. Clean & Essential (기본 미니멀)</div>
+    <div class="card-1">
+      <div class="badges">
+        <span class="badge">채팅전용</span>
+        <span class="badge">여성전용</span>
+      </div>
+      <div class="title">오전 집중력을 깨우는 뽀모도로 세션</div>
+      <div class="footer">
+        <div class="host"><div class="host-av">🌸</div> 김민지</div>
+        <div class="count">4 / 8명 참여</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="showcase-item">
+    <div class="showcase-label">2. Host-Centric (호스트 아바타 강조형)</div>
+    <div class="card-2">
+      <div class="host-large">☀️</div>
+      <div class="content">
+        <div class="title">나른한 오후, 같이 집청소 해요 🧹</div>
+        <div class="badges">대화+채팅 · 누구나 참여가능</div>
+        <div class="footer">
+          <span class="name">호스트: 정리왕</span>
+          <span class="count">1/6 명</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="showcase-item">
+    <div class="showcase-label">3. Typography Driven (텍스트 중심형)</div>
+    <div class="card-3">
+      <div class="top-row">
+        <span>FEMALE ONLY / CHAT ONLY</span>
+        <span>9 / 10 JOINED</span>
+      </div>
+      <div class="title">1시간 모닝페이지 세션</div>
+      <div class="host">Hosted by 이소연</div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="showcase-item">
+    <div class="showcase-label">4. Outline / Brutalist (라인 강조형)</div>
+    <div class="card-4">
+      <div class="badges">
+        <span class="badge">채팅전용</span>
+        <span class="badge" style="color: #ef4444; border-color: #ef4444;">마감임박</span>
+      </div>
+      <div class="title">자기 전 조용한 독서 시간</div>
+      <div class="footer">
+        <div class="host">HOST: 밤비</div>
+        <div class="count">0 / 10</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="showcase-item">
+    <div class="showcase-label">5. Minimal Dots (점과 선 기반)</div>
+    <div class="card-5">
+      <div class="title">퇴근 후 가볍게 달리는 러닝 크루 🏃‍♀️</div>
+      <div class="badges">
+        <span><div class="dot blue"></div> 대화+채팅</span>
+        <span><div class="dot red"></div> 마감</span>
+      </div>
+      <div class="footer">
+        <span>박준혁</span>
+        <span>5 / 5명 (가득 참)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="showcase-item">
+    <div class="showcase-label">6. Accent Left Border (좌측 포인트 라인형)</div>
+    <div class="card-6">
+      <div class="badges">채팅전용 | 여성전용</div>
+      <div class="title">오전 집중력을 깨우는 뽀모도로 세션</div>
+      <div class="footer">
+        <span>🌸 김민지</span>
+        <div class="divider"></div>
+        <span>3 / 8명</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="showcase-item">
+    <div class="showcase-label">7. Split Container (상하 분할형)</div>
+    <div class="card-7">
+      <div class="top">
+        <div class="title">나른한 오후, 같이 집청소 해요 🧹</div>
+        <div class="badges">
+          <span class="badge">누구나</span>
+          <span class="badge">대화+채팅</span>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="host">☀️ 정리왕</div>
+        <div class="count">1 / 6 명</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="showcase-item">
+    <div class="showcase-label">8. Floating Soft (입체 쉐도우 & 둥근 뱃지)</div>
+    <div class="card-8">
+      <div class="badges">
+        <span class="badge">여성전용</span>
+        <span class="badge alt">마감임박</span>
+      </div>
+      <div class="title">1시간 모닝페이지 세션</div>
+      <div class="footer">
+        <div class="host"><span class="host-icon">📓</span> 이소연</div>
+        <div class="count">9 / 10</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="showcase-item">
+    <div class="showcase-label">9. Dark / Inverted (다크 포인트형)</div>
+    <div class="card-9">
+      <div class="badges">CHAT ONLY • OPEN TO ALL</div>
+      <div class="title">자기 전 조용한 독서 시간</div>
+      <div class="footer">
+        <div class="host"><div class="host-av">🌙</div> 밤비</div>
+        <div class="count">0 / 10명 신청</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="showcase-item">
+    <div class="showcase-label">10. Horizontal Ticket (가로 티켓형)</div>
+    <div class="card-10">
+      <div class="left">
+        <div class="title">오전 집중력을 깨우는 뽀모도로 세션</div>
+        <div class="host"><span>🌸</span> 김민지</div>
+      </div>
+      <div class="right">
+        <div style="text-align: center;">
+          <div class="count-num">4/8</div>
+          <div class="count-label">신청자</div>
+        </div>
+        <div class="badge-icon" title="채팅전용">💬</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

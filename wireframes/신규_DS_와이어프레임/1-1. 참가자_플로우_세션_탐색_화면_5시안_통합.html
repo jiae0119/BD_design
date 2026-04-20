@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>네버더레스 - 4가지 시안 통합 뷰 (반응형 & 다크모드)</title>
+<style>
+  /* ============================
+     1. CSS Variables (Light/Dark)
+     ============================ */
+  :root {
+    --bg-page: #f8f6f2; 
+    --bg-surface: #ffffff;
+    --bg-surface-hover: #efeeec;
+    --bg-subtle: #f2efe9;
+    --border-subtle: #ece9e4; 
+    --border-default: #d3cec9;
+    --border-strong: #aaa49f;
+    --text-primary: #141310; 
+    --text-secondary: #302e27; 
+    --text-tertiary: #6c6660; 
+    --text-muted: #938d87;
+    --text-inverse: #ffffff;
+    --brand-default: #ffbf0a; 
+    --brand-hover: #e5ab09;
+    --brand-text: #141310;
+    --status-live: #17ae38;
+    --status-live-bg: #e3f8e8;
+    --block-checkin: #82ca93; --block-focus: #76c4e3; --block-break: #ffb56f; --block-review: #bca4eb;
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+  }
+
+  [data-theme="dark"] {
+    --bg-page: #1a1918; 
+    --bg-surface: #262423;
+    --bg-surface-hover: #33302f;
+    --bg-subtle: #2d2a29;
+    --border-subtle: #3f3b39; 
+    --border-default: #544f4d;
+    --border-strong: #78716e;
+    --text-primary: #fcfbf9; 
+    --text-secondary: #dfd8d2; 
+    --text-tertiary: #a8a19b; 
+    --text-muted: #827c77;
+    --text-inverse: #141310;
+    --brand-default: #ffbf0a; 
+    --brand-hover: #e5ab09;
+    --brand-text: #141310;
+    --status-live: #2dd853;
+    --status-live-bg: rgba(45, 216, 83, 0.15);
+  }
+
+  /* ============================
+     2. Global Base Styles
+     ============================ */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+    background: var(--bg-page); color: var(--text-primary);
+    overflow-y: scroll; transition: background 0.3s, color 0.3s;
+    line-height: 1.5;
+  }
+  button { font-family: inherit; }
+  .text-ko { word-break: keep-all; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  /* ============================
+     3. Dev Control Bar (고정)
+     ============================ */
+  .dev-controls {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    background: #111; color: #fff; z-index: 9999;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+    font-size: 14px;
+  }
+  .dev-controls select, .dev-controls button {
+    background: #333; color: #fff; border: 1px solid #555; border-radius: 6px;
+    padding: 6px 12px; font-size: 14px; cursor: pointer; outline: none;
+  }
+  .dev-controls select:hover, .dev-controls button:hover { background: #444; }
+
+  #app { padding-top: 56px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ============================
+     4. App Navigation & Date Filter
+     ============================ */
+  .app-nav {
+    height: 64px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; padding: 0 32px; justify-content: space-between;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .nav-brand { font-weight: 800; font-size: 20px; color: var(--text-primary); }
+  .nav-profile { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-default); color: var(--brand-text); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+  .filter-bar {
+    background: var(--bg-page); padding: 16px 32px; border-bottom: 1px solid var(--border-subtle);
+    display: flex; gap: 24px; align-items: center; flex-wrap: wrap; transition: background 0.3s;
+  }
+  .date-tabs { display: flex; gap: 8px; flex: 1; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px;}
+  .date-tabs::-webkit-scrollbar { display: none; }
+  .date-tab {
+    flex-shrink: 0; min-width: 60px; padding: 12px 8px; border-radius: var(--radius-md); background: transparent;
+    border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; cursor: pointer; transition: 0.2s;
+  }
+  .date-tab:hover { background: var(--bg-surface-hover); border-color: var(--border-default); }
+  .date-tab.active { background: var(--text-primary); color: var(--bg-surface); }
+  .date-tab.active .day-name, .date-tab.active .day-num { color: var(--bg-surface); }
+  .date-tab .day-name { font-size: 12px; color: var(--text-tertiary); font-weight: 500; margin-bottom: 4px; transition: color 0.2s;}
+  .date-tab .day-num { font-size: 18px; font-weight: 700; color: var(--text-primary); transition: color 0.2s;}
+
+  .dropdown-group { display: flex; gap: 8px; flex-shrink: 0; }
+  .filter-btn { padding: 8px 16px; border-radius: var(--radius-full); border: 1px solid var(--border-default); background: var(--bg-surface); color: var(--text-primary); font-size: 14px; cursor: pointer; transition: 0.2s;}
+  .filter-btn:hover { border-color: var(--text-tertiary); }
+
+  /* ============================
+     5. Main Layout Framework
+     ============================ */
+  .main-container { display: flex; gap: 24px; max-width: 1440px; margin: 0 auto; padding: 32px; width: 100%; flex: 1;}
+  .left-list { flex-shrink: 0; display: flex; flex-direction: column; gap: 32px; }
+  .right-panel { flex: 1; }
+
+  /* Time Group Styles */
+  .time-group-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .time-label { font-size: 16px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+  .time-label.live { color: var(--status-live); display: flex; align-items: center; gap: 6px; }
+  .time-label.live::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+  .time-divider { flex: 1; height: 1px; background: var(--border-subtle); }
+  .time-group-body { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Card Base Styles */
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-lg);
+    padding: 20px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); border-color: var(--border-strong); }
+  .card.active { border-color: var(--text-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card.live-card { border-color: var(--status-live); background: var(--bg-surface); }
+  .card.live-card.active { box-shadow: 0 4px 16px rgba(23, 174, 56, 0.15); border-width: 2px; padding: 19px; }
+  
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .card-title { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text-primary); }
+  .live-badge-sm { background: var(--status-live-bg); color: var(--status-live); padding: 4px 8px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;}
+  .live-badge-sm::before { content:''; width: 6px; height: 6px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+  
+  .card-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 0; margin-bottom: 16px;}
+  .badge { padding: 4px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 600; }
+  .badge.chat { background: #e0f5fd; color: #006086; }
+  .badge.chatonly { background: #e3f8e8; color: #187732; }
+  .badge.female { background: #eee8ff; color: #7743ab; }
+  .badge.closing { background: #fff0e6; color: #f06700; }
+  .badge.full { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+  [data-theme="dark"] .badge.chat { background: #002b3d; color: #7ad1f9; }
+  [data-theme="dark"] .badge.chatonly { background: #003612; color: #7ce399; }
+  [data-theme="dark"] .badge.female { background: #2a104f; color: #d0afff; }
+  [data-theme="dark"] .badge.closing { background: #4a1f00; color: #ffb780; }
+  [data-theme="dark"] .badge.full { background: var(--bg-surface-hover); color: var(--text-tertiary); }
+
+  /* ============================
+     6. Detail Render Component (Used in RightPanel, Modal, BottomSheet)
+     ============================ */
+  .detail-view { width: 100%; height: 100%; display: flex; flex-direction: column; }
+  .d-live-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background: var(--status-live-bg); color: var(--status-live); font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+  .d-live-badge::before { content:''; width: 6px; height: 6px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+  .d-title { font-size: 28px; font-weight: 800; line-height: 1.35; margin-bottom: 16px; color: var(--text-primary); }
+  .d-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px; background: var(--bg-subtle); padding: 20px; border-radius: var(--radius-lg); }
+  
+  .d-time-row { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .d-time-chip { background: var(--bg-surface-hover); padding: 8px 16px; border-radius: var(--radius-full); font-size: 14px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;}
+  .d-time-chip strong { color: var(--text-primary); font-weight: 600; }
+
+  .d-host { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--border-subtle); }
+  .host-av-lg { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .d-host-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary); }
+  .d-host-bio { font-size: 13px; color: var(--text-tertiary); }
+
+  .d-attendees { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--border-subtle); }
+  .av-stack { display: flex; }
+  .av-stack .av { width: 36px; height: 36px; border-radius: var(--radius-full); background: #e4e2df; border: 2px solid var(--bg-surface); margin-left: -12px; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .av-stack .av:first-child { margin-left: 0; }
+  .att-info { display: flex; flex-direction: column; gap: 4px; margin-left: 16px;}
+  .att-count { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .att-sub { font-size: 12px; color: var(--text-tertiary); }
+
+  .d-tb { padding: 24px 0; border-top: 1px solid var(--border-subtle); }
+  .d-tb-label { font-size: 12px; font-weight: 700; color: var(--text-tertiary); margin-bottom: 12px; }
+  .d-tb-bar { height: 10px; border-radius: var(--radius-full); display: flex; overflow: hidden; gap: 2px; margin-bottom: 16px; }
+  .d-tb-bar .tb-seg { border-radius: var(--radius-full); }
+  .d-tb-list { background: var(--bg-page); border-radius: var(--radius-lg); padding: 16px; margin-top: 12px; }
+  .d-tb-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; color: var(--text-secondary); }
+  .d-tb-dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0; }
+
+  .d-attrs { display: flex; gap: 8px; flex-wrap: wrap; padding: 20px 0; border-top: 1px solid var(--border-subtle); }
+  
+  .d-cta { margin-top: auto; padding-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .btn-primary { width: 100%; padding: 16px; background: var(--brand-default); color: var(--brand-text); border: none; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { background: var(--brand-hover); transform: translateY(-2px); }
+  .btn-primary:disabled { background: var(--bg-surface-hover); color: var(--text-tertiary); cursor: not-allowed; transform: none; }
+  .btn-primary.live-cta { background: var(--status-live); color: var(--text-inverse); }
+  .btn-primary.live-cta:hover { opacity: 0.9; }
+  .btn-secondary { width: 100%; padding: 14px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-default); border-radius: var(--radius-md); font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+  .btn-secondary:hover { border-color: var(--border-strong); background: var(--bg-surface-hover); }
+
+  /* Placeholder when no session selected */
+  .empty-state { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-tertiary); font-size: 16px; }
+
+  /* ============================
+     7. Layout Variations (CSS Only!)
+     ============================ */
+
+  /* 1. CLASSIC (기본 분할) */
+  #app.layout-classic .left-list { width: 440px; }
+  #app.layout-classic .right-panel { background: var(--bg-surface); border-radius: var(--radius-xl); border: 1px solid var(--border-subtle); padding: 40px; box-shadow: 0 8px 32px rgba(0,0,0,0.03); overflow-y: auto; height: calc(100vh - 200px); position: sticky; top: 160px; }
+
+  /* 2. GRID (그리드 대시보드) */
+  #app.layout-grid .main-container { max-width: 1200px; display: block; }
+  #app.layout-grid .left-list { width: 100%; }
+  #app.layout-grid .time-group-body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  #app.layout-grid .time-label-row { grid-column: 1 / -1; }
+  #app.layout-grid .right-panel { display: none; }
+  #app.layout-grid .card { height: 100%; }
+
+  /* 3. TIMELINE (타임라인 중심) */
+  #app.layout-timeline .main-container { gap: 48px; }
+  #app.layout-timeline .left-list { flex: 1; border-left: 2px solid var(--border-default); padding-left: 32px; margin-left: 16px; }
+  #app.layout-timeline .time-group-header { position: relative; }
+  #app.layout-timeline .time-label-row { display: inline-block; position: relative; left: -44px; background: var(--bg-page); padding-right: 16px; margin-bottom: 0; }
+  #app.layout-timeline .time-label-row::before { content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 12px; height: 12px; border-radius: 50%; background: var(--border-strong); z-index: 2; border: 2px solid var(--bg-page);}
+  #app.layout-timeline .time-label-row.live-group .time-label-row::before { background: var(--status-live); animation: pulse 1.5s infinite; border: none;}
+  #app.layout-timeline .time-divider { display: none; }
+  #app.layout-timeline .right-panel { width: 480px; background: var(--bg-surface); border-radius: var(--radius-xl); padding: 40px; box-shadow: 0 12px 32px rgba(0,0,0,0.05); position: sticky; top: 160px; height: fit-content; }
+
+  /* 4. COMPACT (고밀도 리스트) */
+  #app.layout-compact .main-container { gap: 16px; }
+  #app.layout-compact .left-list { width: 380px; gap: 16px;}
+  #app.layout-compact .time-group-body { gap: 6px; }
+  #app.layout-compact .card { padding: 12px 16px; display: flex; flex-direction: row; align-items: center; gap: 12px; border-radius: var(--radius-md); }
+  #app.layout-compact .card-top { margin-bottom: 0; align-items: center; width: 100%;}
+  #app.layout-compact .card-title { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #app.layout-compact .card-badges, #app.layout-compact .card-meta { display: none; }
+  #app.layout-compact .right-panel { background: var(--bg-surface); border-radius: var(--radius-lg); padding: 32px; border: 1px solid var(--border-subtle); height: calc(100vh - 200px); overflow-y: auto;}
+
+  @keyframes pulse { 0%, 100% { opacity: 1; transform:scale(1);} 50% { opacity: 0.5; transform:scale(0.85);} }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ============================
+     8. Modals & Bottom Sheets
+     ============================ */
+  /* Overlay */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000; backdrop-filter: blur(2px); }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  
+  /* Modal (For Grid PC) */
+  .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -45%); background: var(--bg-surface); width: 100%; max-width: 640px; border-radius: var(--radius-xl); padding: 40px; z-index: 1001; opacity: 0; pointer-events: none; transition: 0.3s; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 48px rgba(0,0,0,0.2);}
+  .modal.show { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+  .modal-close { position: absolute; top: 24px; right: 24px; background: var(--bg-subtle); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 18px; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; }
+
+  /* Bottom Sheet (For Mobile) */
+  .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-surface); border-radius: 24px 24px 0 0; padding: 0 24px 40px; z-index: 1001; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; box-shadow: 0 -8px 24px rgba(0,0,0,0.1); }
+  .bottom-sheet.show { transform: translateY(0); }
+  .bs-handle { width: 48px; height: 6px; border-radius: 3px; background: var(--border-default); margin: 16px auto 24px; }
+
+  /* ============================
+     9. Responsive Mobile Override (< 1000px)
+     ============================ */
+  @media (max-width: 1000px) {
+    /* 강제로 1열 구조 적용 */
+    #app .main-container { display: block !important; padding: 16px !important; }
+    #app .left-list { width: 100% !important; border: none !important; padding: 0 !important; margin: 0 !important; gap: 24px !important;}
+    #app .time-group-body { display: flex !important; flex-direction: column !important; grid-template-columns: 1fr !important; gap: 12px !important; }
+    #app .right-panel { display: none !important; }
+    #app .time-label-row { position: static !important; background: transparent !important; margin-bottom: 8px !important; padding: 0 !important; display: flex !important;}
+    #app .time-label-row::before { display: none !important; }
+    #app .time-divider { display: block !important; }
+    #app .card { height: auto !important; padding: 16px !important; flex-direction: column !important;}
+    #app .card-meta, #app .card-badges { display: flex !important; }
+    
+    .app-nav { padding: 0 16px; }
+    .filter-bar { padding: 16px; gap: 16px; }
+    .modal { display: none !important; } /* PC용 모달 숨김 */
+  }
+</style>
+</head>
+<body>
+
+<!-- 개발자 전용 컨트롤 (화면 상단 고정) -->
+<div class="dev-controls">
+  <div style="font-weight: 700; color: #ffbf0a;">디자인 시스템 4시안 뷰어</div>
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <select id="layoutSelect" onchange="changeLayout(this.value)">
+      <option value="layout-classic">1. 클래식 (기본 분할)</option>
+      <option value="layout-grid">2. 그리드 (대시보드형)</option>
+      <option value="layout-timeline">3. 타임라인 (스케줄형)</option>
+      <option value="layout-compact">4. 컴팩트 (고밀도형)</option>
+    </select>
+    <button onclick="toggleTheme()" id="themeBtn">🌙 다크 모드</button>
+  </div>
+</div>
+
+<div id="app" class="layout-classic" data-theme="light">
+  
+  <!-- App Header -->
+  <nav class="app-nav">
+    <div class="nav-brand">🌊 BuddyFlow</div>
+    <div class="nav-profile">J</div>
+  </nav>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="date-tabs" id="dateTabs">
+      <div class="date-tab active"><span class="day-name">오늘</span><span class="day-num tabular-nums">24</span></div>
+      <div class="date-tab"><span class="day-name">금</span><span class="day-num tabular-nums">25</span></div>
+      <div class="date-tab"><span class="day-name">토</span><span class="day-num tabular-nums">26</span></div>
+      <div class="date-tab"><span class="day-name">일</span><span class="day-num tabular-nums">27</span></div>
+      <div class="date-tab"><span class="day-name">월</span><span class="day-num tabular-nums">28</span></div>
+      <div class="date-tab"><span class="day-name">화</span><span class="day-num tabular-nums">29</span></div>
+      <div class="date-tab"><span class="day-name">수</span><span class="day-num tabular-nums">30</span></div>
+    </div>
+    <div class="dropdown-group">
+      <button class="filter-btn">테마 ▾</button>
+      <button class="filter-btn">구조 ▾</button>
+      <button class="filter-btn" style="border:none; background:transparent;">↺</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    
+    <!-- Left List -->
+    <div class="left-list" id="sessionListContainer">
+      <!-- Time groups and cards will be injected here by JS -->
+    </div>
+
+    <!-- Right Panel (Classic, Timeline, Compact) -->
+    <div class="right-panel">
+      <div id="rightDetailContainer" style="height: 100%;">
+        <div class="empty-state">왼쪽에서 세션을 선택해주세요.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal (Grid View PC) -->
+<div class="overlay" id="overlay" onclick="closePopups()"></div>
+<div class="modal" id="modal">
+  <button class="modal-close" onclick="closePopups()">✕</button>
+  <div id="modalDetailContainer"></div>
+</div>
+
+<!-- Bottom Sheet (Mobile) -->
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="bs-handle"></div>
+  <div id="bsDetailContainer"></div>
+</div>
+
+<script>
+  // ==========================================
+  // Data: Session Data from Wireframe DS
+  // ==========================================
+  const sessionsData = {
+    s1: {
+      id: 's1',
+      live: true,
+      timeLabel: '실시간',
+      timeText: '오늘 오전 7:00',
+      duration: '120분',
+      title: '🌅 2시간 모닝루틴 뽀모도로 세션',
+      desc: '아침을 루틴으로 시작하고 싶은 분들을 위한 세션이에요. 뽀모도로 방식으로 집중과 휴식을 반복하며 하루를 가볍게 열어요. 여성 참여자만 입장 가능해요.',
+      host: { icon: '🌸', name: '김민지', bio: '매일 아침 루틴을 함께해요 ☀️' },
+      attendees: { count: '3 / 8명', status: '참여 중', icons: ['🙂','😊','🤗'] },
+      tbs: [
+        { type: 'checkin', name: '체크인', min: 3, pct: 4 },
+        { type: 'focus', name: '집중', min: 25, pct: 36 },
+        { type: 'break', name: '휴식', min: 5, pct: 7 },
+        { type: 'focus', name: '집중', min: 25, pct: 36 },
+        { type: 'review', name: '회고', min: 4, pct: 4 }
+      ],
+      badges: [{ class: 'chat', label: '🗣️ 대화+채팅' }, { class: 'female', label: '👩 여성전용' }],
+      cta: { text: '지금 입장하기', class: 'live-cta', disabled: false }
+    },
+    s2: {
+      id: 's2',
+      live: false,
+      timeLabel: '오전 8:30',
+      timeText: '오늘 오전 8:30',
+      duration: '60분',
+      title: '1시간 기본 세션',
+      desc: '조용한 분위기에서 각자 할 일을 집중해서 끝내는 세션이에요. 채팅으로 목표를 공유하고 묵묵히 함께 달려요.',
+      host: { icon: '☀️', name: '한지수', bio: '조용히 집중해요 🤫' },
+      attendees: { count: '2 / 10명', status: '참여 예정', icons: ['😊','🙂'] },
+      tbs: [
+        { type: 'checkin', name: '체크인', min: 5, pct: 8 },
+        { type: 'focus', name: '집중', min: 50, pct: 75 },
+        { type: 'review', name: '회고', min: 5, pct: 8 }
+      ],
+      badges: [{ class: 'chatonly', label: '💬 채팅전용' }],
+      cta: { text: '예약하기', class: '', disabled: false }
+    },
+    s3: {
+      id: 's3',
+      live: false,
+      timeLabel: '오전 8:30',
+      timeText: '오늘 오전 8:30',
+      duration: '60분',
+      title: '📓 1시간 모닝페이지 세션',
+      desc: '줄리아 카메론의 모닝페이지 방식으로 하루를 여는 세션이에요. 판단 없이 의식의 흐름을 그대로 써내려가며 머릿속을 가볍게 비워요.',
+      host: { icon: '📓', name: '이소연', bio: '글쓰기로 하루를 시작해요 ✍️' },
+      attendees: { count: '9 / 10명', status: '참여 예정 · 1자리 남음', icons: ['😄','🙂','😊'] },
+      tbs: [
+        { type: 'checkin', name: '체크인', min: 5, pct: 8 },
+        { type: 'focus', name: '집중', min: 50, pct: 84 },
+        { type: 'review', name: '회고', min: 5, pct: 8 }
+      ],
+      badges: [{ class: 'chatonly', label: '💬 채팅전용' }, { class: 'closing', label: '⏰ 마감임박' }],
+      cta: { text: '예약하기', class: '', disabled: false }
+    },
+    s4: {
+      id: 's4',
+      live: false,
+      timeLabel: '오후 1:00',
+      timeText: '오늘 오후 1:00',
+      duration: '60분',
+      title: '🏋️ 1시간 홈트 세션',
+      desc: '각자 집에서 운동하면서 함께 땀 흘리는 세션이에요. 서로 응원하며 꾸준함을 만들어가요. 운동 종목은 자유예요.',
+      host: { icon: '🏋️', name: '박준혁', bio: '함께 땀 흘려요 💪' },
+      attendees: { count: '5 / 5명', status: '마감', icons: ['😤','💪','🔥'] },
+      tbs: [
+        { type: 'checkin', name: '체크인', min: 5, pct: 8 },
+        { type: 'focus', name: '집중', min: 50, pct: 75 },
+        { type: 'review', name: '회고', min: 5, pct: 8 }
+      ],
+      badges: [{ class: 'chat', label: '🗣️ 대화+채팅' }, { class: 'full', label: '🔒 마감' }],
+      cta: { text: '마감된 세션이에요', class: '', disabled: true }
+    },
+    s5: {
+      id: 's5',
+      live: false,
+      timeLabel: '오후 9:30',
+      timeText: '오늘 오후 9:30',
+      duration: '30분',
+      title: '🌙 30분 하루 회고 세션',
+      desc: '하루가 끝날 때 잠깐 멈추고, 오늘을 돌아보는 세션이에요. 잘한 것 하나, 아쉬운 것 하나를 나누며 하루를 차분하게 마무리해요.',
+      host: { icon: '🌙', name: '정유진', bio: '하루를 정리하며 마무리해요 🌙' },
+      attendees: { count: '1 / 8명', status: '참여 예정', icons: ['🌙'] },
+      tbs: [
+        { type: 'checkin', name: '체크인', min: 3, pct: 15 },
+        { type: 'focus', name: '집중', min: 20, pct: 67 },
+        { type: 'review', name: '회고', min: 4, pct: 15 }
+      ],
+      badges: [{ class: 'chat', label: '🗣️ 대화+채팅' }],
+      cta: { text: '예약하기', class: '', disabled: false }
+    }
+  };
+
+  // Grouping
+  const timeGroups = [
+    { label: '실시간', live: true, ids: ['s1'] },
+    { label: '오전 8:30', live: false, ids: ['s2', 's3'] },
+    { label: '오후 1:00', live: false, ids: ['s4'] },
+    { label: '오후 9:30', live: false, ids: ['s5'] }
+  ];
+
+  // ==========================================
+  // Render Logic
+  // ==========================================
+  
+  function renderList() {
+    const container = document.getElementById('sessionListContainer');
+    container.innerHTML = '';
+
+    timeGroups.forEach(group => {
+      const tgDiv = document.createElement('div');
+      tgDiv.className = 'time-group';
+
+      // Header
+      const headerHTML = `
+        <div class="time-group-header">
+          <div class="time-label-row ${group.live ? 'live-group' : ''}">
+            <span class="time-label ${group.live ? 'live' : ''} text-ko">${group.label}</span>
+          </div>
+          <div class="time-divider"></div>
+        </div>
+      `;
+      
+      // Body
+      let bodyHTML = `<div class="time-group-body">`;
+      group.ids.forEach(id => {
+        const s = sessionsData[id];
+
+        let badgeHTML = '';
+        s.badges.forEach(b => {
+          badgeHTML += `<span class="badge ${b.class} text-ko">${b.label}</span>`;
+        });
+
+        // The user explicitly requested to show ONLY title, badges, host info, and attendees count on the card.
+        bodyHTML += `
+          <div class="card ${s.live ? 'live-card' : ''}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+            <div class="card-top">
+              <div class="card-title text-ko">${s.live ? '<span class="live-badge-sm">진행 중</span><br>' : ''}${s.title}</div>
+            </div>
+            
+            <div class="card-badges" style="margin-bottom: 16px; margin-top: 0;">${badgeHTML}</div>
+            
+            <div class="card-meta text-ko" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; margin-bottom: 0;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 24px; height: 24px; border-radius: 50%; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-size: 14px;">${s.host.icon}</div>
+                <span style="font-weight: 600; color: var(--text-primary);">${s.host.name}</span>
+              </div>
+              <span class="tabular-nums" style="color: var(--text-secondary); font-size: 13px;">👥 ${s.attendees.count}</span>
+            </div>
+          </div>
+        `;
+      });
+      bodyHTML += `</div>`;
+
+      tgDiv.innerHTML = headerHTML + bodyHTML;
+      container.appendChild(tgDiv);
+    });
+  }
+
+  function getDetailHTML(id) {
+    const s = sessionsData[id];
+    let tbBarHTML = '', tbListHTML = '';
+    s.tbs.forEach(tb => {
+      tbBarHTML += `<div class="tb-seg" style="background:var(--block-${tb.type}); width:${tb.pct}%"></div>`;
+      tbListHTML += `
+        <div class="d-tb-item text-ko">
+          <div class="d-tb-dot" style="background:var(--block-${tb.type})"></div>
+          ${tb.name} · <span class="tabular-nums">${tb.min}</span>분
+        </div>
+      `;
+    });
+
+    let avHTML = '';
+    s.attendees.icons.forEach(icon => { avHTML += `<div class="av">${icon}</div>`; });
+
+    let badgeHTML = '';
+    s.badges.forEach(b => { badgeHTML += `<span class="badge ${b.class} text-ko">${b.label}</span>`; });
+
+    return `
+      <div class="detail-view">
+        ${s.live ? '<div class="d-live-badge text-ko">지금 진행 중이에요</div>' : ''}
+        <h1 class="d-title text-ko">${s.title}</h1>
+        <div class="d-desc text-ko">${s.desc}</div>
+        
+        <div class="d-time-row">
+          <div class="d-time-chip text-ko">📅 <strong>${s.timeText}</strong></div>
+          <div class="d-time-chip text-ko">⏱ 총 <strong class="tabular-nums">${s.duration}</strong></div>
+        </div>
+
+        <div class="d-host">
+          <div class="host-av-lg">${s.host.icon}</div>
+          <div>
+            <div class="d-host-name text-ko">${s.host.name}</div>
+            <div class="d-host-bio text-ko">${s.host.bio}</div>
+          </div>
+        </div>
+
+        <div class="d-attendees">
+          <div style="display:flex; align-items:center;">
+            <div class="av-stack">${avHTML}</div>
+            <div class="att-info">
+              <div class="att-count tabular-nums">${s.attendees.count}</div>
+              <div class="att-sub text-ko">${s.attendees.status}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-tb">
+          <div class="d-tb-label text-ko">타임블록 구성</div>
+          <div class="d-tb-bar">${tbBarHTML}</div>
+          <div class="d-tb-list">${tbListHTML}</div>
+        </div>
+
+        <div class="d-attrs">${badgeHTML}</div>
+
+        <div class="d-cta">
+          <button class="btn-primary ${s.cta.class} text-ko" ${s.cta.disabled ? 'disabled' : ''}>${s.cta.text}</button>
+          <button class="btn-secondary text-ko">🔗 공유하기</button>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==========================================
+  // Interaction Logic
+  // ==========================================
+  
+  let currentSessionId = null;
+
+  function selectSession(id) {
+    currentSessionId = id;
+    
+    // Reset all cards
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+    document.getElementById('card-' + id).classList.add('active');
+
+    const detailHTML = getDetailHTML(id);
+    const layout = document.getElementById('layoutSelect').value;
+    const isMobile = window.innerWidth <= 1000;
+
+    if (isMobile) {
+      // Mobile: Always Bottom Sheet
+      document.getElementById('bsDetailContainer').innerHTML = detailHTML;
+      document.getElementById('overlay').classList.add('show');
+      document.getElementById('bottomSheet').classList.add('show');
+    } else {
+      // PC Routing based on Layout
+      if (layout === 'layout-grid') {
+        document.getElementById('modalDetailContainer').innerHTML = detailHTML;
+        document.getElementById('overlay').classList.add('show');
+        document.getElementById('modal').classList.add('show');
+      } else {
+        // Classic, Timeline, Compact
+        document.getElementById('rightDetailContainer').innerHTML = detailHTML;
+      }
+    }
+  }
+
+  function closePopups() {
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('modal').classList.remove('show');
+    document.getElementById('bottomSheet').classList.remove('show');
+  }
+
+  // Layout Switcher
+  function changeLayout(layoutName) {
+    document.getElementById('app').className = layoutName;
+    closePopups();
+    // If a session was selected, re-trigger click to route detail correctly
+    if (currentSessionId && window.innerWidth > 1000) {
+      document.getElementById('rightDetailContainer').innerHTML = '<div class="empty-state">왼쪽에서 세션을 선택해주세요.</div>';
+      selectSession(currentSessionId);
+    }
+  }
+
+  // Theme Switcher
+  function toggleTheme() {
+    const app = document.getElementById('app');
+    const btn = document.getElementById('themeBtn');
+    if (app.getAttribute('data-theme') === 'light') {
+      app.setAttribute('data-theme', 'dark');
+      document.body.setAttribute('data-theme', 'dark');
+      btn.innerText = '☀️ 라이트 모드';
+    } else {
+      app.setAttribute('data-theme', 'light');
+      document.body.setAttribute('data-theme', 'light');
+      btn.innerText = '🌙 다크 모드';
+    }
+  }
+
+  // Window Resize Handle
+  window.addEventListener('resize', () => {
+    if (window.innerWidth <= 1000) {
+      // If mobile, close PC modal if open
+      if (document.getElementById('modal').classList.contains('show')) {
+        closePopups();
+        if(currentSessionId) selectSession(currentSessionId);
+      }
+    } else {
+      // If PC, close bottom sheet if open
+      if (document.getElementById('bottomSheet').classList.contains('show')) {
+        closePopups();
+        if(currentSessionId) selectSession(currentSessionId);
+      }
+    }
+  });
+
+  // Init
+  renderList();
+  
+  // Select first session on PC by default
+  if (window.innerWidth > 1000) {
+    selectSession('s1');
+  }
+
+  // Tab click UI (Dummy)
+  document.querySelectorAll('.date-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.date-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+
+</script>
+</body>
+</html>

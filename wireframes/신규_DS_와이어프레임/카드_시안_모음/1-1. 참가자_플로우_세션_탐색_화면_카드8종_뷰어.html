@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>네버더레스 - 카드 디자인 8종 적용 뷰어</title>
+<style>
+  :root {
+    --bg-page: #f8f6f2; 
+    --bg-surface: #ffffff;
+    --bg-surface-hover: #efeeec;
+    --bg-subtle: #f2efe9;
+    --border-subtle: #ece9e4; 
+    --border-default: #d3cec9;
+    --border-strong: #aaa49f;
+    --text-primary: #141310; 
+    --text-secondary: #302e27; 
+    --text-tertiary: #6c6660; 
+    --text-muted: #938d87;
+    --text-inverse: #ffffff;
+    --brand-default: #ffbf0a; 
+    --brand-hover: #e5ab09;
+    --brand-text: #141310;
+    --status-live: #17ae38;
+    --status-live-bg: #e3f8e8;
+    --block-checkin: #82ca93; --block-focus: #76c4e3; --block-break: #ffb56f; --block-review: #bca4eb;
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-full: 999px;
+  }
+
+  [data-theme="dark"] {
+    --bg-page: #1a1918; --bg-surface: #262423; --bg-surface-hover: #33302f; --bg-subtle: #2d2a29;
+    --border-subtle: #3f3b39; --border-default: #544f4d; --border-strong: #78716e;
+    --text-primary: #fcfbf9; --text-secondary: #dfd8d2; --text-tertiary: #a8a19b; --text-muted: #827c77;
+    --text-inverse: #141310; --brand-default: #ffbf0a; --brand-hover: #e5ab09; --brand-text: #141310;
+    --status-live: #2dd853; --status-live-bg: rgba(45, 216, 83, 0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+    background: var(--bg-page); color: var(--text-primary);
+    overflow-y: scroll; transition: background 0.3s, color 0.3s; line-height: 1.5;
+  }
+  .text-ko { word-break: keep-all; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+
+  /* Dev Control Bar */
+  .dev-controls {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    background: #111; color: #fff; z-index: 9999;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 24px; font-size: 14px;
+  }
+  .dev-controls select, .dev-controls button {
+    background: #333; color: #fff; border: 1px solid #555; border-radius: 6px;
+    padding: 6px 12px; font-size: 14px; cursor: pointer; outline: none;
+  }
+  .dev-controls select:hover, .dev-controls button:hover { background: #444; }
+
+  #app { padding-top: 56px; min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* App Navigation & Filter Bar */
+  .app-nav {
+    height: 64px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; padding: 0 32px; justify-content: space-between;
+  }
+  .nav-brand { font-weight: 800; font-size: 20px; color: var(--text-primary); }
+  .nav-profile { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-default); color: var(--brand-text); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+  .filter-bar { background: var(--bg-page); padding: 16px 32px; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 24px; align-items: center; }
+  .date-tabs { display: flex; gap: 8px; flex: 1; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .date-tabs::-webkit-scrollbar { display: none; }
+  .date-tab { flex-shrink: 0; min-width: 60px; padding: 12px 8px; border-radius: var(--radius-md); background: transparent; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .date-tab.active { background: var(--text-primary); color: var(--bg-surface); }
+  .date-tab.active .day-name, .date-tab.active .day-num { color: var(--bg-surface); }
+  .date-tab .day-name { font-size: 12px; color: var(--text-tertiary); font-weight: 500; margin-bottom: 4px; }
+  .date-tab .day-num { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+  .dropdown-group { display: flex; gap: 8px; flex-shrink: 0; }
+  .filter-btn { padding: 8px 16px; border-radius: var(--radius-full); border: 1px solid var(--border-default); background: var(--bg-surface); color: var(--text-primary); font-size: 14px; cursor: pointer; }
+
+  /* Main Layout */
+  .main-container { display: flex; gap: 24px; max-width: 1440px; margin: 0 auto; padding: 32px; width: 100%; flex: 1;}
+  .left-list { width: 440px; flex-shrink: 0; display: flex; flex-direction: column; gap: 32px; }
+  .right-panel { flex: 1; background: var(--bg-surface); border-radius: var(--radius-xl); border: 1px solid var(--border-subtle); padding: 40px; box-shadow: 0 8px 32px rgba(0,0,0,0.03); overflow-y: auto; height: calc(100vh - 200px); position: sticky; top: 160px; }
+
+  .time-group-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .time-label { font-size: 16px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+  .time-label.live { color: var(--status-live); display: flex; align-items: center; gap: 6px; }
+  .time-label.live::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+  .time-divider { flex: 1; height: 1px; background: var(--border-subtle); }
+  .time-group-body { display: flex; flex-direction: column; gap: 16px; }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; transform:scale(1);} 50% { opacity: 0.5; transform:scale(0.85);} }
+
+  /* ============================
+     Card Styles (8 Variations)
+     ============================ */
+
+  /* 1. Clean & Essential */
+  .card-style-1 { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 20px; display: flex; flex-direction: column; gap: 16px; transition: box-shadow 0.2s; cursor: pointer; }
+  .card-style-1:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .card-style-1.active { border-color: var(--text-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card-style-1 .badges { display: flex; gap: 6px; }
+  .card-style-1 .badge { background: var(--bg-subtle); color: var(--text-secondary); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .card-style-1 .title { font-size: 18px; font-weight: 700; line-height: 1.4; color: var(--text-primary); }
+  .card-style-1 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .card-style-1 .host { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+  .card-style-1 .host-av { width: 24px; height: 24px; border-radius: 50%; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .card-style-1 .count { font-size: 14px; color: var(--text-tertiary); font-weight: 500; }
+  .card-style-1 .live-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--status-live); font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .card-style-1 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+
+  /* 2. Host-Centric */
+  .card-style-2 { background: var(--bg-surface); border-radius: var(--radius-lg); padding: 20px; display: flex; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border: 1px solid var(--border-subtle); transition: transform 0.2s; cursor: pointer; }
+  .card-style-2:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+  .card-style-2.active { border-color: var(--text-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card-style-2 .host-large { width: 56px; height: 56px; border-radius: 50%; background: var(--bg-subtle); font-size: 24px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .card-style-2 .content { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .card-style-2 .title { font-size: 16px; font-weight: 700; margin-bottom: 6px; line-height: 1.4; color: var(--text-primary); }
+  .card-style-2 .badges { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; font-weight: 500; }
+  .card-style-2 .footer { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-top: auto;}
+  .card-style-2 .live-tag { color: var(--status-live); font-weight: 700; font-size: 12px; margin-bottom: 4px; display: inline-block;}
+
+  /* 3. Typography Driven */
+  .card-style-3 { background: transparent; border-bottom: 2px solid var(--border-default); padding: 16px 0; display: flex; flex-direction: column; gap: 8px; cursor: pointer; transition: border-color 0.2s; }
+  .card-style-3:hover { border-color: var(--text-primary); }
+  .card-style-3.active { border-color: var(--brand-default); }
+  .card-style-3 .top-row { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--text-tertiary); letter-spacing: 0.5px; }
+  .card-style-3 .title { font-size: 22px; font-weight: 800; line-height: 1.3; color: var(--text-primary); }
+  .card-style-3 .host { font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .card-style-3 .live-tag { color: var(--status-live); }
+
+  /* 4. Outline / Brutalist */
+  .card-style-4 { background: var(--bg-surface); border: 2px solid var(--text-primary); border-radius: 0; box-shadow: 4px 4px 0 var(--border-default); padding: 20px; display: flex; flex-direction: column; gap: 16px; transition: transform 0.1s, box-shadow 0.1s; cursor: pointer; }
+  .card-style-4:hover { box-shadow: 4px 4px 0 var(--text-primary); }
+  .card-style-4.active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--text-primary); border-color: var(--brand-default); }
+  .card-style-4 .badges { display: flex; gap: 8px; }
+  .card-style-4 .badge { border: 1px solid var(--text-primary); font-size: 11px; font-weight: 800; padding: 2px 8px; text-transform: uppercase; color: var(--text-primary); }
+  .card-style-4 .title { font-size: 18px; font-weight: 800; line-height: 1.4; color: var(--text-primary); }
+  .card-style-4 .footer { display: flex; justify-content: space-between; align-items: center; border-top: 2px dashed var(--border-strong); padding-top: 12px; margin-top: auto; }
+  .card-style-4 .host { font-weight: 700; font-size: 14px; color: var(--text-secondary); }
+  .card-style-4 .count { font-weight: 700; font-size: 14px; color: var(--text-primary); }
+  .card-style-4 .live-tag { background: var(--text-primary); color: var(--bg-surface); display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 800; margin-bottom: 8px; }
+  [data-theme="dark"] .card-style-4 { box-shadow: 4px 4px 0 var(--text-primary); border-color: var(--text-primary); }
+
+  /* 5. Minimal Dots */
+  .card-style-5 { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 12px; transition: border-color 0.2s; cursor: pointer; }
+  .card-style-5:hover { border-color: var(--border-strong); }
+  .card-style-5.active { border-color: var(--brand-default); box-shadow: 0 4px 12px rgba(255,191,10,0.1); }
+  .card-style-5 .title { font-size: 17px; font-weight: 700; color: var(--text-primary); line-height: 1.4; }
+  .card-style-5 .badges { display: flex; gap: 12px; font-size: 12px; color: var(--text-secondary); align-items: center; flex-wrap: wrap;}
+  .card-style-5 .badges span { display: flex; align-items: center; gap: 4px; }
+  .card-style-5 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-tertiary); }
+  .card-style-5 .dot.active { background: var(--brand-default); }
+  .card-style-5 .footer { display: flex; justify-content: space-between; margin-top: 12px; color: var(--text-tertiary); font-size: 13px; font-weight: 500;}
+  .card-style-5 .live-tag { color: var(--status-live); font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+
+  /* 7. Split Container */
+  .card-style-7 { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); display: flex; flex-direction: column; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+  .card-style-7:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .card-style-7.active { border-color: var(--text-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .card-style-7 .top { padding: 20px; background: var(--bg-surface); flex: 1;}
+  .card-style-7 .title { font-size: 18px; font-weight: 700; margin-bottom: 12px; line-height: 1.4; color: var(--text-primary); }
+  .card-style-7 .badges { display: flex; gap: 6px; flex-wrap: wrap;}
+  .card-style-7 .badge { border: 1px solid var(--border-default); border-radius: var(--radius-full); padding: 4px 12px; font-size: 12px; font-weight: 500; color: var(--text-tertiary); }
+  .card-style-7 .bottom { padding: 16px 20px; background: var(--bg-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .card-style-7 .live-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--status-live); font-size: 12px; font-weight: 700; margin-bottom: 8px;}
+  .card-style-7 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+
+  /* 8. Floating Soft */
+  .card-style-8 { background: var(--bg-surface); border-radius: var(--radius-xl); box-shadow: 0 12px 32px rgba(21,14,7,0.06); padding: 24px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--bg-surface); transition: transform 0.2s; cursor: pointer; }
+  .card-style-8:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(21,14,7,0.08); }
+  .card-style-8.active { border-color: var(--brand-default); box-shadow: 0 12px 32px rgba(255,191,10,0.15); }
+  .card-style-8 .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card-style-8 .badge { background: var(--bg-subtle); color: var(--text-primary); padding: 6px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; }
+  .card-style-8 .title { font-size: 19px; font-weight: 800; line-height: 1.4; color: var(--text-primary); }
+  .card-style-8 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto;}
+  .card-style-8 .host { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+  .card-style-8 .host-icon { font-size: 20px; }
+  .card-style-8 .count { background: var(--bg-page); padding: 6px 12px; border-radius: var(--radius-full); font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+  .card-style-8 .live-tag { background: var(--status-live-bg); color: var(--status-live); padding: 6px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px;}
+
+  /* 9. Light / Inverted */
+  .card-style-9 { background: var(--bg-page); color: var(--text-primary); border-radius: var(--radius-md); padding: 24px; display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--border-strong); transition: border-color 0.2s, background 0.2s; cursor: pointer; }
+  .card-style-9:hover { background: var(--bg-surface-hover); }
+  .card-style-9.active { border-color: var(--text-primary); background: var(--bg-subtle); border-width: 2px; padding: 23px;}
+  .card-style-9 .badges { font-size: 12px; color: var(--text-tertiary); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase;}
+  .card-style-9 .title { font-size: 18px; font-weight: 700; color: var(--text-primary); line-height: 1.4; }
+  .card-style-9 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .card-style-9 .host { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); font-weight: 500;}
+  .card-style-9 .host-av { width: 28px; height: 28px; border-radius: 50%; background: var(--border-default); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .card-style-9 .count { font-size: 14px; color: var(--brand-text); font-weight: 700; }
+  .card-style-9 .live-tag { color: var(--status-live); font-weight: 700; font-size: 12px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;}
+
+  /* ============================
+     Right Detail Panel Styles
+     ============================ */
+  .empty-state { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-tertiary); font-size: 16px; }
+  .detail-view { width: 100%; height: 100%; display: flex; flex-direction: column; }
+  .d-live-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background: var(--status-live-bg); color: var(--status-live); font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+  .d-live-badge::before { content:''; width: 6px; height: 6px; border-radius: 50%; background: var(--status-live); animation: pulse 1.5s infinite; }
+  .d-title { font-size: 28px; font-weight: 800; line-height: 1.35; margin-bottom: 16px; color: var(--text-primary); }
+  .d-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 24px; background: var(--bg-subtle); padding: 20px; border-radius: var(--radius-lg); }
+  
+  .d-time-row { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; }
+  .d-time-chip { background: var(--bg-surface-hover); padding: 8px 16px; border-radius: var(--radius-full); font-size: 14px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;}
+  .d-time-chip strong { color: var(--text-primary); font-weight: 600; }
+
+  .d-host { display: flex; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--border-subtle); }
+  .host-av-lg { width: 56px; height: 56px; border-radius: var(--radius-full); background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .d-host-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary); }
+  .d-host-bio { font-size: 13px; color: var(--text-tertiary); }
+
+  .d-attendees { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; border-top: 1px solid var(--border-subtle); }
+  .av-stack { display: flex; }
+  .av-stack .av { width: 36px; height: 36px; border-radius: var(--radius-full); background: #e4e2df; border: 2px solid var(--bg-surface); margin-left: -12px; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .av-stack .av:first-child { margin-left: 0; }
+  .att-info { display: flex; flex-direction: column; gap: 4px; margin-left: 16px;}
+  .att-count { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .att-sub { font-size: 12px; color: var(--text-tertiary); }
+
+  .d-tb { padding: 24px 0; border-top: 1px solid var(--border-subtle); }
+  .d-tb-label { font-size: 12px; font-weight: 700; color: var(--text-tertiary); margin-bottom: 12px; }
+  .d-tb-bar { height: 10px; border-radius: var(--radius-full); display: flex; overflow: hidden; gap: 2px; margin-bottom: 16px; }
+  .d-tb-bar .tb-seg { border-radius: var(--radius-full); }
+  .d-tb-list { background: var(--bg-page); border-radius: var(--radius-lg); padding: 16px; margin-top: 12px; }
+  .d-tb-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; color: var(--text-secondary); }
+  .d-tb-dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0; }
+
+  .d-attrs { display: flex; gap: 8px; flex-wrap: wrap; padding: 20px 0; border-top: 1px solid var(--border-subtle); }
+  
+  .d-cta { margin-top: auto; padding-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+  .btn-primary { width: 100%; padding: 16px; background: var(--brand-default); color: var(--brand-text); border: none; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { background: var(--brand-hover); transform: translateY(-2px); }
+  .btn-primary.live-cta { background: var(--status-live); color: var(--text-inverse); }
+  .btn-primary.live-cta:hover { opacity: 0.9; }
+
+  @media (max-width: 1000px) {
+    .main-container { display: block; padding: 16px; }
+    .left-list { width: 100%; }
+    .right-panel { display: none; }
+  }
+
+  /* Bottom Sheet (Mobile) */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000; backdrop-filter: blur(2px); }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-surface); border-radius: 24px 24px 0 0; padding: 0 24px 40px; z-index: 1001; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 90vh; overflow-y: auto; }
+  .bottom-sheet.show { transform: translateY(0); }
+  .bs-handle { width: 48px; height: 6px; border-radius: 3px; background: var(--border-default); margin: 16px auto 24px; }
+</style>
+</head>
+<body>
+
+<div class="dev-controls">
+  <div style="font-weight: 700; color: #ffbf0a;">카드 디자인 선택 뷰어</div>
+  <div style="display: flex; gap: 12px; align-items: center;">
+    <select id="cardStyleSelect" onchange="renderList()">
+      <option value="1">1. Clean & Essential (기본 미니멀)</option>
+      <option value="2">2. Host-Centric (아바타 강조형)</option>
+      <option value="3">3. Typography Driven (텍스트 중심형)</option>
+      <option value="4">4. Outline / Brutalist (라인 강조형)</option>
+      <option value="5">5. Minimal Dots (점과 선 기반)</option>
+      <option value="7">7. Split Container (상하 분할형)</option>
+      <option value="8">8. Floating Soft (입체 쉐도우형)</option>
+      <option value="9">9. Light / Inverted (고대비 포인트형)</option>
+    </select>
+    <button onclick="toggleTheme()" id="themeBtn">🌙 다크 모드</button>
+  </div>
+</div>
+
+<div id="app" data-theme="light">
+  <nav class="app-nav">
+    <div class="nav-brand">🌊 BuddyFlow</div>
+    <div class="nav-profile">J</div>
+  </nav>
+
+  <div class="filter-bar">
+    <div class="date-tabs">
+      <div class="date-tab active"><span class="day-name">오늘</span><span class="day-num tabular-nums">24</span></div>
+      <div class="date-tab"><span class="day-name">금</span><span class="day-num tabular-nums">25</span></div>
+      <div class="date-tab"><span class="day-name">토</span><span class="day-num tabular-nums">26</span></div>
+      <div class="date-tab"><span class="day-name">일</span><span class="day-num tabular-nums">27</span></div>
+    </div>
+    <div class="dropdown-group">
+      <button class="filter-btn">테마 ▾</button>
+      <button class="filter-btn">구조 ▾</button>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="left-list" id="sessionListContainer">
+      <!-- Cards rendered here by JS -->
+    </div>
+    <div class="right-panel">
+      <div id="rightDetailContainer" style="height: 100%;">
+        <div class="empty-state">왼쪽에서 세션을 선택해주세요.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="bottom-sheet" id="bottomSheet">
+  <div class="bs-handle"></div>
+  <div id="bsDetailContainer"></div>
+</div>
+
+<script>
+  const sessionsData = {
+    s1: {
+      id: 's1', live: true, timeLabel: '실시간', timeText: '오늘 오전 7:00', duration: '120분',
+      title: '🌅 2시간 모닝루틴 뽀모도로 세션', desc: '아침을 루틴으로 시작하고 싶은 분들을 위한 세션이에요.',
+      host: { icon: '🌸', name: '김민지', bio: '매일 아침 루틴을 함께해요 ☀️' },
+      attendees: { count: '3 / 8', status: '참여 중', icons: ['🙂','😊','🤗'] },
+      tbs: [{ type: 'checkin', name: '체크인', min: 3, pct: 4 }, { type: 'focus', name: '집중', min: 25, pct: 36 }, { type: 'review', name: '회고', min: 4, pct: 4 }],
+      badges: ['대화+채팅', '여성전용'], cta: { text: '지금 입장하기', class: 'live-cta', disabled: false }
+    },
+    s2: {
+      id: 's2', live: false, timeLabel: '오전 8:30', timeText: '오늘 오전 8:30', duration: '60분',
+      title: '1시간 기본 세션', desc: '조용한 분위기에서 각자 할 일을 집중해서 끝내는 세션이에요.',
+      host: { icon: '☀️', name: '한지수', bio: '조용히 집중해요 🤫' },
+      attendees: { count: '2 / 10', status: '참여 예정', icons: ['😊','🙂'] },
+      tbs: [{ type: 'checkin', name: '체크인', min: 5, pct: 8 }, { type: 'focus', name: '집중', min: 50, pct: 75 }, { type: 'review', name: '회고', min: 5, pct: 8 }],
+      badges: ['채팅전용'], cta: { text: '예약하기', class: '', disabled: false }
+    },
+    s3: {
+      id: 's3', live: false, timeLabel: '오전 8:30', timeText: '오늘 오전 8:30', duration: '60분',
+      title: '📓 1시간 모닝페이지 세션', desc: '줄리아 카메론의 모닝페이지 방식으로 하루를 여는 세션이에요.',
+      host: { icon: '📓', name: '이소연', bio: '글쓰기로 하루를 시작해요 ✍️' },
+      attendees: { count: '9 / 10', status: '1자리 남음', icons: ['😄','🙂','😊'] },
+      tbs: [{ type: 'checkin', name: '체크인', min: 5, pct: 8 }, { type: 'focus', name: '집중', min: 50, pct: 84 }, { type: 'review', name: '회고', min: 5, pct: 8 }],
+      badges: ['채팅전용', '마감임박'], cta: { text: '예약하기', class: '', disabled: false }
+    },
+    s4: {
+      id: 's4', live: false, timeLabel: '오후 1:00', timeText: '오늘 오후 1:00', duration: '60분',
+      title: '🏋️ 1시간 홈트 세션', desc: '각자 집에서 운동하면서 함께 땀 흘리는 세션이에요.',
+      host: { icon: '🏋️', name: '박준혁', bio: '함께 땀 흘려요 💪' },
+      attendees: { count: '5 / 5', status: '마감', icons: ['😤','💪','🔥'] },
+      tbs: [{ type: 'checkin', name: '체크인', min: 5, pct: 8 }, { type: 'focus', name: '집중', min: 50, pct: 75 }, { type: 'review', name: '회고', min: 5, pct: 8 }],
+      badges: ['대화+채팅', '마감'], cta: { text: '마감된 세션이에요', class: '', disabled: true }
+    }
+  };
+
+  const timeGroups = [
+    { label: '실시간', live: true, ids: ['s1'] },
+    { label: '오전 8:30', live: false, ids: ['s2', 's3'] },
+    { label: '오후 1:00', live: false, ids: ['s4'] }
+  ];
+
+  let currentSessionId = null;
+
+  function renderList() {
+    const styleId = document.getElementById('cardStyleSelect').value;
+    const container = document.getElementById('sessionListContainer');
+    container.innerHTML = '';
+
+    timeGroups.forEach(group => {
+      const tgDiv = document.createElement('div');
+      tgDiv.className = 'time-group';
+
+      let html = `
+        <div class="time-group-header">
+          <div class="time-label-row ${group.live ? 'live-group' : ''}">
+            <span class="time-label ${group.live ? 'live' : ''} text-ko">${group.label}</span>
+          </div>
+          <div class="time-divider"></div>
+        </div>
+        <div class="time-group-body">
+      `;
+
+      group.ids.forEach(id => {
+        const s = sessionsData[id];
+        html += getCardHTML(styleId, s);
+      });
+
+      html += `</div>`;
+      tgDiv.innerHTML = html;
+      container.appendChild(tgDiv);
+    });
+
+    if (currentSessionId) {
+      const activeCard = document.getElementById('card-' + currentSessionId);
+      if(activeCard) activeCard.classList.add('active');
+    }
+  }
+
+  function getCardHTML(styleId, s) {
+    const liveMarkup = s.live ? `<div class="live-tag"><span class="live-dot"></span>진행 중</div>` : '';
+    const isActive = currentSessionId === s.id ? 'active' : '';
+
+    if (styleId === '1') {
+      let badgesHTML = '';
+      s.badges.forEach(b => badgesHTML += `<span class="badge">${b}</span>`);
+      return `
+        <div class="card-style-1 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="badges">${badgesHTML}</div>
+          <div class="title text-ko">${liveMarkup}${s.title}</div>
+          <div class="footer">
+            <div class="host"><div class="host-av">${s.host.icon}</div> ${s.host.name}</div>
+            <div class="count tabular-nums">${s.attendees.count}명</div>
+          </div>
+        </div>
+      `;
+    } 
+    else if (styleId === '2') {
+      const badgesText = s.badges.join(' · ');
+      return `
+        <div class="card-style-2 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="host-large">${s.host.icon}</div>
+          <div class="content">
+            ${liveMarkup}
+            <div class="title text-ko">${s.title}</div>
+            <div class="badges text-ko">${badgesText}</div>
+            <div class="footer">
+              <span class="name text-ko">호스트: ${s.host.name}</span>
+              <span class="count tabular-nums">${s.attendees.count}명</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    else if (styleId === '3') {
+      const badgesText = s.badges.join(' / ').toUpperCase();
+      return `
+        <div class="card-style-3 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="top-row">
+            <span>${badgesText}</span>
+            <span class="tabular-nums">${s.attendees.count} JOINED</span>
+          </div>
+          <div class="title text-ko">${s.live ? '<span class="live-tag">● </span>' : ''}${s.title}</div>
+          <div class="host text-ko">Hosted by ${s.host.name}</div>
+        </div>
+      `;
+    }
+    else if (styleId === '4') {
+      let badgesHTML = '';
+      s.badges.forEach(b => badgesHTML += `<span class="badge">${b}</span>`);
+      return `
+        <div class="card-style-4 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="badges">${s.live ? '<span class="live-tag">LIVE</span>' : ''}${badgesHTML}</div>
+          <div class="title text-ko">${s.title}</div>
+          <div class="footer">
+            <div class="host text-ko">HOST: ${s.host.name}</div>
+            <div class="count tabular-nums">${s.attendees.count}</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (styleId === '5') {
+      let badgesHTML = '';
+      s.badges.forEach(b => badgesHTML += `<span><div class="dot ${s.live ? 'active' : ''}"></div> ${b}</span>`);
+      return `
+        <div class="card-style-5 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          ${s.live ? '<div class="live-tag">진행 중</div>' : ''}
+          <div class="title text-ko">${s.title}</div>
+          <div class="badges">${badgesHTML}</div>
+          <div class="footer text-ko">
+            <span>${s.host.name}</span>
+            <span class="tabular-nums">${s.attendees.count}명</span>
+          </div>
+        </div>
+      `;
+    }
+    else if (styleId === '7') {
+      let badgesHTML = '';
+      s.badges.forEach(b => badgesHTML += `<span class="badge">${b}</span>`);
+      return `
+        <div class="card-style-7 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="top">
+            ${s.live ? '<div class="live-tag"><div class="live-dot"></div> 진행 중</div>' : ''}
+            <div class="title text-ko">${s.title}</div>
+            <div class="badges">${badgesHTML}</div>
+          </div>
+          <div class="bottom text-ko">
+            <div class="host">${s.host.icon} ${s.host.name}</div>
+            <div class="count tabular-nums">${s.attendees.count}명</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (styleId === '8') {
+      let badgesHTML = '';
+      s.badges.forEach((b, i) => badgesHTML += `<span class="badge ${i%2!==0 ? 'alt':''}">${b}</span>`);
+      return `
+        <div class="card-style-8 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="badges">${s.live ? '<div class="live-tag">LIVE</div>' : ''}${badgesHTML}</div>
+          <div class="title text-ko">${s.title}</div>
+          <div class="footer">
+            <div class="host"><span class="host-icon">${s.host.icon}</span> ${s.host.name}</div>
+            <div class="count tabular-nums">${s.attendees.count}</div>
+          </div>
+        </div>
+      `;
+    }
+    else if (styleId === '9') {
+      const badgesText = s.badges.join(' • ');
+      return `
+        <div class="card-style-9 ${isActive}" id="card-${s.id}" onclick="selectSession('${s.id}')">
+          <div class="badges">${s.live ? '<div class="live-tag">LIVE NOW</div>' : ''}${badgesText}</div>
+          <div class="title text-ko">${s.title}</div>
+          <div class="footer">
+            <div class="host"><div class="host-av">${s.host.icon}</div> ${s.host.name}</div>
+            <div class="count tabular-nums">${s.attendees.count}명 신청</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  function getDetailHTML(id) {
+    const s = sessionsData[id];
+    let tbBarHTML = '', tbListHTML = '';
+    s.tbs.forEach(tb => {
+      tbBarHTML += `<div class="tb-seg" style="background:var(--block-${tb.type}); width:${tb.pct}%"></div>`;
+      tbListHTML += `
+        <div class="d-tb-item text-ko">
+          <div class="d-tb-dot" style="background:var(--block-${tb.type})"></div>
+          ${tb.name} · <span class="tabular-nums">${tb.min}</span>분
+        </div>
+      `;
+    });
+
+    let avHTML = '';
+    s.attendees.icons.forEach(icon => { avHTML += `<div class="av">${icon}</div>`; });
+
+    return `
+      <div class="detail-view">
+        ${s.live ? '<div class="d-live-badge text-ko">지금 진행 중이에요</div>' : ''}
+        <h1 class="d-title text-ko">${s.title}</h1>
+        <div class="d-desc text-ko">${s.desc}</div>
+        
+        <div class="d-time-row">
+          <div class="d-time-chip text-ko">📅 <strong>${s.timeText}</strong></div>
+          <div class="d-time-chip text-ko">⏱ 총 <strong class="tabular-nums">${s.duration}</strong></div>
+        </div>
+
+        <div class="d-host">
+          <div class="host-av-lg">${s.host.icon}</div>
+          <div>
+            <div class="d-host-name text-ko">${s.host.name}</div>
+            <div class="d-host-bio text-ko">${s.host.bio}</div>
+          </div>
+        </div>
+
+        <div class="d-attendees">
+          <div style="display:flex; align-items:center;">
+            <div class="av-stack">${avHTML}</div>
+            <div class="att-info">
+              <div class="att-count tabular-nums">${s.attendees.count}명</div>
+              <div class="att-sub text-ko">${s.attendees.status}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-tb">
+          <div class="d-tb-label text-ko">타임블록 구성</div>
+          <div class="d-tb-bar">${tbBarHTML}</div>
+          <div class="d-tb-list">${tbListHTML}</div>
+        </div>
+
+        <div class="d-cta">
+          <button class="btn-primary ${s.cta.class} text-ko" ${s.cta.disabled ? 'disabled' : ''}>${s.cta.text}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function selectSession(id) {
+    currentSessionId = id;
+    
+    // Update active class for all card styles
+    document.querySelectorAll('[id^="card-"]').forEach(c => c.classList.remove('active'));
+    const activeCard = document.getElementById('card-' + id);
+    if (activeCard) activeCard.classList.add('active');
+
+    const detailHTML = getDetailHTML(id);
+
+    if (window.innerWidth <= 1000) {
+      document.getElementById('bsDetailContainer').innerHTML = detailHTML;
+      document.getElementById('overlay').classList.add('show');
+      document.getElementById('bottomSheet').classList.add('show');
+    } else {
+      document.getElementById('rightDetailContainer').innerHTML = detailHTML;
+    }
+  }
+
+  function closeSheet() {
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('bottomSheet').classList.remove('show');
+  }
+
+  function toggleTheme() {
+    const app = document.getElementById('app');
+    const btn = document.getElementById('themeBtn');
+    if (app.getAttribute('data-theme') === 'light') {
+      app.setAttribute('data-theme', 'dark');
+      document.body.setAttribute('data-theme', 'dark');
+      btn.innerText = '☀️ 라이트 모드';
+    } else {
+      app.setAttribute('data-theme', 'light');
+      document.body.setAttribute('data-theme', 'light');
+      btn.innerText = '🌙 다크 모드';
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1000 && document.getElementById('bottomSheet').classList.contains('show')) {
+      closeSheet();
+      if(currentSessionId) selectSession(currentSessionId);
+    }
+  });
+
+  // Init
+  renderList();
+  if (window.innerWidth > 1000) selectSession('s1');
+
+</script>
+</body>
+</html>

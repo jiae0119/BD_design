@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세션 상세 폼 - 최종 3종 시안 (A, B, E)</title>
+<style>
+  :root {
+    --primary: #212529;
+    --surface: #ffffff;
+    --bg-page: #f8f9fa;
+    --border: #e9ecef;
+    --border-dark: #dee2e6;
+    --text-main: #212529;
+    --text-sub: #495057;
+    --text-muted: #868e96;
+    
+    --info-bg: #f4f7fb;
+    --info-blue: #4285f4;
+    --yellow-bg: #fff9e6;
+    --yellow-text: #b07000;
+    
+    --brand-green: #198754;
+    
+    --block-checkin: #69db7c;
+    --block-focus: #4dabf7;
+    --block-break: #ffd43b;
+    --block-review: #b197fc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: #e9ecef;
+    color: var(--text-main);
+    padding: 40px;
+  }
+
+  .header-title { text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 12px; }
+  .header-desc { text-align: center; font-size: 16px; color: var(--text-sub); margin-bottom: 48px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 40px; max-width: 1600px; margin: 0 auto; }
+  .variation-box { display: flex; flex-direction: column; gap: 16px; }
+  .v-label { font-size: 20px; font-weight: 800; color: #111; display: flex; align-items: center; gap: 8px; }
+  .v-label-badge { background: #111; color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+  .v-desc { font-size: 14px; color: var(--text-sub); margin-bottom: 8px; }
+
+  /* 공통 카드 래퍼 */
+  .v-card {
+    background: var(--surface); border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+    overflow: hidden; position: relative; border: 1px solid var(--border); display: flex; flex-direction: column;
+  }
+
+  /* Status Badge 공통 */
+  .status-badge { display: inline-flex; align-items: center; gap: 6px; background: #e6fced; color: #198754; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; }
+  .status-dot { width: 6px; height: 6px; background: #198754; border-radius: 50%; }
+
+  /* Title & Desc 공통 */
+  .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; justify-content: space-between; }
+  .session-title { font-size: 24px; font-weight: 800; }
+  .session-desc { font-size: 15px; color: var(--text-sub); line-height: 1.5; margin-bottom: 24px; }
+
+  /* Tags */
+  .tags-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag { background: var(--info-bg); color: var(--info-blue); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+  .tag.female { background: #fdf2f8; color: #db2777; }
+
+  /* Host & Attendee */
+  .host-av { width: 48px; height: 48px; border-radius: 50%; background: #f1f3f5; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+  .stack-av { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; background: #e9ecef; margin-left: -10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .stack-av:first-child { margin-left: 0; }
+
+  /* Buttons */
+  .btn-primary { background: var(--brand-green); color: #fff; border: none; border-radius: 12px; padding: 16px; font-size: 16px; font-weight: 700; width: 100%; cursor: pointer; transition: 0.2s; }
+  .btn-primary:hover { background: #146c43; }
+
+  /* 타임블록 바 & 리스트 */
+  .tb-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 8px; margin-bottom: 12px; gap: 2px; cursor: pointer; }
+  .tb-toggle { cursor: pointer; display: flex; align-items: center; gap: 4px; transition: color 0.2s; user-select: none; }
+  .tb-toggle:hover { color: var(--text-main); }
+  .tb-arrow { transition: transform 0.3s; }
+  .tb-arrow.open { transform: rotate(180deg); }
+  .tb-list { display: none; padding-top: 8px; padding-bottom: 8px; animation: fadeIn 0.3s ease-out; }
+  .tb-list.open { display: block; }
+  .tb-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; color: var(--text-sub); }
+  .tb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 세션 목표 폼 */
+  .goal-sec { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .goal-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 6px; }
+  .goal-input-wrap { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+  .goal-chk { width: 24px; height: 24px; border: 2px solid var(--border-dark); border-radius: 6px; margin-top: 12px; flex-shrink: 0; background: #fff; }
+  .goal-input-box { flex: 1; position: relative; }
+  .goal-input { width: 100%; height: 48px; border: 1px solid var(--border-dark); border-radius: 12px; padding: 0 40px 0 16px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .goal-input:focus { border-color: var(--primary); }
+  .goal-add-btn { height: 48px; padding: 0 16px; border: 1px solid var(--border-dark); background: #fff; border-radius: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; margin-top: 0; transition: 0.2s; }
+  .goal-add-btn:hover { background: var(--bg-page); }
+  .goal-tip { background: var(--yellow-bg); color: var(--yellow-text); padding: 12px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; margin-left: 36px; }
+
+  /* -------------------------------------
+     Option A: 구획화 (가로선 분리형)
+     ------------------------------------- */
+  .optA-sec { padding: 24px 32px; border-bottom: 1px solid var(--border); }
+  .optA-sec:last-child { border-bottom: none; }
+  .optA-time-box { border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 24px; margin-bottom: 24px; background: #fff; }
+  .optA-time-item { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+  .optA-host-row { display: flex; justify-content: space-between; align-items: center; }
+
+  /* -------------------------------------
+     Option B: 속성 리스트형
+     ------------------------------------- */
+  .optB-body { padding: 32px; flex: 1; }
+  .optB-list { display: flex; flex-direction: column; gap: 20px; margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+  .optB-item { display: flex; align-items: flex-start; }
+  .optB-label { width: 90px; font-size: 14px; font-weight: 700; color: var(--text-muted); padding-top: 2px; }
+  .optB-val { flex: 1; font-size: 15px; font-weight: 600; color: var(--text-main); }
+  
+  /* -------------------------------------
+     Option E: 모던 버블형
+     ------------------------------------- */
+  .optE-body { padding: 32px; }
+  .optE-bubble-wrap { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .optE-bubble { background: var(--surface); border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); border-radius: 30px; padding: 10px 16px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .optE-host-bubble { background: #f8f9fa; padding: 8px 20px 8px 8px; border-radius: 40px; display: flex; align-items: center; gap: 12px; margin-bottom: 24px; width: fit-content; }
+
+</style>
+</head>
+<body>
+
+  <div class="header-title">세션 상세 폼 - 최종 3종 시안 모음 (A, B, E)</div>
+  <div class="header-desc">
+    요청하신 구획화형(A), 리스트 정렬형(B), 모던 버블형(E) 시안입니다.
+  </div>
+
+  <div class="grid">
+
+    <!-- ==========================================
+         Option A: 정보 구획화형 (Divider)
+         ========================================== -->
+    <div class="variation-box">
+      <div class="v-label"><span class="v-label-badge">Opt A</span> 정보 구획화형</div>
+      <div class="v-desc">각 정보를 가로선으로 나누어 안정감 있고 가독성이 높은 스타일.</div>
+      <div class="v-card">
+        
+        <!-- Sec 1: 제목/설명/일정 -->
+        <div class="optA-sec">
+          <div class="status-badge"><div class="status-dot"></div> 지금 진행 중이에요</div>
+          <div class="title-row">
+            <div class="session-title">2시간 모닝루틴 뽀모도로 세션</div>
+            <div style="font-size:28px;">🌅</div>
+          </div>
+          
+          <div class="optA-time-box">
+            <div class="optA-time-item">📅 오늘 오전 07:00 - 09:00</div>
+            <div class="optA-time-item">⏱ 총 120분</div>
+          </div>
+
+          <div class="session-desc" style="margin-bottom:0;">
+            아침을 루틴으로 시작하고 싶은 분들을 위한 세션이에요. 뽀모도로 방식으로 집중과 휴식을 반복하며 하루를 가볍게 열어요.
+          </div>
+        </div>
+
+        <!-- Sec 2: 호스트 & 참여자 -->
+        <div class="optA-sec optA-host-row">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="host-av">🌸</div>
+            <div>
+              <div style="font-weight:700; font-size:16px; margin-bottom:2px;">김민지</div>
+              <div style="font-size:13px; color:var(--text-muted);">매일 아침 루틴을 함께해요 🌞</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="display:flex;">
+              <div class="stack-av">🙂</div><div class="stack-av">😊</div><div class="stack-av">🤗</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700; font-size:15px;">3 / 8명</div>
+              <div style="font-size:12px; color:var(--text-muted);">참여 중</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sec 3: 타임블록 & 테마 -->
+        <div class="optA-sec">
+          <div style="font-size:13px; font-weight:700; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+            <span>타임블록</span>
+            <span class="tb-toggle" onclick="toggleTb(this)">
+              상세 보기 
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tb-arrow">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </span>
+          </div>
+          <div class="tb-bar" onclick="toggleTb(this.previousElementSibling)">
+            <div style="width:10%; background:var(--block-checkin);"></div>
+            <div style="width:40%; background:var(--block-focus);"></div>
+            <div style="width:10%; background:var(--block-break);"></div>
+            <div style="width:40%; background:var(--block-focus);"></div>
+          </div>
+          <!-- 숨겨진 타임블록 리스트 -->
+          <div class="tb-list">
+            <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>대기/체크인 · 10분</div>
+            <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1섹션 · 50분</div>
+            <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+            <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2섹션 · 50분</div>
+          </div>
+          
+          <div class="tags-wrap" style="margin-top:16px; margin-bottom:0;">
+            <div class="tag">💬 대화+채팅</div>
+            <div class="tag female">👩 여성전용</div>
+          </div>
+        </div>
+
+        <!-- Sec 4: 목표 폼 & 액션 버튼 -->
+        <div class="optA-sec" style="background:var(--bg-page); padding:24px 32px;">
+          <div style="margin-bottom:24px;">
+            <div class="goal-title">🎯 세션 목표 추가 (선택)</div>
+            <div class="goal-input-wrap">
+              <div class="goal-chk"></div>
+              <div class="goal-input-box">
+                <input type="text" class="goal-input" placeholder="읽던 책 한 챕터 더 읽기">
+              </div>
+              <button class="goal-add-btn">+ 추가</button>
+            </div>
+            <div class="goal-tip">💡 할 일은 구체적이고 작은 범위로 쪼갤수록 좋아요.</div>
+          </div>
+
+          <button class="btn-primary" style="margin:0;">지금 입장하기</button>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         Option B: 리스트 정렬형
+         ========================================== -->
+    <div class="variation-box">
+      <div class="v-label"><span class="v-label-badge">Opt B</span> 리스트 정렬형</div>
+      <div class="v-desc">좌측 라벨, 우측 데이터를 정렬하여 한눈에 표처럼 읽히는 스타일.</div>
+      <div class="v-card">
+        
+        <div class="optB-body">
+          <div class="status-badge"><div class="status-dot"></div> 지금 진행 중이에요</div>
+          <div class="title-row" style="margin-bottom:8px;">
+            <div class="session-title">2시간 모닝루틴 뽀모도로 세션</div>
+            <div style="font-size:28px;">🌅</div>
+          </div>
+          <div class="session-desc" style="margin-bottom:0;">
+            아침을 루틴으로 시작하고 싶은 분들을 위한 세션이에요. 뽀모도로 방식으로 집중과 휴식을 반복하며 하루를 가볍게 열어요.
+          </div>
+
+          <div class="optB-list">
+            <div class="optB-item">
+              <div class="optB-label">일정</div>
+              <div class="optB-val">오늘 오전 07:00 - 09:00 (120분)</div>
+            </div>
+            
+            <div class="optB-item">
+              <div class="optB-label">호스트</div>
+              <div class="optB-val" style="display:flex; align-items:center; gap:10px;">
+                <div class="host-av" style="width:28px;height:28px;font-size:14px;">🌸</div> 
+                <span>김민지 <span style="font-size:13px; font-weight:500; color:var(--text-muted); margin-left:4px;">매일 아침 루틴을 함께해요 🌞</span></span>
+              </div>
+            </div>
+
+            <div class="optB-item">
+              <div class="optB-label">참여자</div>
+              <div class="optB-val" style="display:flex; align-items:center; gap:10px;">
+                <div style="display:flex;">
+                  <div class="stack-av">🙂</div><div class="stack-av">😊</div><div class="stack-av">🤗</div>
+                </div>
+                <span>3 / 8명 참여 중</span>
+              </div>
+            </div>
+
+            <div class="optB-item">
+              <div class="optB-label">타임블록</div>
+              <div class="optB-val">
+                <div class="tb-bar" style="margin-top:4px;" onclick="toggleTb(this.nextElementSibling)">
+                  <div style="width:10%; background:var(--block-checkin);"></div>
+                  <div style="width:40%; background:var(--block-focus);"></div>
+                  <div style="width:10%; background:var(--block-break);"></div>
+                  <div style="width:40%; background:var(--block-focus);"></div>
+                </div>
+                <div class="tb-toggle" style="font-size:13px; color:var(--text-muted);" onclick="toggleTb(this)">
+                  상세 보기 
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tb-arrow">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+                <!-- 숨겨진 타임블록 리스트 -->
+                <div class="tb-list" style="margin-top:8px; padding:0; background:#f8f9fa; border-radius:8px; padding:12px;">
+                  <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>대기/체크인 · 10분</div>
+                  <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1섹션 · 50분</div>
+                  <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+                  <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2섹션 · 50분</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="optB-item">
+              <div class="optB-label">테마</div>
+              <div class="optB-val">
+                <div class="tags-wrap" style="margin:0;">
+                  <div class="tag">💬 대화+채팅</div>
+                  <div class="tag female">👩 여성전용</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="goal-sec">
+            <div class="goal-title">🎯 세션 목표 추가 (선택)</div>
+            <div class="goal-input-wrap">
+              <div class="goal-chk"></div>
+              <div class="goal-input-box">
+                <input type="text" class="goal-input" placeholder="읽던 책 한 챕터 더 읽기">
+              </div>
+              <button class="goal-add-btn">+ 추가</button>
+            </div>
+            <div class="goal-tip">💡 할 일은 구체적이고 작은 범위로 쪼갤수록 좋아요.</div>
+          </div>
+        </div>
+
+        <div style="padding:24px 32px; border-top:1px solid var(--border); background: var(--surface);">
+          <button class="btn-primary" style="margin:0;">지금 입장하기</button>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ==========================================
+         Option E: 모던 버블형 (Pill)
+         ========================================== -->
+    <div class="variation-box">
+      <div class="v-label"><span class="v-label-badge">Opt E</span> 모던 버블형</div>
+      <div class="v-desc">각 정보를 둥근 알약(Pill) 형태로 감싸 캐주얼하고 트렌디한 스타일.</div>
+      <div class="v-card" style="background: #f8f9fa;">
+        <div class="optE-body">
+          <div class="status-badge" style="background:#fff; border:1px solid #d1e7dd;"><div class="status-dot"></div> 지금 진행 중이에요</div>
+          
+          <div class="title-row">
+            <div class="session-title">2시간 모닝루틴 뽀모도로 세션</div>
+            <div style="font-size:28px;">🌅</div>
+          </div>
+
+          <div class="optE-bubble-wrap">
+            <div class="optE-bubble">📅 오늘 오전 07:00 - 09:00</div>
+            <div class="optE-bubble">⏱ 120분</div>
+            <div class="optE-bubble">👥 3 / 8명 참여중</div>
+          </div>
+
+          <div class="session-desc" style="background:#fff; padding:20px; border-radius:16px; border:1px solid var(--border); margin-bottom:24px;">
+            아침을 루틴으로 시작하고 싶은 분들을 위한 세션이에요. 뽀모도로 방식으로 집중과 휴식을 반복하며 하루를 가볍게 열어요.
+          </div>
+
+          <div class="optE-host-bubble">
+            <div class="host-av" style="width:36px;height:36px;font-size:18px;">🌸</div>
+            <div>
+              <div style="font-size:11px; font-weight:700; color:var(--text-muted);">호스트</div>
+              <div style="font-size:14px; font-weight:700;">김민지</div>
+            </div>
+          </div>
+
+          <div class="optE-tb-wrap" style="background:#fff; padding:20px; border-radius:16px; border:1px solid var(--border); margin-bottom:24px;">
+            <div style="font-size:13px; font-weight:700; color:var(--text-muted); display:flex; justify-content:space-between; align-items:center;">
+              <span>타임블록 구성</span>
+              <span class="tb-toggle" onclick="toggleTb(this)">
+                상세 보기 
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="tb-arrow">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div class="tb-bar" onclick="toggleTb(this.previousElementSibling)">
+              <div style="width:10%; background:var(--block-checkin);"></div>
+              <div style="width:40%; background:var(--block-focus);"></div>
+              <div style="width:10%; background:var(--block-break);"></div>
+              <div style="width:40%; background:var(--block-focus);"></div>
+            </div>
+            <div class="tb-list">
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-checkin)"></div>대기/체크인 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 1섹션 · 50분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-break)"></div>휴식 · 10분</div>
+              <div class="tb-item"><div class="tb-dot" style="background:var(--block-focus)"></div>집중 2섹션 · 50분</div>
+            </div>
+          </div>
+
+          <div class="tags-wrap" style="margin-bottom:24px;">
+            <div class="tag" style="background:#fff; border:1px solid var(--info-blue);">💬 대화+채팅</div>
+            <div class="tag female" style="background:#fff; border:1px solid #db2777;">👩 여성전용</div>
+          </div>
+
+          <div class="goal-sec" style="margin-top:0; padding-top:0; border:none;">
+            <div class="goal-title">🎯 세션 목표 (선택)</div>
+            <div class="goal-input-wrap" style="margin-bottom:0;">
+              <div class="goal-input-box">
+                <input type="text" class="goal-input" placeholder="읽던 책 한 챕터 더 읽기" style="border-radius:30px; padding-left:20px;">
+              </div>
+              <button class="goal-add-btn" style="border-radius:30px;">+ 추가</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:0 32px 32px;">
+          <button class="btn-primary" style="border-radius:30px;">지금 입장하기</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function toggleTb(btn) {
+      // Find the closest wrapper (optA-sec, optB-val, or optE-tb-wrap)
+      const container = btn.closest('.optA-sec') || btn.closest('.optB-val') || btn.closest('.optE-tb-wrap');
+      if(!container) return;
+      const list = container.querySelector('.tb-list');
+      const arrow = btn.querySelector('.tb-arrow') || container.querySelector('.tb-arrow');
+      
+      if(list) {
+        list.classList.toggle('open');
+        if(arrow) arrow.classList.toggle('open');
+      }
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#161618" />
+  <title>디스코드 커뮤니티 — Nevertheless 바디더블링</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /*
+      nevertheless-bodydoubling.com 프로덕션 토큰 정렬
+      (Tailwind 빌드 CSS의 --color-global-*, --color-background-*, --color-button-primary-* 등)
+    */
+    :root {
+      --font-sans: "Noto Sans KR", system-ui, sans-serif;
+      --color-background-normal: #ffffff;
+      --color-background-normal-subtle: #f8f8f9;
+      --color-background-sky: #fafcfe;
+      --color-background-sky-alt: #eff6ff;
+      --color-text-strong: #0d0d11;
+      --color-text-default: #1b1b20;
+      --color-text-neutral: #717182;
+      --color-text-subtle: #a5a5b1;
+      --color-border-default: #e3e3e7;
+      --color-border-strong: #c7c7cf;
+      --color-button-primary-default: #1b1b20;
+      --color-button-primary-hover: #2d2d35;
+      --color-text-on-strong: #ffffff;
+      --color-brand-discord-default: #5865f2;
+      --color-brand-discord-hover: #4752c4;
+      --shadow-sm: 0 1px 3px rgba(13, 13, 17, 0.06);
+      --shadow-md: 0 4px 24px rgba(13, 13, 17, 0.08);
+      --shadow-card: 0 2px 10px rgba(13, 13, 17, 0.1);
+      --radius-md: 0.625rem;
+      --radius-xl: 1rem;
+      --radius-2xl: 1rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--color-text-default);
+      background: var(--color-background-normal-subtle);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .text-ko {
+      word-break: keep-all;
+    }
+
+    /* —— Header (프로덕션 헤더 패턴) —— */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background-color: var(--color-background-normal-subtle);
+      border-bottom: 1px solid var(--color-border-default);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .site-header__inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      height: 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .site-header__logo {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .site-header__logo img {
+      height: 3rem;
+      width: auto;
+    }
+
+    .site-header__nav a {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-neutral);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .site-header__nav a:hover {
+      color: var(--color-text-strong);
+    }
+
+    /* —— Hero —— */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 3rem 1.5rem 2rem;
+      background: var(--color-background-normal-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .hero {
+        padding-top: 4.5rem;
+        padding-bottom: 2.5rem;
+      }
+    }
+
+    .hero__inner {
+      max-width: 56rem;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero__title {
+      margin: 0 0 1.5rem;
+      font-size: clamp(1.75rem, 5vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      color: var(--color-text-strong);
+    }
+
+    .hero__lead {
+      margin: 0 auto 2rem;
+      max-width: 28rem;
+      font-size: 1.0625rem;
+      line-height: 1.7;
+      color: var(--color-text-neutral);
+    }
+
+    /* —— Discord API 패널 —— */
+    .discord-panel {
+      max-width: 40rem;
+      margin: 0 auto 2.5rem;
+      padding: 0 1.5rem;
+    }
+
+    .discord-panel__card {
+      position: relative;
+      border-radius: var(--radius-2xl);
+      border: 1px solid var(--color-border-default);
+      background: var(--color-background-normal);
+      box-shadow: var(--shadow-card);
+      padding: 1.5rem 1.25rem;
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      .discord-panel__card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    .discord-panel__card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--color-brand-discord-default), #a78bfa);
+      opacity: 0.9;
+    }
+
+    .discord-panel__server {
+      margin: 0.25rem 0 0.25rem;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-strong);
+      text-align: center;
+    }
+
+    .discord-panel__grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--color-border-default);
+    }
+
+    .discord-panel__stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--color-text-subtle);
+      margin-bottom: 0.25rem;
+    }
+
+    .discord-panel__stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--color-text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .discord-panel__stat-value--loading {
+      color: var(--color-text-subtle);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .discord-panel__avatars {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-top: 1.25rem;
+      min-height: 2.5rem;
+    }
+
+    .discord-panel__avatars img {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--color-background-normal);
+      margin-left: -0.65rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .discord-panel__avatars img:first-child {
+      margin-left: 0;
+    }
+
+    .discord-panel__hint {
+      margin: 0.75rem 0 0;
+      font-size: 0.6875rem;
+      line-height: 1.45;
+      color: var(--color-text-subtle);
+      text-align: center;
+    }
+
+    /* —— 짧은 소개 3열 —— */
+    .highlights {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 0 1.5rem 3rem;
+    }
+
+    .highlights__grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 768px) {
+      .highlights__grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+      }
+    }
+
+    .highlight-card {
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--color-border-default);
+      background: var(--color-background-sky);
+      padding: 1.25rem 1.25rem;
+      text-align: left;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @media (hover: hover) {
+      .highlight-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--color-border-strong);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    .highlight-card__icon {
+      font-size: 1.5rem;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .highlight-card__title {
+      margin: 0 0 0.35rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-strong);
+    }
+
+    .highlight-card__text {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--color-text-neutral);
+    }
+
+    /* —— Buttons —— */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn--primary {
+      background: var(--color-button-primary-default);
+      color: var(--color-text-on-strong);
+    }
+
+    .btn--primary:hover {
+      background: var(--color-button-primary-hover);
+    }
+
+    .btn--discord {
+      background: var(--color-brand-discord-default);
+      color: #fff;
+      padding: 0.75rem 1.5rem;
+      font-size: 0.9375rem;
+    }
+
+    .btn--discord:hover {
+      background: var(--color-brand-discord-hover);
+    }
+
+    .btn--discord svg {
+      flex-shrink: 0;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 480px) {
+      .hero__actions {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+    }
+
+    /* —— Bottom band —— */
+    .closing {
+      padding: 2.5rem 1.5rem 3rem;
+      background: var(--color-background-sky-alt);
+      border-top: 1px solid var(--color-border-default);
+      text-align: center;
+    }
+
+    .closing__title {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-strong);
+    }
+
+    .closing__text {
+      margin: 0 auto 1.5rem;
+      max-width: 26rem;
+      font-size: 0.9375rem;
+      color: var(--color-text-neutral);
+      line-height: 1.65;
+    }
+
+    /* —— Footer —— */
+    .site-footer {
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--color-text-subtle);
+      background: var(--color-background-normal-subtle);
+    }
+
+    .site-footer a {
+      color: var(--color-text-neutral);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .wire-note {
+      margin-top: 0.75rem;
+      font-size: 0.625rem;
+      color: var(--color-text-subtle);
+      opacity: 0.9;
+    }
+
+    .wire-note code {
+      font-size: 0.5625rem;
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+      background: var(--color-border-default);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .discord-panel__card,
+      .highlight-card,
+      .btn {
+        transition: none;
+      }
+      @media (hover: hover) {
+        .discord-panel__card:hover,
+        .highlight-card:hover {
+          transform: none;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="site-header__logo" href="https://www.nevertheless-bodydoubling.com/" rel="noopener">
+        <img
+          src="https://www.nevertheless-bodydoubling.com/assets/logo/neverrtheless_bodydoubling_logo.svg"
+          alt="Nevertheless 바디더블링"
+          width="160"
+          height="48"
+        />
+      </a>
+      <nav class="site-header__nav" aria-label="바로가기">
+        <a href="https://www.nevertheless-bodydoubling.com/" rel="noopener">홈으로</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero text-ko" aria-labelledby="hero-title">
+      <div class="hero__inner">
+        <h1 id="hero-title" class="hero__title">
+          24시간 바디더블링이 필요한가요?<br />
+          디스코드에서 만나요!
+        </h1>
+        <p class="hero__lead">
+          새 세션 소식부터 오늘 해낸 작은 일까지, 같은 말로 이야기하는 커뮤니티예요. 부담 없이 들러도 괜찮아요.
+        </p>
+
+        <div class="hero__actions">
+          <a id="cta-discord-hero" class="btn btn--discord" href="https://discord.com/invite/A2ZZTxHt" rel="noopener noreferrer" target="_blank">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"
+              />
+            </svg>
+            Discord에 참가하기
+          </a>
+          <a class="btn btn--primary" href="https://www.nevertheless-bodydoubling.com/" rel="noopener">바디더블링 둘러보기</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="discord-panel text-ko">
+      <div class="discord-panel__card" aria-live="polite">
+        <p id="panel-server-name" class="discord-panel__server">Discord 서버 연결 중…</p>
+        <div class="discord-panel__grid">
+          <div>
+            <div class="discord-panel__stat-label">가입 회원 (근사)</div>
+            <div id="stat-members" class="discord-panel__stat-value discord-panel__stat-value--loading" aria-busy="true">…</div>
+          </div>
+          <div>
+            <div class="discord-panel__stat-label">공개 채널</div>
+            <div id="stat-channels" class="discord-panel__stat-value discord-panel__stat-value--loading">…</div>
+          </div>
+        </div>
+        <div id="avatar-stack" class="discord-panel__avatars" hidden></div>
+        <p class="discord-panel__hint">
+          가입 수는 초대 링크 API의 근사치예요. 채널 수·프로필 미리보기는 위젯 JSON에서 가져와요.
+        </p>
+      </div>
+    </div>
+
+    <section class="highlights text-ko" aria-label="커뮤니티에서 할 수 있는 일">
+      <div class="highlights__grid">
+        <article class="highlight-card">
+          <div class="highlight-card__icon" aria-hidden="true">📢</div>
+          <h2 class="highlight-card__title">소식이 빨라요</h2>
+          <p class="highlight-card__text">정규 세션·이벤트 안내를 Discord에서 가장 먼저 확인할 수 있어요.</p>
+        </article>
+        <article class="highlight-card">
+          <div class="highlight-card__icon" aria-hidden="true">🎧</div>
+          <h2 class="highlight-card__title">24시간 상시 방</h2>
+          <p class="highlight-card__text">언제든 들어와 목표만 말하고 함께 집중할 수 있는 음성 공간이 있어요.</p>
+        </article>
+        <article class="highlight-card">
+          <div class="highlight-card__icon" aria-hidden="true">🌿</div>
+          <h2 class="highlight-card__title">가볍게 쉬어가요</h2>
+          <p class="highlight-card__text">잡담·자랑·질문까지 한곳에서. 완벽하지 않아도 괜찮다는 분위기를 지키려 해요.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing text-ko">
+      <h2 class="closing__title">지금 바로 합류해 보세요</h2>
+      <p class="closing__text">앱과 별개로, Discord는 더 자유롭게 머무는 공간이에요. 계정만 있으면 바로 참여할 수 있어요.</p>
+      <a id="cta-discord-footer" class="btn btn--discord" href="https://discord.com/invite/A2ZZTxHt" rel="noopener noreferrer" target="_blank">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"
+          />
+        </svg>
+        Discord에 참가하기
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer text-ko">
+    <p>© NeverTheLess — «Forget Perfect. Messy is okay.»</p>
+    <p>
+      <a href="https://www.nevertheless-bodydoubling.com/">nevertheless-bodydoubling.com</a>
+      · Discord는 Discord Inc. 서비스입니다.
+    </p>
+    <p class="wire-note">
+      와이어: API는 <code>http://127.0.0.1</code> 로 열면 안정적이에요. (<code>widget.json</code> + <code>invites?with_counts</code>)
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      var GUILD_ID = "1403595777300762775";
+      var WIDGET_URL = "https://discord.com/api/guilds/" + GUILD_ID + "/widget.json";
+      var FALLBACK_INVITE = "https://discord.com/invite/A2ZZTxHt";
+
+      var elName = document.getElementById("panel-server-name");
+      var elMembers = document.getElementById("stat-members");
+      var elChannels = document.getElementById("stat-channels");
+      var elAvatars = document.getElementById("avatar-stack");
+      var ctaHero = document.getElementById("cta-discord-hero");
+      var ctaFoot = document.getElementById("cta-discord-footer");
+
+      function inviteCodeFromUrl(url) {
+        if (!url) return null;
+        try {
+          var pathname = new URL(url).pathname.replace(/\/+$/, "");
+          var parts = pathname.split("/").filter(Boolean);
+          var ix = parts.indexOf("invite");
+          if (ix >= 0 && parts[ix + 1]) return parts[ix + 1].split("?")[0];
+          return parts[parts.length - 1] || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function fetchInviteCounts(inviteUrl) {
+        var code = inviteCodeFromUrl(inviteUrl);
+        if (!code) return Promise.reject(new Error("no_code"));
+        return fetch(
+          "https://discord.com/api/v10/invites/" + encodeURIComponent(code) + "?with_counts=true",
+          { referrerPolicy: "no-referrer" }
+        ).then(function (res) {
+          if (!res.ok) throw new Error("invite");
+          return res.json();
+        });
+      }
+
+      function setCtas(url) {
+        ctaHero.setAttribute("href", url);
+        ctaFoot.setAttribute("href", url);
+      }
+
+      function renderAvatars(members) {
+        elAvatars.innerHTML = "";
+        if (!members || !members.length) {
+          elAvatars.hidden = true;
+          return;
+        }
+        var max = 10;
+        members.slice(0, max).forEach(function (m) {
+          if (!m.avatar_url) return;
+          var img = document.createElement("img");
+          img.src = m.avatar_url;
+          img.alt = "";
+          img.width = 40;
+          img.height = 40;
+          img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
+          elAvatars.appendChild(img);
+        });
+        elAvatars.hidden = elAvatars.children.length === 0;
+      }
+
+      function setMemberStat(n) {
+        elMembers.classList.remove("discord-panel__stat-value--loading");
+        elMembers.removeAttribute("aria-busy");
+        if (typeof n !== "number" || n < 0) {
+          elMembers.textContent = "—";
+          return;
+        }
+        elMembers.textContent = n.toLocaleString("ko-KR");
+      }
+
+      function setChannelStat(n) {
+        elChannels.classList.remove("discord-panel__stat-value--loading");
+        if (typeof n !== "number" || n < 0) {
+          elChannels.textContent = "—";
+          return;
+        }
+        elChannels.textContent = n.toLocaleString("ko-KR");
+      }
+
+      var inviteHref = FALLBACK_INVITE;
+      setCtas(inviteHref);
+
+      fetch(WIDGET_URL, { referrerPolicy: "no-referrer" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("widget");
+          return res.json();
+        })
+        .then(function (data) {
+          elName.textContent = data.name || "Nevertheless Discord";
+          inviteHref = data.instant_invite || FALLBACK_INVITE;
+          setCtas(inviteHref);
+          setChannelStat(Array.isArray(data.channels) ? data.channels.length : -1);
+          renderAvatars(data.members);
+        })
+        .catch(function () {
+          elName.textContent = "Nevertheless Discord";
+          inviteHref = FALLBACK_INVITE;
+          setCtas(inviteHref);
+          setChannelStat(-1);
+        })
+        .then(function () {
+          return fetchInviteCounts(inviteHref);
+        })
+        .then(function (inv) {
+          setMemberStat(
+            typeof inv.approximate_member_count === "number" ? inv.approximate_member_count : -1
+          );
+        })
+        .catch(function () {
+          setMemberStat(-1);
+        });
+    })();
+  </script>
+</body>
+</html>
